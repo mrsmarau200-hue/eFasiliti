@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eFasiliti MRSM Arau</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f4,#141a16);--card:light-dark(#fff,#1d2620);--ink:light-dark(#1d2a22,#e8efe9);--sub:light-dark(#5f6f65,#9fb0a5);--line:light-dark(#cdd5cb,#38473d);--track:light-dark(#e9eee8,#28342c);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fbe9e7,#3a1f1d);--ac:light-dark(#14573b,#5fc08f);--act:light-dark(#fff,#10281b)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:28px max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3{line-height:1.1;margin:0}h1{font-size:clamp(26px,4vw,38px)}h2{font-size:24px}h3{font-size:18px}p{margin:0}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+input,select{width:100%;padding:8px 12px}.row input[type=date]{width:auto}
+button{cursor:pointer;font-weight:600}.go{background:var(--ac);color:var(--act);border-color:var(--ac)}.top img{height:64px;width:auto;background:#fff;border-radius:10px;padding:4px 6px}.jenama{display:flex;gap:14px;align-items:center}#pintu{max-width:420px;margin:0 auto}.bad{color:var(--red);border-color:var(--red)}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.card{background:var(--card);border-radius:10px;padding:20px}
+.card>h2{margin-bottom:14px}
+form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:500;font-size:15px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{padding:10px 12px;border-radius:6px;background:var(--track);font-size:15px}.msg.err{background:var(--redbg);color:var(--red);font-weight:600}
+#status{position:sticky;top:8px;z-index:5;background:var(--card);box-shadow:0 2px 10px #0004}#status.err{background:var(--redbg)}.scroll{overflow-x:auto}.tl{min-width:640px;padding:0 26px 4px}
+.hrs{position:relative;height:24px;font-size:13px;color:var(--sub)}.hrs span{white-space:nowrap;position:absolute;transform:translateX(-50%)}
+.fac{padding:12px 0}.fac p{display:flex;gap:10px;align-items:baseline;margin-bottom:6px;width:max-content;position:sticky;left:14px}.fac small,.sub{color:var(--sub);font-size:14px}
+.track{position:relative;height:54px;background:var(--track);border-radius:6px;cursor:pointer;overflow:hidden}
+.shut{position:absolute;inset-block:0;background:var(--line);opacity:.55;cursor:default}
+.gl{position:absolute;inset-block:0;width:1px;background:var(--line);pointer-events:none}
+.bk{position:absolute;inset-block:3px;min-height:0;padding:4px 8px;background:var(--ac);color:var(--act);border:0;text-align:left;font-size:13px;line-height:1.3;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bk:focus-visible{outline-offset:-3px}
+.pick{position:absolute;inset-block:3px;border:2px dashed var(--ac);border-radius:6px;pointer-events:none}.pick.x{border:3px solid var(--red)}
+.li{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.li b,.li span{overflow-wrap:anywhere}
+.lh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}.lh .row input[type=search]{width:220px}
+.chk{display:flex;align-items:center;gap:8px}.chk input{width:20px;min-height:20px;flex:none}
+section{margin-top:20px}dialog{border:0;border-radius:10px;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#000a}
+dialog h2{margin-bottom:10px;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px;margin:0 0 16px}dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere}
+#ff{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;margin-bottom:12px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}#ff{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.card{padding:16px}.li{grid-template-columns:minmax(0,1fr)}.lh .row input[type=search]{width:100%}}
+</style></head><body>
+<div class="band"><div class="in">
+<header class="top"><div class="jenama"><img src="logo.png" alt="Logo MRSM"><div><h1>eFasiliti</h1><p class="sub">Tempahan fasiliti MRSM Arau</p></div></div>
+<div class="row" id="nav" hidden><button id="prev" aria-label="Hari sebelum">‹</button><input type="date" id="tarikh" aria-label="Tarikh"><button id="next" aria-label="Hari berikut">›</button><button id="today">Hari ini</button><button id="adm">Admin</button></div></header>
+<p class="msg" id="status" role="status" style="margin-bottom:16px">Memuatkan jadual…</p>
+<form class="card" id="pintu" hidden><h2 id="pt">Log masuk staf</h2><label id="pl">Kod staf<input id="kata" type="password" autocomplete="current-password" required></label><p class="msg err" id="pe" role="alert" hidden></p><button class="go" id="pm">Masuk</button><button type="button" id="pb" hidden>Kembali</button></form>
+<div id="isi" hidden><div class="main">
+<div class="card"><h2 id="hari">Jadual</h2><div id="kosong" hidden></div><div class="scroll"><div class="tl" id="tl"></div></div><p class="sub" id="petua" hidden>Tekan ruang kosong untuk memilih masa. Tekan blok tempahan untuk melihat butiran tempahan.</p></div>
+<div class="card"><h2 id="ft">Tempahan baharu</h2><form id="fb">
+<label>Fasiliti<select id="fas" required></select></label>
+<p class="msg" id="pic" hidden></p>
+<label>Tarikh<input type="date" id="bt" required></label>
+<div class="two"><label>Mula<select id="mula"></select></label><label>Tamat<select id="tamat"></select></label></div>
+<label>Tujuan<input id="tujuan" maxlength="100" required></label>
+<label>Nama penempah<input id="nama" maxlength="80" required autocomplete="name"></label>
+<label>No. telefon (pilihan, dilihat semua pengguna)<input id="tel" type="tel" maxlength="20" autocomplete="tel"></label>
+<p class="msg" id="semak" role="status" hidden></p>
+<button class="go" id="hantar">Tempah</button><button type="button" id="batalubah" hidden>Batal pindaan</button></form></div></div>
+<section class="card"><div class="lh"><h2>Tempahan akan datang</h2><div class="row"><label class="chk"><input type="checkbox" id="saya">Tempahan saya sahaja</label><input type="search" id="cari" placeholder="Cari" aria-label="Cari tempahan"></div></div><div id="senarai"></div></section>
+<section class="card" id="urus" hidden><h2>Urus fasiliti</h2><form id="ff">
+<label>Nama<input id="fn" maxlength="60" required></label><label>Lokasi<input id="fl" maxlength="60"></label><label>Kapasiti<input id="fk" type="number" min="1" max="100000"></label><label>Nama PIC<input id="fp" maxlength="80"></label><label>Telefon PIC<input id="fpt" type="tel" maxlength="20"></label><label>Buka<select id="fo"></select></label><label>Tutup<select id="fc"></select></label><button class="go" id="fs">Tambah</button></form><p class="msg err" id="fe" role="alert" hidden></p><div id="fsen"></div></section></div>
+</div></div>
+<dialog id="dlg"><h2 id="dt"></h2><dl id="dd"></dl><label id="kk" hidden>Kod tempahan (untuk ubah atau batal)<input id="kod" maxlength="6" autocomplete="off" style="text-transform:uppercase;margin-bottom:12px"></label><p class="msg err" id="de" hidden></p><div class="row" id="db"></div></dialog>
+<script>
+// Tampal URL Web App (berakhir dengan /exec) daripada Apps Script di sini.
+const API_URL = '';
+</script>
+<script>{
+const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),kini=()=>iso(new Date());
+const tgl=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const cantik=(s,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>tgl(s).toLocaleDateString('ms-MY',o);
+const jam=m=>{const h=Math.floor(m/60);return (h%12||12)+'.'+p2(m%60)+' '+(h===24||h===0?'tgh malam':h<12?'pagi':h<13?'tgh hari':h<19?'petang':'malam')};
+const minitKini=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const bertindih=(l,mula,tamat,kecuali)=>l.find(b=>b.id!==kecuali&&mula<b.tamat&&b.mula<tamat);
+class Ralat extends Error{constructor(kod,b){super(kod);this.kod=kod;this.b=b}}
+const simpan={baca:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},tulis:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let tokenStaf=simpan.baca('tf_token',''),tokenAdmin='';try{tokenAdmin=sessionStorage.getItem('tf_admin')||''}catch{}
+const kodSaya=simpan.baca('tf_kod',{});
+async function api(aksi,isi={}){const c=new AbortController(),had=setTimeout(()=>c.abort(),45000),token=tokenAdmin||tokenStaf;let j;
+  try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...isi,aksi,token}),signal:c.signal});j=await r.json()}catch{throw new Ralat('sambungan')}finally{clearTimeout(had)}
+  if(j.ok)return j;
+  if(j.ralat==='token'){if(tokenAdmin)lupaAdmin();else{tokenStaf='';simpan.tulis('tf_token','')}pintu(false)}
+  throw new Ralat(j.ralat,j.dengan)}
+const lupaAdmin=()=>{tokenAdmin='';try{sessionStorage.removeItem('tf_admin')}catch{}};
+let admin=false,fas=[],tempahan=[],tarikh=kini(),ubah=null,ubahF=null,sibuk=false,siap=false,diam=false;
+const F=id=>fas.find(f=>f.id===id),nyala=()=>fas.filter(f=>!f.tutupSementara);
+const pilihan=(s,a,b,v)=>{s.replaceChildren();for(let m=a;m<=b;m+=30){const o=el('option','',jam(m));o.value=m;s.append(o)}if([...s.options].some(o=>o.value==v))s.value=v};
+let jamStatus;const status=(t,e,k)=>{clearTimeout(jamStatus);if(k)jamStatus=setTimeout(()=>status(''),10000);$('status').hidden=!t;$('status').textContent=t||'';$('status').className='msg'+(e?' err':'')};
+const ralatTeks=e=>e.kod==='bertindih'?`Tidak boleh ditempah. Sudah ada tempahan “${e.b.tujuan}” dari ${jam(e.b.mula)} hingga ${jam(e.b.tamat)}.`:({sibuk:'Orang lain sedang menempah. Cuba sekali lagi.',token:'Sesi tamat. Log masuk semula.',kebenaran:'Kod tempahan salah, atau anda tidak dibenarkan membuat perubahan ini.',tiada:'Rekod ini sudah tiada. Muat semula halaman.',tutup:'Fasiliti ini tidak dibuka pada masa itu.',lepas:'Masa ini sudah berlalu. Pilih masa lain.',input:'Maklumat tidak lengkap atau tidak sah.',nama:'Nama ini sudah digunakan.',pelayan:'Ralat pada Google Sheet. Hubungi admin.'})[e.kod]||'Tidak dapat menghubungi pelayan. Semak jadual sebelum mencuba lagi.';
+
+function masa(m,t){const f=F($('fas').value);const a=f?f.buka:480,b=f?f.tutup:1320;m=m??+$('mula').value;t=t??+$('tamat').value;
+  pilihan($('mula'),a,b-30,m);const s=+$('mula').value;pilihan($('tamat'),s+30,b,t>s?t:Math.min(s+60,b))}
+function isiFas(){const v=$('fas').value,k=ubah&&F(ubah.fid),l=nyala();if(k&&!l.includes(k))l.push(k);$('fas').replaceChildren(...l.map(f=>{const o=el('option','',f.nama);o.value=f.id;return o}));if(l.some(f=>f.id===v))$('fas').value=v}
+const picTeks=f=>f&&(f.pic||f.picTel)?'PIC: '+[f.pic,f.picTel].filter(Boolean).join(', '):'';
+const senaraiHari=(f,t)=>tempahan.filter(b=>b.fid===f&&b.tarikh===t);
+function semak(){const f=$('fas').value,t=$('bt').value,a=+$('mula').value,b=+$('tamat').value,m=$('semak');let x='';
+  if(f&&t){const k=bertindih(senaraiHari(f,t),a,b,ubah&&ubah.id);if(k)x=ralatTeks(new Ralat('bertindih',k));else if(t<kini()||(t===kini()&&a<minitKini()))x='Masa ini sudah berlalu. Pilih masa lain.'}
+  m.hidden=!x||diam;m.textContent=x;m.className='msg err';$('hantar').disabled=!!x||sibuk||!siap||!f;return x}
+function jadual(){
+  const T=$('tl'),l=fas.filter(f=>!f.tutupSementara||senaraiHari(f.id,tarikh).length);T.replaceChildren();$('petua').hidden=!l.length;$('hari').textContent=cantik(tarikh);
+  const K=$('kosong');K.hidden=!siap||!!fas.length;K.replaceChildren();
+  if(!K.hidden){K.append(el('p','',admin?'Belum ada fasiliti. Tambah tempat pertama anda:':'Belum ada fasiliti. Admin perlu menambahnya dahulu.'));if(admin){const r=el('div','row');r.style.marginTop='12px';for(const n of['Dewan serbaguna','Bilik mesyuarat','Gelanggang badminton','Lain-lain…']){const b=el('button','',n);b.onclick=()=>{$('fn').value=n==='Lain-lain…'?'':n;$('urus').scrollIntoView({block:'center'});$('fn').focus()};r.append(b)}K.append(r)}}
+  if(!l.length)return;
+  const A=Math.floor(Math.min(...l.map(f=>f.buka))/60)*60,B=Math.ceil(Math.max(...l.map(f=>f.tutup))/60)*60,pc=m=>(m-A)/(B-A)*100+'%',w=(a,b)=>(b-a)/(B-A)*100+'%';
+  const st=B-A>720?120:60,H=el('div','hrs');for(let m=A;m<=B;m+=st){const s=el('span','',m/60%24===0?'12 mlm':(m/60%12||12)+(m<720?' pg':m<780?' tgh':m<1140?' ptg':' mlm'));s.style.left=pc(m);H.append(s)}T.append(H);
+  const pf=$('fas').value,pt=$('bt').value===tarikh;
+  for(const f of l){const R=el('div','fac'),p=el('p');p.append(el('b','',f.nama),el('small','',[f.lokasi,f.kapasiti&&f.kapasiti+' orang',f.tutupSementara&&'ditutup',picTeks(f)].filter(Boolean).join(', ')));
+    const k=el('div','track');for(let m=A+60;m<B;m+=60){const g=el('i','gl');g.style.left=pc(m);k.append(g)}
+    for(const[a,b]of[[A,f.buka],[f.tutup,B]])if(b>a){const s=el('i','shut');s.style.left=pc(a);s.style.width=w(a,b);k.append(s)}
+    k.onclick=e=>{if(e.target.closest('.bk,.shut')||f.tutupSementara)return;const r=k.getBoundingClientRect();const m=Math.floor((A+(e.clientX-r.left)/r.width*(B-A))/30)*30;diam=false;$('fas').value=f.id;$('bt').value=tarikh;masa(m,m+60);segar();if(innerWidth<=900)$('fb').scrollIntoView({behavior:'smooth',block:'center'})};
+    for(const b of senaraiHari(f.id,tarikh)){const x=el('button','bk',b.tujuan);x.append(el('br'),el('span','',jam(b.mula)+' – '+jam(b.tamat)));x.style.left=pc(b.mula);x.style.width=w(b.mula,b.tamat);x.title=b.tujuan;x.setAttribute('aria-label',`${b.tujuan}, ${jam(b.mula)} hingga ${jam(b.tamat)}`);x.onclick=()=>butir(b);k.append(x)}
+    if(f.id===pf&&pt&&siap&&!diam){const a=+$('mula').value,b=+$('tamat').value,s=el('i','pick'+(bertindih(senaraiHari(f.id,tarikh),a,b,ubah&&ubah.id)?' x':''));s.style.left=pc(a);s.style.width=w(a,b);k.append(s)}
+    R.append(p,k);T.append(R)}
+}
+function senarai(){const q=$('cari').value.trim().toLowerCase(),t=kini(),m=minitKini(),S=$('senarai');
+  const l=tempahan.filter(b=>(b.tarikh>t||(b.tarikh===t&&b.tamat>m))&&(!$('saya').checked||kodSaya[b.id])&&(!q||[b.tujuan,b.nama,(F(b.fid)||{}).nama,cantik(b.tarikh)].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.tarikh.localeCompare(b.tarikh)||a.mula-b.mula);
+  S.replaceChildren(...l.slice(0,200).map(b=>{const r=el('div','li'),a=el('div'),c=el('div'),x=el('button','','Lihat');a.append(el('b','',cantik(b.tarikh,{weekday:'short',day:'numeric',month:'short',year:'numeric'})),el('br'),el('span','sub',jam(b.mula)+' – '+jam(b.tamat)));c.append(el('b','',b.tujuan),el('br'),el('span','sub',((F(b.fid)||{}).nama||'Fasiliti')+', '+b.nama));x.onclick=()=>butir(b);r.append(a,c,x);return r}));
+  if(!l.length)S.append(el('p','sub',!siap?'':q||$('saya').checked?'Tiada tempahan yang sepadan.':'Belum ada tempahan akan datang.'));
+  if(l.length>200)S.append(el('p','sub',`Menunjukkan 200 daripada ${l.length}. Guna carian untuk yang lain.`))}
+function butir(b){const D=$('dlg');$('dt').textContent=b.tujuan;$('de').hidden=true;
+  $('dd').replaceChildren(...[['Fasiliti',(F(b.fid)||{}).nama],['Tarikh',cantik(b.tarikh)],['Masa',jam(b.mula)+' – '+jam(b.tamat)],['Penempah',b.nama],['Telefon',b.tel],['PIC',picTeks(F(b.fid)).slice(5)]].filter(x=>x[1]).flatMap(([a,c])=>[el('dt','',a),el('dd','',c)]));
+  const R=$('db'),tutup=el('button','','Tutup');tutup.onclick=()=>D.close();R.replaceChildren();
+  $('kk').hidden=b.tarikh<kini()||admin||!!kodSaya[b.id];$('kod').value='';const kod=()=>kodSaya[b.id]||$('kod').value.trim().toUpperCase(),perlu=()=>{if(admin||kod())return true;$('de').hidden=false;$('de').textContent='Isi kod tempahan dahulu.';$('kod').focus()};
+  if(b.tarikh>=kini()){const u=el('button','go','Ubah'),x=el('button','bad','Batalkan tempahan');
+    u.onclick=()=>{if(!perlu())return;D.close();diam=false;ubah={...b,kod:kod()};isiFas();$('fas').value=b.fid;$('bt').value=b.tarikh;masa(b.mula,b.tamat);for(const k of['tujuan','nama','tel'])$(k).value=b[k]||'';mod();if(b.tarikh!==tarikh)keTarikh(b.tarikh);segar();$('ft').scrollIntoView({behavior:'smooth',block:'center'})};
+    let pasti=false;x.onclick=async()=>{if(!perlu())return;if(!pasti){pasti=true;x.textContent='Tekan sekali lagi untuk sahkan';return}x.disabled=u.disabled=true;x.textContent='Membatalkan…';
+      try{await api('batal',{id:b.id,kod:kod()});await muat();if(ubah&&ubah.id===b.id)tamatUbah();D.close();status('Tempahan “'+b.tujuan+'” telah dibatalkan.',0,1)}catch(e){$('de').hidden=false;$('de').textContent=ralatTeks(e);x.disabled=u.disabled=false;x.textContent='Batalkan tempahan';pasti=false}};R.append(u,x)}
+  R.append(tutup);D.showModal()}
+function mod(){$('ft').textContent=ubah?'Ubah tempahan':'Tempahan baharu';$('hantar').textContent=ubah?'Simpan perubahan':'Tempah';$('batalubah').hidden=!ubah}
+function tamatUbah(){ubah=null;$('tujuan').value='';mod();segar()}
+function segar(){const t=picTeks(F($('fas').value));$('pic').hidden=!t;$('pic').textContent=t;semak();jadual()}
+function semua(){isiFas();masa();segar();senarai();urusF()}
+function urusF(){$('urus').hidden=!admin;if(!admin)return;$('fsen').replaceChildren(...fas.map(f=>{const r=el('div','li'),c=el('div'),g=el('div','row'),u=el('button','','Ubah'),t=el('button','',f.tutupSementara?'Buka semula':'Tutup sementara');
+  c.append(el('span','',[f.lokasi,f.kapasiti&&f.kapasiti+' orang'].filter(Boolean).join(', ')),el('br'),el('span','sub',jam(f.buka)+' – '+jam(f.tutup)),el('br'),el('span','sub',picTeks(f)||'PIC belum ditetapkan'));
+  u.onclick=()=>{ubahF=f.id;$('fn').value=f.nama;$('fl').value=f.lokasi||'';$('fk').value=f.kapasiti||'';$('fp').value=f.pic||'';$('fpt').value=f.picTel||'';$('fo').value=f.buka;$('fc').value=f.tutup;$('fs').textContent='Simpan';$('fn').focus()};
+  t.onclick=async()=>{t.disabled=true;try{await api('fasiliti',{f:{...f,tutupSementara:!f.tutupSementara}});await muat()}catch(e){t.disabled=false;$('fe').hidden=false;$('fe').textContent=ralatTeks(e)}};g.append(u,t);r.append(el('b','',f.nama),c,g);return r}))}
+let giliran=0;
+async function muat(){const g=++giliran,j=await api('data',{tarikh});if(g!==giliran)return;fas=j.fasiliti.sort((a,b)=>a.nama.localeCompare(b.nama));tempahan=j.tempahan;admin=j.admin;
+  $('adm').textContent=admin?'Keluar admin':'Admin';if(!siap){siap=true;status('')}$('isi').hidden=$('nav').hidden=false;$('pintu').hidden=true;
+  if(j.rosak.length&&admin)status('Baris '+j.rosak.join(', ')+' dalam helaian Tempahan tidak dapat dibaca dan tidak menghalang tempahan lain. Betulkan tarikh, masa atau fasilitinya.',1);
+  if(!sibuk)semua()}
+let putus=false;const cubaMuat=()=>muat().then(()=>{if(putus){putus=false;status('')}}).catch(e=>{if(e.kod!=='token'){putus=true;status(ralatTeks(e),1)}});
+function pintu(a){siap=false;$('isi').hidden=$('nav').hidden=true;status('');$('pintu').hidden=false;$('pintu').dataset.jenis=a?'admin':'staf';$('pt').textContent=a?'Log masuk admin':'Log masuk staf';$('pl').firstChild.textContent=a?'Kata laluan admin':'Kod staf';$('pb').hidden=!a;$('pe').hidden=true;$('kata').value='';$('kata').focus()}
+$('pb').onclick=()=>{status('Memuatkan jadual…');$('pintu').hidden=true;tokenStaf?cubaMuat():pintu(false)};
+$('adm').onclick=()=>{if(!admin)return pintu(true);lupaAdmin();tokenStaf?cubaMuat():pintu(false)};
+$('pintu').onsubmit=async e=>{e.preventDefault();const jenis=$('pintu').dataset.jenis;$('pm').disabled=true;$('pe').hidden=true;
+  try{const j=await api('masuk',{jenis,kata:$('kata').value});if(j.admin){tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}}else{tokenStaf=j.token;simpan.tulis('tf_token',j.token)}$('kata').value='';await muat()}
+  catch(x){$('pe').hidden=false;$('pe').textContent={kata:'Kod atau kata laluan salah.',dikunci:'Terlalu banyak percubaan. Cuba lagi selepas 10 minit.',belum:'Belum ditetapkan. Admin perlu menetapkannya melalui menu Tempahan dalam Google Sheet.'}[x.kod]||ralatTeks(x)}$('pm').disabled=false};
+function keTarikh(t){if(!t)return;tarikh=t;$('tarikh').value=t;jadual();cubaMuat()}
+const geser=n=>{const d=tgl(tarikh);d.setDate(d.getDate()+n);pilihT(iso(d))},pilihT=t=>{if(!t)return;diam=false;$('bt').value=t;keTarikh(t);semak()};
+$('prev').onclick=()=>geser(-1);$('next').onclick=()=>geser(1);$('today').onclick=()=>pilihT(kini());$('tarikh').onchange=e=>pilihT(e.target.value);$('bt').onchange=e=>pilihT(e.target.value);
+$('fas').onchange=()=>{masa();segar()};$('mula').onchange=()=>{masa();segar()};$('tamat').onchange=segar;$('cari').oninput=senarai;$('saya').onchange=senarai;$('batalubah').onclick=tamatUbah;
+$('fb').addEventListener('input',()=>{if(diam){diam=false;segar()}},true);
+$('fb').onsubmit=async e=>{e.preventDefault();if(semak()||sibuk)return;const tujuan=$('tujuan').value.trim(),nama=$('nama').value.trim();if(!tujuan||!nama){status('Isi tujuan dan nama penempah.',1);return}
+  const f=F($('fas').value),t=$('bt').value,a=+$('mula').value,z=+$('tamat').value,u=ubah;
+  if(!f||(f.tutupSementara&&!(u&&u.fid===f.id))||a<f.buka||z>f.tutup||z<=a){status('Fasiliti ini tidak dibuka pada masa itu.',1);return}
+  const b={fid:f.id,tarikh:t,mula:a,tamat:z,tujuan,nama,tel:$('tel').value.trim()};
+  sibuk=true;$('fb').inert=true;semak();$('hantar').textContent='Menyemak kekosongan…';
+  try{const j=await api('tempah',{b,id:u?u.id:undefined,kod:u?u.kod:undefined});if(j.kod){kodSaya[j.id]=j.kod;simpan.tulis('tf_kod',kodSaya)}
+    await muat().catch(()=>{});sibuk=false;$('fb').inert=false;diam=true;tamatUbah();status(`${u?'Perubahan disimpan':'Tempahan berjaya'}: ${f.nama}, ${cantik(t)}, ${jam(a)} hingga ${jam(z)}. Kod tempahan: ${j.kod}. Simpan kod ini untuk mengubah atau membatalkan dari peranti lain.`);
+  }catch(x){sibuk=false;$('fb').inert=false;mod();semak();const m=$('semak');m.hidden=false;m.className='msg err';m.textContent=ralatTeks(x);if(x.kod==='bertindih')cubaMuat()}};
+pilihan($('fo'),0,1410,480);pilihan($('fc'),30,1440,1320);
+$('ff').onsubmit=async e=>{e.preventDefault();const o=+$('fo').value,c=+$('fc').value,E=$('fe'),n=$('fn').value.trim();E.hidden=true;const salah=t=>{E.hidden=false;E.textContent=t};
+  if(!n)return salah('Isi nama fasiliti.');if(c<=o)return salah('Masa tutup mesti selepas masa buka.');if(fas.some(f=>f.id!==ubahF&&f.nama.toLowerCase()===n.toLowerCase()))return salah('Nama ini sudah digunakan.');
+  const d={nama:n,lokasi:$('fl').value.trim(),kapasiti:+$('fk').value||null,pic:$('fp').value.trim(),picTel:$('fpt').value.trim(),buka:o,tutup:c};$('fs').disabled=true;
+  try{const l=ubahF&&F(ubahF);await api('fasiliti',{f:{...d,id:ubahF||undefined,tutupSementara:!!(l&&l.tutupSementara)}});await muat();ubahF=null;for(const k of['fn','fl','fk','fp','fpt'])$(k).value='';$('fs').textContent='Tambah'}catch(x){salah(ralatTeks(x))}$('fs').disabled=false};
+$('tarikh').value=$('bt').value=tarikh;masa(Math.min(Math.ceil((minitKini()+1)/30)*30,1290));
+if(!API_URL)status('Sistem belum disambungkan: isi API_URL dalam index.html.',1);else if(tokenStaf||tokenAdmin)cubaMuat();else pintu(false);
+setInterval(()=>{if(siap&&!sibuk&&!document.hidden&&!$('dlg').open&&!$('fsen').contains(document.activeElement))cubaMuat()},60000);
+}</script></body></html>
