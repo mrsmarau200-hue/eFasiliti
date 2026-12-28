@@ -7,7 +7,7 @@ function mula() {
   const fasiliti = f => x.hantar({ aksi: 'fasiliti', token: admin, f: { buka: 480, tutup: 1320, ...f } });
   assert.ok(fasiliti({ nama: 'Dewan', pic: 'Pegawai A', picTel: '+60 555' }).ok); assert.ok(fasiliti({ nama: 'Bilik', pic: 'Pegawai B' }).ok);
   const data = (token = staf, tarikh = T) => x.hantar({ aksi: 'data', token, tarikh }), [dewan, bilik] = data().fasiliti;
-  const tempah = (b, lain = {}) => x.hantar({ aksi: 'tempah', token: staf, b: { fid: dewan.id, tarikh: T, mula: 600, tamat: 720, tujuan: 'Uji', nama: 'Ali', ...b }, ...lain });
+  const tempah = (b, lain = {}) => x.hantar({ aksi: 'tempah', token: staf, b: { fid: dewan.id, tarikh: T, mula: 600, tamat: 720, tujuan: 'Uji', nama: 'Ali', tel: '555-0199', ...b }, ...lain });
   return { ...x, staf, admin, data, dewan, bilik, tempah, fasiliti };
 }
 test('semua bentuk pertindihan ditolak', () => {
@@ -28,11 +28,21 @@ test('ubah dan batal memerlukan kod atau admin', () => {
   assert.ok(s.hantar({ aksi: 'batal', token: s.admin, id: a.id }).ok);
   assert.ok(s.tempah({}).ok, 'slot dibuka semula selepas batal');
 });
-test('telefon penempah hanya untuk admin dan kekal selepas pindaan', () => {
+test('telefon pemohon hanya untuk admin dan kekal selepas pindaan', () => {
   const s = mula(), a = s.tempah({ tel: '555-0100' });
   assert.ok(!('tel' in s.data().tempahan[0]));
   assert.ok(s.tempah({ tamat: 750, tel: '' }, { id: a.id, kod: a.kod }).ok);
   assert.equal(s.data(s.admin).tempahan[0].tel, '555-0100');
+});
+test('status: menunggu memegang slot, ditolak membuka slot, hanya admin menukar', () => {
+  const s = mula(), a = s.tempah({}), tukar = (id, status, token = s.admin) => s.hantar({ aksi: 'status', token, id, status });
+  assert.equal(a.status, 'Menunggu'); assert.equal(s.tempah({}).dengan.status, 'Menunggu');
+  assert.equal(tukar(a.id, 'Diluluskan', undefined) && s.hantar({ aksi: 'status', id: a.id, status: 'Diluluskan' }).ralat, 'kebenaran');
+  assert.ok(tukar(a.id, 'Diluluskan').ok); assert.equal(s.data().tempahan[0].status, 'Diluluskan'); assert.equal(s.tempah({}).ralat, 'bertindih');
+  assert.equal(s.tempah({ tamat: 750 }, { id: a.id, kod: a.kod }).status, 'Menunggu', 'pindaan pemohon perlu lulus semula');
+  assert.ok(tukar(a.id, 'Ditolak').ok); const b = s.tempah({}); assert.ok(b.ok, 'slot dibuka semula');
+  assert.equal(tukar(a.id, 'Diluluskan').ralat, 'bertindih', 'permohonan lama tidak boleh merampas slot');
+  assert.equal(tukar(b.id, 'Lain').ralat, 'input'); assert.equal(s.tempah({ mula: 900, tamat: 960, tel: '' }).ralat, 'input');
 });
 test('catatan disimpan, dipinda dan dihadkan', () => {
   const s = mula(), a = s.tempah({ catatan: 'LCD,\n2 pembesar suara' });
@@ -59,6 +69,10 @@ test('kod tempahan tidak didedahkan, formula dinyahaktif, penulisan sentiasa ber
   const s = mula(); s.kunci.luar = false; assert.ok(s.tempah({ tujuan: '=IMPORTXML("x")' }).ok);
   const b = s.data().tempahan[0]; assert.equal(b.tujuan, '=IMPORTXML("x")'); assert.ok(!('kod' in b)); assert.equal(s.kunci.luar, false);
   s.g.sibuk = true; assert.equal(s.tempah({ mula: 900, tamat: 960 }).ralat, 'sibuk');
+});
+test('kalendar menerima seluruh bulan yang dibuka, termasuk hari lepas', () => {
+  const s = mula(); for (const t of ['2020-03-02', '2020-02-27']) s.buku.Tempahan.sel.push(['L' + t, s.dewan.id, 'Dewan', t, '10:00', '11:00', 'Lama', 'Abu', '', 'Diluluskan', '', '', '', '']);
+  assert.deepEqual(s.data(undefined, '2020-03-20').tempahan.map(b => b.tarikh), ['2020-03-02']); assert.equal(s.data().tempahan.length, 0);
 });
 test('input tidak sah, masa lepas, luar waktu dan fasiliti ditutup ditolak', () => {
   const s = mula();

@@ -3,10 +3,13 @@
 Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages, data disimpan dalam Google Sheet melalui Google Apps Script.
 
 - Tempahan yang bertindih pada fasiliti, tarikh dan masa sama ditolak oleh pelayan, termasuk apabila dua orang menekan "Tempah" serentak.
+- Kalendar bulanan menunjukkan hari yang ada permohonan. Tekan satu hari untuk melihat jadual masa setiap tempat.
+- Siapa cepat dia dapat: permohonan yang menunggu atau diluluskan memegang slot. Slot dibuka semula jika permohonan ditolak atau dibatalkan.
+- Admin meluluskan atau menolak permohonan. Pindaan oleh pemohon perlu diluluskan semula.
 - Setiap fasiliti ada nama dan telefon PIC sendiri, serta waktu buka dan tutup.
-- Staf terus menempah tanpa log masuk. Sesiapa yang ada pautan boleh melihat jadual, nama penempah dan PIC; telefon penempah hanya dilihat admin.
+- Staf terus menempah tanpa log masuk. Sesiapa yang ada pautan boleh melihat jadual, status, nama pemohon dan PIC; telefon pemohon hanya dilihat admin.
 - Admin masuk dengan kata laluan untuk mengurus fasiliti, PIC dan semua tempahan.
-- Penempah boleh mengisi catatan lain, contohnya keperluan LCD atau pembesar suara.
+- Pemohon boleh mengisi catatan lain, contohnya keperluan LCD atau pembesar suara.
 - Setiap tempahan mendapat kod 6 aksara untuk mengubah atau membatalkannya dari peranti lain.
 
 ## Pemasangan
