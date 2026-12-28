@@ -7,14 +7,13 @@ const HELAIAN = {
   Fasiliti: ['ID', 'Nama', 'Lokasi', 'Kapasiti', 'Buka', 'Tutup', 'Nama PIC', 'Telefon PIC', 'Status'],
   Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Penempah', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod']
 };
-const TEMPOH_TOKEN = { staf: 90 * 864e5, admin: 12 * 36e5 };
+const TEMPOH_ADMIN = 12 * 36e5;
 
 /* ---------- Menu dan persediaan ---------- */
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Tempahan')
     .addItem('Sediakan helaian', 'sediakan')
-    .addItem('Tetapkan kod staf', 'tetapkanKodStaf')
     .addItem('Tetapkan kata laluan admin', 'tetapkanKataAdmin')
     .addToUi();
 }
@@ -29,7 +28,6 @@ function sediakan() {
   });
 }
 
-function tetapkanKodStaf() { tetapkan_('staf', 'Kod staf baharu (sekurang-kurangnya 6 aksara)', 6); }
 function tetapkanKataAdmin() { tetapkan_('admin', 'Kata laluan admin baharu (sekurang-kurangnya 12 aksara)', 12); }
 
 function tetapkan_(jenis, soalan, panjang) {
@@ -54,9 +52,9 @@ function doPost(e) {
   try {
     const p = JSON.parse(e.postData.contents);
     if (p.aksi === 'masuk') return balas_(masuk_(p));
-    const peranan = semakToken_(p.token);
-    if (!peranan) return balas_({ ok: false, ralat: 'token' });
-    const admin = peranan === 'admin';
+    // Tempahan terbuka tanpa log masuk. Token hanya untuk admin.
+    const admin = !!p.token;
+    if (admin && !semakToken_(p.token)) return balas_({ ok: false, ralat: 'token' });
     switch (p.aksi) {
       case 'data': return balas_(data_(p, admin));
       case 'tempah': return balas_(kunci_(function () { return tempah_(p, admin); }));
@@ -98,7 +96,7 @@ function tanda_(jenis, tamat) {
   return hex_(Utilities.computeHmacSha256Signature(jenis + '.' + tamat, r + s.getProperty('kata_' + jenis)));
 }
 function masuk_(p) {
-  const jenis = p.jenis === 'admin' ? 'admin' : 'staf', c = CacheService.getScriptCache(), kk = 'gagal_' + jenis;
+  const jenis = 'admin', c = CacheService.getScriptCache(), kk = 'gagal_' + jenis;
   const simpanan = PropertiesService.getScriptProperties().getProperty('kata_' + jenis);
   if (!simpanan) return { ok: false, ralat: 'belum' };
   const gagal = Number(c.get(kk) || 0);
@@ -108,14 +106,14 @@ function masuk_(p) {
     c.put(kk, String(gagal + 1), 600);
     return { ok: false, ralat: 'kata' };
   }
-  const tamat = Date.now() + TEMPOH_TOKEN[jenis];
-  return { ok: true, admin: jenis === 'admin', token: jenis + '.' + tamat + '.' + tanda_(jenis, tamat) };
+  const tamat = Date.now() + TEMPOH_ADMIN;
+  return { ok: true, token: jenis + '.' + tamat + '.' + tanda_(jenis, tamat) };
 }
 function semakToken_(t) {
   const b = String(t || '').split('.');
-  if (b.length !== 3 || !TEMPOH_TOKEN[b[0]] || !(Number(b[1]) > Date.now())) return null;
-  if (!PropertiesService.getScriptProperties().getProperty('kata_' + b[0])) return null;
-  return tanda_(b[0], b[1]) === b[2] ? b[0] : null;
+  if (b.length !== 3 || b[0] !== 'admin' || !(Number(b[1]) > Date.now())) return null;
+  if (!PropertiesService.getScriptProperties().getProperty('kata_admin')) return null;
+  return tanda_('admin', b[1]) === b[2] ? 'admin' : null;
 }
 
 /* ---------- Baca helaian ---------- */
@@ -184,7 +182,7 @@ function data_(p, admin) {
     ok: true, admin: admin, hari: kini,
     fasiliti: fas.map(function (f) { const c = Object.assign({}, f); delete c.baris; return c; }),
     tempahan: semua.filter(function (b) { return !rosak_(b) && (b.tarikh >= kini || b.tarikh === t); })
-      .map(function (b) { const c = Object.assign({}, b); delete c.baris; delete c.kod; delete c.dibuat; return c; }),
+      .map(function (b) { const c = Object.assign({}, b); delete c.baris; delete c.kod; delete c.dibuat; if (!admin) delete c.tel; return c; }),
     rosak: admin ? semua.filter(rosak_).map(function (b) { return b.baris; }) : []
   };
 }
@@ -207,6 +205,7 @@ function tempah_(p, admin) {
     lama = senarai.filter(function (x) { return x.id === p.id; })[0];
     if (!lama) return { ok: false, ralat: 'tiada' };
     if (!boleh_(lama, p, admin)) return { ok: false, ralat: 'kebenaran' };
+    if (!admin && !b.tel) b.tel = lama.tel; // telefon tidak dihantar ke halaman awam, jadi kekalkan yang lama
   }
   const f = fas.filter(function (x) { return x.id === b.fid; })[0];
   if (!f || !b.tarikh || !b.tujuan || !b.nama || b.mula % 30 !== 0 || b.tamat % 30 !== 0 || !(b.tamat > b.mula)) return { ok: false, ralat: 'input' };

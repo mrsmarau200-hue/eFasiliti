@@ -44,7 +44,7 @@ dialog h2{margin-bottom:10px;overflow-wrap:anywhere}dl{display:grid;grid-templat
 <header class="top"><div class="jenama"><img src="logo.png" alt="Logo MRSM"><div><h1>eFasiliti</h1><p class="sub">Tempahan fasiliti MRSM Arau</p></div></div>
 <div class="row" id="nav" hidden><button id="prev" aria-label="Hari sebelum">‹</button><input type="date" id="tarikh" aria-label="Tarikh"><button id="next" aria-label="Hari berikut">›</button><button id="today">Hari ini</button><button id="adm">Admin</button></div></header>
 <p class="msg" id="status" role="status" style="margin-bottom:16px">Memuatkan jadual…</p>
-<form class="card" id="pintu" hidden><h2 id="pt">Log masuk staf</h2><label id="pl">Kod staf<input id="kata" type="password" autocomplete="current-password" required></label><p class="msg err" id="pe" role="alert" hidden></p><button class="go" id="pm">Masuk</button><button type="button" id="pb" hidden>Kembali</button></form>
+<form class="card" id="pintu" hidden><h2 id="pt">Log masuk admin</h2><label id="pl">Kata laluan admin<input id="kata" type="password" autocomplete="current-password" required></label><p class="msg err" id="pe" role="alert" hidden></p><button class="go" id="pm">Masuk</button><button type="button" id="pb">Kembali</button></form>
 <div id="isi" hidden><div class="main">
 <div class="card"><h2 id="hari">Jadual</h2><div id="kosong" hidden></div><div class="scroll"><div class="tl" id="tl"></div></div><p class="sub" id="petua" hidden>Tekan ruang kosong untuk memilih masa. Tekan blok tempahan untuk melihat butiran tempahan.</p></div>
 <div class="card"><h2 id="ft">Tempahan baharu</h2><form id="fb">
@@ -54,7 +54,7 @@ dialog h2{margin-bottom:10px;overflow-wrap:anywhere}dl{display:grid;grid-templat
 <div class="two"><label>Mula<select id="mula"></select></label><label>Tamat<select id="tamat"></select></label></div>
 <label>Tujuan<input id="tujuan" maxlength="100" required></label>
 <label>Nama penempah<input id="nama" maxlength="80" required autocomplete="name"></label>
-<label>No. telefon (pilihan, dilihat semua pengguna)<input id="tel" type="tel" maxlength="20" autocomplete="tel"></label>
+<label>No. telefon (pilihan, dilihat admin sahaja)<input id="tel" type="tel" maxlength="20" autocomplete="tel"></label>
 <p class="msg" id="semak" role="status" hidden></p>
 <button class="go" id="hantar">Tempah</button><button type="button" id="batalubah" hidden>Batal pindaan</button></form></div></div>
 <section class="card"><div class="lh"><h2>Tempahan akan datang</h2><div class="row"><label class="chk"><input type="checkbox" id="saya">Tempahan saya sahaja</label><input type="search" id="cari" placeholder="Cari" aria-label="Cari tempahan"></div></div><div id="senarai"></div></section>
@@ -77,19 +77,19 @@ const minitKini=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const bertindih=(l,mula,tamat,kecuali)=>l.find(b=>b.id!==kecuali&&mula<b.tamat&&b.mula<tamat);
 class Ralat extends Error{constructor(kod,b){super(kod);this.kod=kod;this.b=b}}
 const simpan={baca:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},tulis:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let tokenStaf=simpan.baca('tf_token',''),tokenAdmin='';try{tokenAdmin=sessionStorage.getItem('tf_admin')||''}catch{}
+let tokenAdmin='';try{tokenAdmin=sessionStorage.getItem('tf_admin')||''}catch{}
 const kodSaya=simpan.baca('tf_kod',{});
-async function api(aksi,isi={}){const c=new AbortController(),had=setTimeout(()=>c.abort(),45000),token=tokenAdmin||tokenStaf;let j;
+async function api(aksi,isi={}){const c=new AbortController(),had=setTimeout(()=>c.abort(),45000),token=tokenAdmin||undefined;let j;
   try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...isi,aksi,token}),signal:c.signal});j=await r.json()}catch{throw new Ralat('sambungan')}finally{clearTimeout(had)}
   if(j.ok)return j;
-  if(j.ralat==='token'){if(tokenAdmin)lupaAdmin();else{tokenStaf='';simpan.tulis('tf_token','')}pintu(false)}
+  if(j.ralat==='token'){if(token){lupaAdmin();pintu()}else throw new Ralat('lama')}
   throw new Ralat(j.ralat,j.dengan)}
 const lupaAdmin=()=>{tokenAdmin='';try{sessionStorage.removeItem('tf_admin')}catch{}};
 let admin=false,fas=[],tempahan=[],tarikh=kini(),ubah=null,ubahF=null,sibuk=false,siap=false,diam=false;
 const F=id=>fas.find(f=>f.id===id),nyala=()=>fas.filter(f=>!f.tutupSementara);
 const pilihan=(s,a,b,v)=>{s.replaceChildren();for(let m=a;m<=b;m+=30){const o=el('option','',jam(m));o.value=m;s.append(o)}if([...s.options].some(o=>o.value==v))s.value=v};
 let jamStatus;const status=(t,e,k)=>{clearTimeout(jamStatus);if(k)jamStatus=setTimeout(()=>status(''),10000);$('status').hidden=!t;$('status').textContent=t||'';$('status').className='msg'+(e?' err':'')};
-const ralatTeks=e=>e.kod==='bertindih'?`Tidak boleh ditempah. Sudah ada tempahan “${e.b.tujuan}” dari ${jam(e.b.mula)} hingga ${jam(e.b.tamat)}.`:({sibuk:'Orang lain sedang menempah. Cuba sekali lagi.',token:'Sesi tamat. Log masuk semula.',kebenaran:'Kod tempahan salah, atau anda tidak dibenarkan membuat perubahan ini.',tiada:'Rekod ini sudah tiada. Muat semula halaman.',tutup:'Fasiliti ini tidak dibuka pada masa itu.',lepas:'Masa ini sudah berlalu. Pilih masa lain.',input:'Maklumat tidak lengkap atau tidak sah.',nama:'Nama ini sudah digunakan.',pelayan:'Ralat pada Google Sheet. Hubungi admin.'})[e.kod]||'Tidak dapat menghubungi pelayan. Semak jadual sebelum mencuba lagi.';
+const ralatTeks=e=>e.kod==='bertindih'?`Tidak boleh ditempah. Sudah ada tempahan “${e.b.tujuan}” dari ${jam(e.b.mula)} hingga ${jam(e.b.tamat)}.`:({sibuk:'Orang lain sedang menempah. Cuba sekali lagi.',token:'Sesi admin tamat. Log masuk semula.',lama:'Code.gs dalam Google Sheet perlu dikemas kini kepada versi terbaharu.',kebenaran:'Kod tempahan salah, atau anda tidak dibenarkan membuat perubahan ini.',tiada:'Rekod ini sudah tiada. Muat semula halaman.',tutup:'Fasiliti ini tidak dibuka pada masa itu.',lepas:'Masa ini sudah berlalu. Pilih masa lain.',input:'Maklumat tidak lengkap atau tidak sah.',nama:'Nama ini sudah digunakan.',pelayan:'Ralat pada Google Sheet. Hubungi admin.'})[e.kod]||'Tidak dapat menghubungi pelayan. Semak jadual sebelum mencuba lagi.';
 
 function masa(m,t){const f=F($('fas').value);const a=f?f.buka:480,b=f?f.tutup:1320;m=m??+$('mula').value;t=t??+$('tamat').value;
   pilihan($('mula'),a,b-30,m);const s=+$('mula').value;pilihan($('tamat'),s+30,b,t>s?t:Math.min(s+60,b))}
@@ -143,12 +143,12 @@ async function muat(){const g=++giliran,j=await api('data',{tarikh});if(g!==gili
   if(j.rosak.length&&admin)status('Baris '+j.rosak.join(', ')+' dalam helaian Tempahan tidak dapat dibaca dan tidak menghalang tempahan lain. Betulkan tarikh, masa atau fasilitinya.',1);
   if(!sibuk)semua()}
 let putus=false;const cubaMuat=()=>muat().then(()=>{if(putus){putus=false;status('')}}).catch(e=>{if(e.kod!=='token'){putus=true;status(ralatTeks(e),1)}});
-function pintu(a){siap=false;$('isi').hidden=$('nav').hidden=true;status('');$('pintu').hidden=false;$('pintu').dataset.jenis=a?'admin':'staf';$('pt').textContent=a?'Log masuk admin':'Log masuk staf';$('pl').firstChild.textContent=a?'Kata laluan admin':'Kod staf';$('pb').hidden=!a;$('pe').hidden=true;$('kata').value='';$('kata').focus()}
-$('pb').onclick=()=>{status('Memuatkan jadual…');$('pintu').hidden=true;tokenStaf?cubaMuat():pintu(false)};
-$('adm').onclick=()=>{if(!admin)return pintu(true);lupaAdmin();tokenStaf?cubaMuat():pintu(false)};
-$('pintu').onsubmit=async e=>{e.preventDefault();const jenis=$('pintu').dataset.jenis;$('pm').disabled=true;$('pe').hidden=true;
-  try{const j=await api('masuk',{jenis,kata:$('kata').value});if(j.admin){tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}}else{tokenStaf=j.token;simpan.tulis('tf_token',j.token)}$('kata').value='';await muat()}
-  catch(x){$('pe').hidden=false;$('pe').textContent={kata:'Kod atau kata laluan salah.',dikunci:'Terlalu banyak percubaan. Cuba lagi selepas 10 minit.',belum:'Belum ditetapkan. Admin perlu menetapkannya melalui menu Tempahan dalam Google Sheet.'}[x.kod]||ralatTeks(x)}$('pm').disabled=false};
+function pintu(){siap=false;$('isi').hidden=$('nav').hidden=true;status('');$('pintu').hidden=false;$('pe').hidden=true;$('kata').value='';$('kata').focus()}
+$('pb').onclick=()=>{status('Memuatkan jadual…');$('pintu').hidden=true;cubaMuat()};
+$('adm').onclick=()=>{if(!admin)return pintu();lupaAdmin();cubaMuat()};
+$('pintu').onsubmit=async e=>{e.preventDefault();$('pm').disabled=true;$('pe').hidden=true;
+  try{const j=await api('masuk',{jenis:'admin',kata:$('kata').value});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}$('kata').value='';await muat()}
+  catch(x){$('pe').hidden=false;$('pe').textContent={kata:'Kata laluan salah.',dikunci:'Terlalu banyak percubaan. Cuba lagi selepas 10 minit.',belum:'Belum ditetapkan. Admin perlu menetapkannya melalui menu Tempahan dalam Google Sheet.'}[x.kod]||ralatTeks(x)}$('pm').disabled=false};
 function keTarikh(t){if(!t)return;tarikh=t;$('tarikh').value=t;jadual();cubaMuat()}
 const geser=n=>{const d=tgl(tarikh);d.setDate(d.getDate()+n);pilihT(iso(d))},pilihT=t=>{if(!t)return;diam=false;$('bt').value=t;keTarikh(t);semak()};
 $('prev').onclick=()=>geser(-1);$('next').onclick=()=>geser(1);$('today').onclick=()=>pilihT(kini());$('tarikh').onchange=e=>pilihT(e.target.value);$('bt').onchange=e=>pilihT(e.target.value);
@@ -168,6 +168,6 @@ $('ff').onsubmit=async e=>{e.preventDefault();const o=+$('fo').value,c=+$('fc').
   const d={nama:n,lokasi:$('fl').value.trim(),kapasiti:+$('fk').value||null,pic:$('fp').value.trim(),picTel:$('fpt').value.trim(),buka:o,tutup:c};$('fs').disabled=true;
   try{const l=ubahF&&F(ubahF);await api('fasiliti',{f:{...d,id:ubahF||undefined,tutupSementara:!!(l&&l.tutupSementara)}});await muat();ubahF=null;for(const k of['fn','fl','fk','fp','fpt'])$(k).value='';$('fs').textContent='Tambah'}catch(x){salah(ralatTeks(x))}$('fs').disabled=false};
 $('tarikh').value=$('bt').value=tarikh;masa(Math.min(Math.ceil((minitKini()+1)/30)*30,1290));
-if(!API_URL)status('Sistem belum disambungkan: isi API_URL dalam index.html.',1);else if(tokenStaf||tokenAdmin)cubaMuat();else pintu(false);
+if(!API_URL)status('Sistem belum disambungkan: isi API_URL dalam index.html.',1);else cubaMuat();
 setInterval(()=>{if(siap&&!sibuk&&!document.hidden&&!$('dlg').open&&!$('fsen').contains(document.activeElement))cubaMuat()},60000);
 }</script></body></html>

@@ -4,21 +4,22 @@ Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages,
 
 - Tempahan yang bertindih pada fasiliti, tarikh dan masa sama ditolak oleh pelayan, termasuk apabila dua orang menekan "Tempah" serentak.
 - Setiap fasiliti ada nama dan telefon PIC sendiri, serta waktu buka dan tutup.
-- Staf masuk dengan satu kod staf. Admin masuk dengan kata laluan untuk mengurus fasiliti, PIC dan semua tempahan.
+- Staf terus menempah tanpa log masuk. Sesiapa yang ada pautan boleh melihat jadual, nama penempah dan PIC; telefon penempah hanya dilihat admin.
+- Admin masuk dengan kata laluan untuk mengurus fasiliti, PIC dan semua tempahan.
 - Setiap tempahan mendapat kod 6 aksara untuk mengubah atau membatalkannya dari peranti lain.
 
 ## Pemasangan
 
 1. Buka Google Sheet "Tempahan Fasiliti", kemudian **Extensions > Apps Script**.
 2. Gantikan isi `Code.gs` dengan [apps-script/Code.gs](apps-script/Code.gs) dan simpan.
-3. Muat semula Google Sheet. Dalam menu **Tempahan**, jalankan **Sediakan helaian**, **Tetapkan kod staf** dan **Tetapkan kata laluan admin**. Google akan meminta kebenaran pada kali pertama.
+3. Muat semula Google Sheet. Dalam menu **Tempahan**, jalankan **Sediakan helaian** dan **Tetapkan kata laluan admin**. Google akan meminta kebenaran pada kali pertama.
 4. Dalam Apps Script: **Deploy > New deployment > Web app**. Pilih *Execute as: Me* dan *Who has access: Anyone*. Salin URL yang berakhir dengan `/exec`.
 5. Tampal URL itu pada `API_URL` dalam `index.html`.
 6. Di GitHub: **Settings > Pages > Deploy from a branch > main**. Pada pelan GitHub Free, repositori mesti *public* untuk menggunakan Pages.
 
 Selepas mengubah `Code.gs`, guna **Deploy > Manage deployments > Edit > New version** supaya URL kekal sama.
 
-Jangan simpan kod staf, kata laluan atau data tempahan dalam repositori ini.
+Jangan simpan kata laluan atau data tempahan dalam repositori ini.
 
 ## Ujian
 

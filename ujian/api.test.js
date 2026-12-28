@@ -2,8 +2,8 @@ const test = require('node:test'), assert = require('node:assert/strict'), tirua
 const T = '2099-05-10';
 function mula() {
   const x = tiruan();
-  x.g.simpanKata_('staf', 'kodstaf1'); x.g.simpanKata_('admin', 'KataAdmin#1234');
-  const staf = x.hantar({ aksi: 'masuk', jenis: 'staf', kata: 'kodstaf1' }).token, admin = x.hantar({ aksi: 'masuk', jenis: 'admin', kata: 'KataAdmin#1234' }).token;
+  x.g.simpanKata_('admin', 'KataAdmin#1234');
+  const staf = undefined, admin = x.hantar({ aksi: 'masuk', jenis: 'admin', kata: 'KataAdmin#1234' }).token;
   const fasiliti = f => x.hantar({ aksi: 'fasiliti', token: admin, f: { buka: 480, tutup: 1320, ...f } });
   assert.ok(fasiliti({ nama: 'Dewan', pic: 'Pegawai A', picTel: '+60 555' }).ok); assert.ok(fasiliti({ nama: 'Bilik', pic: 'Pegawai B' }).ok);
   const data = (token = staf, tarikh = T) => x.hantar({ aksi: 'data', token, tarikh }), [dewan, bilik] = data().fasiliti;
@@ -28,6 +28,12 @@ test('ubah dan batal memerlukan kod atau admin', () => {
   assert.ok(s.hantar({ aksi: 'batal', token: s.admin, id: a.id }).ok);
   assert.ok(s.tempah({}).ok, 'slot dibuka semula selepas batal');
 });
+test('telefon penempah hanya untuk admin dan kekal selepas pindaan', () => {
+  const s = mula(), a = s.tempah({ tel: '555-0100' });
+  assert.ok(!('tel' in s.data().tempahan[0]));
+  assert.ok(s.tempah({ tamat: 750, tel: '' }, { id: a.id, kod: a.kod }).ok);
+  assert.equal(s.data(s.admin).tempahan[0].tel, '555-0100');
+});
 test('setiap fasiliti ada PIC sendiri; hanya admin boleh ubah', () => {
   const s = mula();
   assert.deepEqual(s.data().fasiliti.map(f => f.pic), ['Pegawai A', 'Pegawai B']); assert.equal(s.dewan.picTel, '+60 555');
@@ -37,10 +43,11 @@ test('setiap fasiliti ada PIC sendiri; hanya admin boleh ubah', () => {
 });
 test('log masuk: token palsu, kata salah, kunci, tukar kod', () => {
   const s = mula();
-  for (const t of ['', 'staf.9999999999999.abc', s.staf.replace('staf', 'admin')]) assert.equal(s.data(t).ralat, 'token');
-  for (let i = 0; i < 20; i++) assert.equal(s.hantar({ aksi: 'masuk', jenis: 'staf', kata: 'x' }).ralat, 'kata');
-  assert.equal(s.hantar({ aksi: 'masuk', jenis: 'staf', kata: 'kodstaf1' }).ralat, 'dikunci');
-  s.g.simpanKata_('staf', 'kodbaru9'); assert.equal(s.data().ralat, 'token');
+  assert.ok(s.data().ok, 'staf tidak perlu log masuk');
+  for (const t of ['x', 'staf.9999999999999.abc', 'admin.9999999999999.abc']) assert.equal(s.data(t).ralat, 'token');
+  for (let i = 0; i < 20; i++) assert.equal(s.hantar({ aksi: 'masuk', jenis: 'admin', kata: 'x' }).ralat, 'kata');
+  assert.equal(s.hantar({ aksi: 'masuk', jenis: 'admin', kata: 'KataAdmin#1234' }).ralat, 'dikunci');
+  s.g.simpanKata_('admin', 'KataBaharu#99'); assert.equal(s.data(s.admin).ralat, 'token');
 });
 test('kod tempahan tidak didedahkan, formula dinyahaktif, penulisan sentiasa berkunci', () => {
   const s = mula(); s.kunci.luar = false; assert.ok(s.tempah({ tujuan: '=IMPORTXML("x")' }).ok);
