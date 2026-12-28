@@ -6,6 +6,7 @@ Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages,
 - Setiap fasiliti ada nama dan telefon PIC sendiri, serta waktu buka dan tutup.
 - Staf terus menempah tanpa log masuk. Sesiapa yang ada pautan boleh melihat jadual, nama penempah dan PIC; telefon penempah hanya dilihat admin.
 - Admin masuk dengan kata laluan untuk mengurus fasiliti, PIC dan semua tempahan.
+- Penempah boleh mengisi catatan lain, contohnya keperluan LCD atau pembesar suara.
 - Setiap tempahan mendapat kod 6 aksara untuk mengubah atau membatalkannya dari peranti lain.
 
 ## Pemasangan

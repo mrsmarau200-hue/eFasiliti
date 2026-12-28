@@ -34,6 +34,12 @@ test('telefon penempah hanya untuk admin dan kekal selepas pindaan', () => {
   assert.ok(s.tempah({ tamat: 750, tel: '' }, { id: a.id, kod: a.kod }).ok);
   assert.equal(s.data(s.admin).tempahan[0].tel, '555-0100');
 });
+test('catatan disimpan, dipinda dan dihadkan', () => {
+  const s = mula(), a = s.tempah({ catatan: 'LCD,\n2 pembesar suara' });
+  assert.equal(s.data().tempahan[0].catatan, 'LCD, 2 pembesar suara');
+  assert.ok(s.tempah({ catatan: 'x'.repeat(500) }, { id: a.id, kod: a.kod }).ok); assert.equal(s.data().tempahan[0].catatan.length, 300);
+  assert.ok(s.tempah({ mula: 780, tamat: 840 }).ok); assert.equal(s.data().tempahan[1].catatan, '');
+});
 test('setiap fasiliti ada PIC sendiri; hanya admin boleh ubah', () => {
   const s = mula();
   assert.deepEqual(s.data().fasiliti.map(f => f.pic), ['Pegawai A', 'Pegawai B']); assert.equal(s.dewan.picTel, '+60 555');

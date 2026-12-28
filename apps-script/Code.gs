@@ -5,7 +5,7 @@
 const ZON = 'Asia/Kuala_Lumpur';
 const HELAIAN = {
   Fasiliti: ['ID', 'Nama', 'Lokasi', 'Kapasiti', 'Buka', 'Tutup', 'Nama PIC', 'Telefon PIC', 'Status'],
-  Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Penempah', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod']
+  Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Penempah', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan']
 };
 const TEMPOH_ADMIN = 12 * 36e5;
 
@@ -168,7 +168,7 @@ function tempahan_(fas) {
     const v = r.v;
     return {
       id: v[0] || 'baris' + r.baris, fid: v[1] || ikutNama[v[2].toLowerCase()] || '', tarikh: tarikh_(v[3]),
-      mula: minit_(v[4]), tamat: minit_(v[5]), tujuan: v[6], nama: v[7], tel: v[8], dibuat: v[10], kod: v[12], baris: r.baris
+      mula: minit_(v[4]), tamat: minit_(v[5]), tujuan: v[6], nama: v[7], tel: v[8], dibuat: v[10], kod: v[12], catatan: v[13], baris: r.baris
     };
   });
 }
@@ -179,7 +179,7 @@ function rosak_(b) { return !b.fid || !b.tarikh || b.mula === null || b.tamat ==
 function data_(p, admin) {
   const kini = Utilities.formatDate(new Date(), ZON, 'yyyy-MM-dd'), t = tarikh_(String(p.tarikh || '')), fas = fasiliti_(), semua = tempahan_(fas);
   return {
-    ok: true, admin: admin, hari: kini,
+    ok: true, admin: admin, hari: kini, adaCatatan: true,
     fasiliti: fas.map(function (f) { const c = Object.assign({}, f); delete c.baris; return c; }),
     tempahan: semua.filter(function (b) { return !rosak_(b) && (b.tarikh >= kini || b.tarikh === t); })
       .map(function (b) { const c = Object.assign({}, b); delete c.baris; delete c.kod; delete c.dibuat; if (!admin) delete c.tel; return c; }),
@@ -198,7 +198,7 @@ function tempah_(p, admin) {
   const fas = fasiliti_(), senarai = tempahan_(fas), m = p.b || {};
   const b = {
     fid: String(m.fid || ''), tarikh: tarikh_(String(m.tarikh || '')), mula: Number(m.mula), tamat: Number(m.tamat),
-    tujuan: teks_(m.tujuan, 100), nama: teks_(m.nama, 80), tel: teks_(m.tel, 20)
+    tujuan: teks_(m.tujuan, 100), nama: teks_(m.nama, 80), tel: teks_(m.tel, 20), catatan: teks_(m.catatan, 300)
   };
   let lama = null;
   if (p.id) {
@@ -216,7 +216,7 @@ function tempah_(p, admin) {
   if (k) return { ok: false, ralat: 'bertindih', dengan: { tujuan: k.tujuan, mula: k.mula, tamat: k.tamat } };
 
   const id = lama ? lama.id : 'T' + Utilities.getUuid().slice(0, 13), kod = lama ? lama.kod : kod_();
-  tulis_('Tempahan', lama && lama.baris, [id, f.id, f.nama, b.tarikh, jam_(b.mula), jam_(b.tamat), b.tujuan, b.nama, b.tel, 'Sah', lama ? lama.dibuat : kini, kini, kod]);
+  tulis_('Tempahan', lama && lama.baris, [id, f.id, f.nama, b.tarikh, jam_(b.mula), jam_(b.tamat), b.tujuan, b.nama, b.tel, 'Sah', lama ? lama.dibuat : kini, kini, kod, b.catatan]);
   return { ok: true, id: id, kod: kod };
 }
 

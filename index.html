@@ -13,8 +13,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-app
 h1,h2,h3{line-height:1.1;margin:0}h1{font-size:clamp(26px,4vw,38px)}h2{font-size:24px}h3{font-size:18px}p{margin:0}
 .top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:20px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
-input,select{width:100%;padding:8px 12px}.row input[type=date]{width:auto}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+input,select,textarea{width:100%;padding:8px 12px}textarea{resize:vertical}.row input[type=date]{width:auto}
 button{cursor:pointer;font-weight:600}.go{background:var(--ac);color:var(--act);border-color:var(--ac)}.top img{height:64px;width:auto;background:#fff;border-radius:10px;padding:4px 6px}.jenama{display:flex;gap:14px;align-items:center}#pintu{max-width:420px;margin:0 auto}.bad{color:var(--red);border-color:var(--red)}
 button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
@@ -55,6 +55,7 @@ dialog h2{margin-bottom:10px;overflow-wrap:anywhere}dl{display:grid;grid-templat
 <label>Tujuan<input id="tujuan" maxlength="100" required></label>
 <label>Nama penempah<input id="nama" maxlength="80" required autocomplete="name"></label>
 <label>No. telefon (pilihan, dilihat admin sahaja)<input id="tel" type="tel" maxlength="20" autocomplete="tel"></label>
+<label id="kc" hidden>Catatan lain (pilihan)<textarea id="catatan" maxlength="300" rows="3" placeholder="Contoh: perlukan LCD, pembesar suara, 50 kerusi"></textarea></label>
 <p class="msg" id="semak" role="status" hidden></p>
 <button class="go" id="hantar">Tempah</button><button type="button" id="batalubah" hidden>Batal pindaan</button></form></div></div>
 <section class="card"><div class="lh"><h2>Tempahan akan datang</h2><div class="row"><label class="chk"><input type="checkbox" id="saya">Tempahan saya sahaja</label><input type="search" id="cari" placeholder="Cari" aria-label="Cari tempahan"></div></div><div id="senarai"></div></section>
@@ -117,20 +118,20 @@ function jadual(){
 }
 function senarai(){const q=$('cari').value.trim().toLowerCase(),t=kini(),m=minitKini(),S=$('senarai');
   const l=tempahan.filter(b=>(b.tarikh>t||(b.tarikh===t&&b.tamat>m))&&(!$('saya').checked||kodSaya[b.id])&&(!q||[b.tujuan,b.nama,(F(b.fid)||{}).nama,cantik(b.tarikh)].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.tarikh.localeCompare(b.tarikh)||a.mula-b.mula);
-  S.replaceChildren(...l.slice(0,200).map(b=>{const r=el('div','li'),a=el('div'),c=el('div'),x=el('button','','Lihat');a.append(el('b','',cantik(b.tarikh,{weekday:'short',day:'numeric',month:'short',year:'numeric'})),el('br'),el('span','sub',jam(b.mula)+' – '+jam(b.tamat)));c.append(el('b','',b.tujuan),el('br'),el('span','sub',((F(b.fid)||{}).nama||'Fasiliti')+', '+b.nama));x.onclick=()=>butir(b);r.append(a,c,x);return r}));
+  S.replaceChildren(...l.slice(0,200).map(b=>{const r=el('div','li'),a=el('div'),c=el('div'),x=el('button','','Lihat');a.append(el('b','',cantik(b.tarikh,{weekday:'short',day:'numeric',month:'short',year:'numeric'})),el('br'),el('span','sub',jam(b.mula)+' – '+jam(b.tamat)));c.append(el('b','',b.tujuan),el('br'),el('span','sub',((F(b.fid)||{}).nama||'Fasiliti')+', '+b.nama));if(b.catatan)c.append(el('br'),el('span','sub','Catatan: '+b.catatan));x.onclick=()=>butir(b);r.append(a,c,x);return r}));
   if(!l.length)S.append(el('p','sub',!siap?'':q||$('saya').checked?'Tiada tempahan yang sepadan.':'Belum ada tempahan akan datang.'));
   if(l.length>200)S.append(el('p','sub',`Menunjukkan 200 daripada ${l.length}. Guna carian untuk yang lain.`))}
 function butir(b){const D=$('dlg');$('dt').textContent=b.tujuan;$('de').hidden=true;
-  $('dd').replaceChildren(...[['Fasiliti',(F(b.fid)||{}).nama],['Tarikh',cantik(b.tarikh)],['Masa',jam(b.mula)+' – '+jam(b.tamat)],['Penempah',b.nama],['Telefon',b.tel],['PIC',picTeks(F(b.fid)).slice(5)]].filter(x=>x[1]).flatMap(([a,c])=>[el('dt','',a),el('dd','',c)]));
+  $('dd').replaceChildren(...[['Fasiliti',(F(b.fid)||{}).nama],['Tarikh',cantik(b.tarikh)],['Masa',jam(b.mula)+' – '+jam(b.tamat)],['Penempah',b.nama],['Telefon',b.tel],['Catatan',b.catatan],['PIC',picTeks(F(b.fid)).slice(5)]].filter(x=>x[1]).flatMap(([a,c])=>[el('dt','',a),el('dd','',c)]));
   const R=$('db'),tutup=el('button','','Tutup');tutup.onclick=()=>D.close();R.replaceChildren();
   $('kk').hidden=b.tarikh<kini()||admin||!!kodSaya[b.id];$('kod').value='';const kod=()=>kodSaya[b.id]||$('kod').value.trim().toUpperCase(),perlu=()=>{if(admin||kod())return true;$('de').hidden=false;$('de').textContent='Isi kod tempahan dahulu.';$('kod').focus()};
   if(b.tarikh>=kini()){const u=el('button','go','Ubah'),x=el('button','bad','Batalkan tempahan');
-    u.onclick=()=>{if(!perlu())return;D.close();diam=false;ubah={...b,kod:kod()};isiFas();$('fas').value=b.fid;$('bt').value=b.tarikh;masa(b.mula,b.tamat);for(const k of['tujuan','nama','tel'])$(k).value=b[k]||'';mod();if(b.tarikh!==tarikh)keTarikh(b.tarikh);segar();$('ft').scrollIntoView({behavior:'smooth',block:'center'})};
+    u.onclick=()=>{if(!perlu())return;D.close();diam=false;ubah={...b,kod:kod()};isiFas();$('fas').value=b.fid;$('bt').value=b.tarikh;masa(b.mula,b.tamat);for(const k of['tujuan','nama','tel','catatan'])$(k).value=b[k]||'';mod();if(b.tarikh!==tarikh)keTarikh(b.tarikh);segar();$('ft').scrollIntoView({behavior:'smooth',block:'center'})};
     let pasti=false;x.onclick=async()=>{if(!perlu())return;if(!pasti){pasti=true;x.textContent='Tekan sekali lagi untuk sahkan';return}x.disabled=u.disabled=true;x.textContent='Membatalkan…';
       try{await api('batal',{id:b.id,kod:kod()});await muat();if(ubah&&ubah.id===b.id)tamatUbah();D.close();status('Tempahan “'+b.tujuan+'” telah dibatalkan.',0,1)}catch(e){$('de').hidden=false;$('de').textContent=ralatTeks(e);x.disabled=u.disabled=false;x.textContent='Batalkan tempahan';pasti=false}};R.append(u,x)}
   R.append(tutup);D.showModal()}
 function mod(){$('ft').textContent=ubah?'Ubah tempahan':'Tempahan baharu';$('hantar').textContent=ubah?'Simpan perubahan':'Tempah';$('batalubah').hidden=!ubah}
-function tamatUbah(){ubah=null;$('tujuan').value='';mod();segar()}
+function tamatUbah(){ubah=null;$('tujuan').value=$('catatan').value='';mod();segar()}
 function segar(){const t=picTeks(F($('fas').value));$('pic').hidden=!t;$('pic').textContent=t;semak();jadual()}
 function semua(){isiFas();masa();segar();senarai();urusF()}
 function urusF(){$('urus').hidden=!admin;if(!admin)return;$('fsen').replaceChildren(...fas.map(f=>{const r=el('div','li'),c=el('div'),g=el('div','row'),u=el('button','','Ubah'),t=el('button','',f.tutupSementara?'Buka semula':'Tutup sementara');
@@ -138,7 +139,7 @@ function urusF(){$('urus').hidden=!admin;if(!admin)return;$('fsen').replaceChild
   u.onclick=()=>{ubahF=f.id;$('fn').value=f.nama;$('fl').value=f.lokasi||'';$('fk').value=f.kapasiti||'';$('fp').value=f.pic||'';$('fpt').value=f.picTel||'';$('fo').value=f.buka;$('fc').value=f.tutup;$('fs').textContent='Simpan';$('fn').focus()};
   t.onclick=async()=>{t.disabled=true;try{await api('fasiliti',{f:{...f,tutupSementara:!f.tutupSementara}});await muat()}catch(e){t.disabled=false;$('fe').hidden=false;$('fe').textContent=ralatTeks(e)}};g.append(u,t);r.append(el('b','',f.nama),c,g);return r}))}
 let giliran=0;
-async function muat(){const g=++giliran,j=await api('data',{tarikh});if(g!==giliran)return;fas=j.fasiliti.sort((a,b)=>a.nama.localeCompare(b.nama));tempahan=j.tempahan;admin=j.admin;
+async function muat(){const g=++giliran,j=await api('data',{tarikh});if(g!==giliran)return;fas=j.fasiliti.sort((a,b)=>a.nama.localeCompare(b.nama));tempahan=j.tempahan;admin=j.admin;$('kc').hidden=!j.adaCatatan;
   $('adm').textContent=admin?'Keluar admin':'Admin';if(!siap){siap=true;status('')}$('isi').hidden=$('nav').hidden=false;$('pintu').hidden=true;
   if(j.rosak.length&&admin)status('Baris '+j.rosak.join(', ')+' dalam helaian Tempahan tidak dapat dibaca dan tidak menghalang tempahan lain. Betulkan tarikh, masa atau fasilitinya.',1);
   if(!sibuk)semua()}
@@ -157,7 +158,7 @@ $('fb').addEventListener('input',()=>{if(diam){diam=false;segar()}},true);
 $('fb').onsubmit=async e=>{e.preventDefault();if(semak()||sibuk)return;const tujuan=$('tujuan').value.trim(),nama=$('nama').value.trim();if(!tujuan||!nama){status('Isi tujuan dan nama penempah.',1);return}
   const f=F($('fas').value),t=$('bt').value,a=+$('mula').value,z=+$('tamat').value,u=ubah;
   if(!f||(f.tutupSementara&&!(u&&u.fid===f.id))||a<f.buka||z>f.tutup||z<=a){status('Fasiliti ini tidak dibuka pada masa itu.',1);return}
-  const b={fid:f.id,tarikh:t,mula:a,tamat:z,tujuan,nama,tel:$('tel').value.trim()};
+  const b={fid:f.id,tarikh:t,mula:a,tamat:z,tujuan,nama,tel:$('tel').value.trim(),catatan:$('catatan').value.trim()};
   sibuk=true;$('fb').inert=true;semak();$('hantar').textContent='Menyemak kekosongan…';
   try{const j=await api('tempah',{b,id:u?u.id:undefined,kod:u?u.kod:undefined});if(j.kod){kodSaya[j.id]=j.kod;simpan.tulis('tf_kod',kodSaya)}
     await muat().catch(()=>{});sibuk=false;$('fb').inert=false;diam=true;tamatUbah();status(`${u?'Perubahan disimpan':'Tempahan berjaya'}: ${f.nama}, ${cantik(t)}, ${jam(a)} hingga ${jam(z)}. Kod tempahan: ${j.kod}. Simpan kod ini untuk mengubah atau membatalkan dari peranti lain.`);
