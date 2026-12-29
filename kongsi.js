@@ -20,16 +20,19 @@ const simpan={baca:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}cat
 const butirDl=(d,l)=>d.replaceChildren(...l.filter(x=>x[1]).flatMap(([a,c])=>[el('dt','',a),el('dd','',c)]));
 
 /* ---------- Pelayan ---------- */
-let admin=false;
+// sesi: {jenis:'admin'} atau {jenis:'pic',nama,tempat:[ID fasiliti]}. Kebenaran sebenar disemak oleh Code.gs.
+let admin=false,sesi=null;
+const setSesi=j=>{admin=j.admin;sesi=j.sesi||(admin?{jenis:'admin'}:null)};
+const bolehUrus=b=>admin||!!(sesi&&sesi.tempat&&sesi.tempat.includes(b.fid));
 let tokenAdmin='';try{tokenAdmin=sessionStorage.getItem('tf_admin')||''}catch{}
 class Ralat extends Error{constructor(kod,b){super(kod);this.kod=kod;this.b=b}}
-const lupaAdmin=()=>{tokenAdmin='';admin=false;try{sessionStorage.removeItem('tf_admin')}catch{}};
+const lupaAdmin=()=>{tokenAdmin='';admin=false;sesi=null;try{sessionStorage.removeItem('tf_admin')}catch{}};
 async function api(aksi,isi={}){const c=new AbortController(),had=setTimeout(()=>c.abort(),45000);let j;
   try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...isi,aksi,token:tokenAdmin||undefined}),signal:c.signal});j=await r.json()}catch{throw new Ralat('sambungan')}finally{clearTimeout(had)}
   if(j.ok)return j;
   if(j.ralat==='token'){if(!tokenAdmin)throw new Ralat('lama');lupaAdmin()}
   throw new Ralat(j.ralat,j.dengan)}
-const ralatTeks=e=>e.kod==='bertindih'?`Maaf, “${e.b.tujuan}” sudah memohon dahulu${e.b.tarikh?' pada '+tarikhTeks(e.b,RINGKAS):''}, ${julat(e.b.mula,e.b.tamat)}. Pilih masa atau tempat lain.`:({sibuk:'Orang lain sedang menempah. Cuba sekali lagi.',token:'Sesi admin tamat. Log masuk semula.',lama:'Code.gs dalam Google Sheet perlu dikemas kini kepada versi terbaharu.',kebenaran:'Kod tempahan salah, atau anda tidak dibenarkan membuat perubahan ini.',tiada:'Rekod ini sudah tiada. Muat semula halaman.',tutup:'Fasiliti ini tidak dibuka pada masa itu.',lepas:'Masa ini sudah berlalu. Pilih masa lain.',input:'Maklumat tidak lengkap atau tidak sah.',nama:'Nama ini sudah digunakan.',adaTempahan:'Tempat ini masih ada tempahan akan datang. Tolak atau batalkan dahulu, atau guna Tutup sementara.',emel:'Alamat e-mel tidak sah.',kodSalah:'Kod salah. Semak e-mel dan cuba lagi.',kodTamat:'Kod sudah tamat atau telah digunakan. Minta kod baharu.',had:'Terlalu banyak permintaan kod. Cuba lagi selepas beberapa jam, atau tetapkan melalui menu Tempahan dalam Google Sheet.',pendek:'Kata laluan mesti sekurang-kurangnya 12 aksara.',emelGagal:'E-mel tidak dapat dihantar. Buka Apps Script, pilih fungsi sediakan, tekan Run dan benarkan akses, kemudian cuba lagi.',aksi:'Code.gs dalam Google Sheet perlu dikemas kini kepada versi terbaharu.',pelayan:'Ralat pada Google Sheet. Hubungi admin.'})[e.kod]||'Tidak dapat menghubungi pelayan. Semak kalendar sebelum mencuba lagi.';
+const ralatTeks=e=>e.kod==='bertindih'?`Maaf, “${e.b.tujuan}” sudah memohon dahulu${e.b.tarikh?' pada '+tarikhTeks(e.b,RINGKAS):''}, ${julat(e.b.mula,e.b.tamat)}. Pilih masa atau tempat lain.`:({sibuk:'Orang lain sedang menempah. Cuba sekali lagi.',token:'Sesi tamat. Log masuk semula.',lama:'Code.gs dalam Google Sheet perlu dikemas kini kepada versi terbaharu.',kebenaran:'Kod tempahan salah, atau anda tidak dibenarkan membuat perubahan ini.',tiada:'Rekod ini sudah tiada. Muat semula halaman.',tutup:'Fasiliti ini tidak dibuka pada masa itu.',lepas:'Masa ini sudah berlalu. Pilih masa lain.',input:'Maklumat tidak lengkap atau tidak sah.',nama:'Nama ini sudah digunakan.',adaTempahan:'Tempat ini masih ada tempahan akan datang. Tolak atau batalkan dahulu, atau guna Tutup sementara.',emel:'Alamat e-mel tidak sah.',kodSalah:'Kod salah. Semak e-mel dan cuba lagi.',kodTamat:'Kod sudah tamat atau telah digunakan. Minta kod baharu.',had:'Terlalu banyak permintaan kod. Cuba lagi selepas beberapa jam, atau tetapkan melalui menu Tempahan dalam Google Sheet.',pendek:'Kata laluan mesti sekurang-kurangnya 12 aksara.',emelGagal:'E-mel tidak dapat dihantar. Buka Apps Script, pilih fungsi sediakan, tekan Run dan benarkan akses, kemudian cuba lagi.',aksi:'Code.gs dalam Google Sheet perlu dikemas kini kepada versi terbaharu.',pelayan:'Ralat pada Google Sheet. Hubungi admin.'})[e.kod]||'Tidak dapat menghubungi pelayan. Semak kalendar sebelum mencuba lagi.';
 
 /* ---------- PIC ---------- */
 // Beberapa PIC disimpan sebagai "Nama 1; Nama 2" dan "Telefon 1; Telefon 2".

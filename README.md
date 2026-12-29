@@ -11,6 +11,7 @@ Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages,
 - Staf terus menempah tanpa log masuk. Sesiapa yang ada pautan boleh melihat jadual, status, nama pemohon dan PIC; telefon dan e-mel pemohon hanya dilihat admin dan PIC yang menerima e-mel.
 - Halaman admin (`admin.html`) dilindungi kata laluan: dashboard, kelulusan, tambah atau padam fasiliti, serta tambah, ubah atau buang PIC dan tempat jagaannya.
 - Setiap tempahan, pindaan dan pembatalan dihantar melalui e-mel kepada semua PIC tempat itu yang ada alamat e-mel. E-mel dihantar daripada akaun Google pemilik skrip dan tertakluk kepada had harian Google. Alamat e-mel PIC hanya dilihat admin.
+- PIC masuk di `admin.html` dengan kod sekali guna yang dihantar ke e-mel berdaftar. PIC hanya boleh mengubah atau membatalkan tempahan di tempat jagaannya; kelulusan, fasiliti dan PIC kekal di bawah admin. Kebenaran disemak dalam `Code.gs`. Sebab perubahan dihantar kepada pemohon.
 - Pemohon mengisi e-mel dan menerima pengesahan bersama kod tempahan, serta e-mel apabila tempahan diluluskan, ditolak, dipinda atau dibatalkan.
 - Fasiliti yang masih ada tempahan akan datang tidak boleh dipadam.
 - Pemohon boleh mengisi catatan lain, contohnya keperluan LCD atau pembesar suara.

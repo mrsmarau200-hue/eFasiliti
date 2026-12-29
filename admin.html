@@ -61,12 +61,13 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 @media(max-width:800px){#app{display:block}aside{position:static;height:auto;padding:12px;gap:12px;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}.kaki{margin:0;display:flex}.kaki a,.kaki button{padding:8px}nav{order:3;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}nav a{flex-direction:column;gap:2px;padding:8px 2px;font-size:13px;position:relative}nav .n{position:absolute;top:4px;right:12%}main{padding:20px 16px 90px}.kotak{padding:16px}.kotak.kad{padding:0 0 16px}.tapis{grid-template-columns:1fr 1fr}.tapis input{grid-column:1/-1}.jubin{gap:10px}.jubin button{padding:14px}.jubin b{font-size:32px}}
 @media(max-width:480px){.kaki{gap:0}.kaki a,.kaki button{font-size:14px;padding:8px 6px}.kaki svg{display:none}.jenama img{height:36px}.jenama{padding:0;font-size:14px;gap:8px}.med{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<div id="masuk"><form id="pintu" class="kadm"><img src="logo.png" alt="Logo MRSM"><h1>Admin eFasiliti</h1><p class="sub" id="tunggu0" style="text-align:center" hidden>Memuatkan…</p><div id="kp" style="display:grid;gap:16px"><label>Kata laluan admin<input id="kata" type="password" autocomplete="current-password" required></label><p class="msg err" id="pe" role="alert" hidden></p><button class="go" id="pm">Masuk</button><button type="button" class="pautan" id="lupa">Lupa atau belum ada kata laluan?</button></div><a href="./">Kembali ke borang tempahan</a></form>
+<div id="masuk"><form id="pintu" class="kadm"><img src="logo.png" alt="Logo MRSM"><h1>Admin eFasiliti</h1><p class="sub" id="tunggu0" style="text-align:center" hidden>Memuatkan…</p><div id="kp" style="display:grid;gap:16px"><label>Kata laluan admin<input id="kata" type="password" autocomplete="current-password" required></label><p class="msg err" id="pe" role="alert" hidden></p><button class="go" id="pm">Masuk</button><button type="button" class="pautan" id="lupa">Lupa atau belum ada kata laluan?</button><button type="button" id="kepic">Masuk sebagai PIC</button></div><a href="./">Kembali ke borang tempahan</a></form>
+<form id="mpic" class="kadm" hidden><img src="logo.png" alt="Logo MRSM"><h1>Masuk sebagai PIC</h1><p class="sub" id="qn" role="status">Isi e-mel yang didaftarkan oleh admin. Kod masuk akan dihantar ke situ.</p><label>E-mel<input id="qe" type="email" autocomplete="email" maxlength="120"></label><label id="q2" hidden>Kod dalam e-mel<input id="qk" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" style="text-transform:uppercase"></label><p class="msg err" id="qr" role="alert" hidden></p><button class="go" id="qm">Hantar kod</button><button type="button" class="pautan" id="qu" hidden>Guna e-mel lain atau minta kod baharu</button><button type="button" class="pautan" id="qb">Kembali ke log masuk admin</button></form>
 <form id="reset" class="kadm" hidden><img src="logo.png" alt="Logo MRSM"><h1>Tetapkan kata laluan</h1><p class="sub" id="rn" role="status">Kod akan dihantar ke e-mel akaun Google pemilik Google Sheet ini.</p>
 <div id="r2" style="display:grid;gap:16px" hidden><label>Kod dalam e-mel<input id="rk" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" style="text-transform:uppercase"></label><label>Kata laluan baharu<input id="rp" type="password" autocomplete="new-password" maxlength="200" aria-describedby="rh"></label><p class="sub" id="rh" style="margin-top:-10px">Sekurang-kurangnya 12 aksara.</p><label>Ulang kata laluan baharu<input id="rq" type="password" autocomplete="new-password" maxlength="200"></label></div>
 <p class="msg err" id="re" role="alert" hidden></p><button class="go" id="rm">Hantar kod</button><button type="button" class="pautan" id="ru" hidden>Minta kod baharu</button><button type="button" class="pautan" id="rb">Kembali ke log masuk</button></form></div>
 <div id="app" hidden>
-<aside><div class="jenama"><img src="logo.png" alt=""><span>eFasiliti<br>Admin</span></div>
+<aside><div class="jenama"><img src="logo.png" alt=""><span>eFasiliti<br><span id="siapa">Admin</span></span></div>
 <nav aria-label="Menu admin">
 <a href="#dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>Dashboard</a>
 <a href="#permohonan"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2v4M15 2v4M8 12h8M8 16h5"/></svg>Tempahan<span class="n" id="nt" hidden></span></a>
@@ -74,7 +75,7 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 <a href="#pic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c.7-4.500 3.500-6.500 7-6.500s6.300 2 7 6.500M16 4.200a4 4 0 010 7.600M18.500 15c2 .9 3.100 2.900 3.500 6"/></svg>PIC</a></nav>
 <div class="kaki"><a href="./"><svg viewBox="0 0 24 24"><path d="M10 6H5v13h13v-5M14 4h6v6M20 4l-9 9"/></svg>Borang tempahan</a><button id="keluar"><svg viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11M18 8l4 4-4 4"/></svg>Log keluar</button></div></aside>
 <main>
-<p class="msg err" id="rosak" style="margin-bottom:16px" hidden></p><p class="msg err" id="eg" style="margin-bottom:16px" hidden></p>
+<p class="msg" id="tiada" style="margin-bottom:16px" hidden>Admin belum menetapkan tempat jagaan untuk anda.</p><p class="msg err" id="rosak" style="margin-bottom:16px" hidden></p><p class="msg err" id="eg" style="margin-bottom:16px" hidden></p>
 <div id="v-dashboard" hidden><div class="lh"><div><h1>Dashboard</h1><p class="sub" id="hariini"></p></div></div>
 <div class="jubin" id="jubin"></div>
 <div class="dua"><div class="tin"><section class="kotak"><div class="lh"><h2>Menunggu kelulusan</h2><button id="semua1">Lihat semua</button></div><div id="tunggu"></div></section><section class="kotak"><h2 style="margin-bottom:16px">Tempahan 14 hari akan datang</h2><div class="lajur" id="lajur"></div><div class="hr" id="hr" aria-hidden="true"></div><p class="sub" id="lt" aria-live="polite"></p></section></div><div class="tin"><section class="kotak"><h2 style="margin-bottom:16px">Tempahan hari ini</h2><div id="hari"></div></section><section class="kotak"><h2>Tempahan mengikut tempat, 30 hari akan datang</h2><div id="bar"></div></section></div></div></div>
@@ -84,9 +85,9 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 </main></div>
 <p class="msg" id="status" role="status" hidden></p>
 <dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate><h2 id="dt"></h2><div id="di"></div><p class="msg err" id="de" role="alert" style="margin-bottom:14px" hidden></p><div class="row" id="db"></div></form></dialog>
-<script src="kongsi.js?v=5"></script>
+<script src="kongsi.js?v=7"></script>
 <script>{
-let fas=[],tempahan=[],pic=[],giliran=0,jamStatus,hal=0;
+let versi=0,fas=[],tempahan=[],pic=[],giliran=0,jamStatus,hal=0;
 const SEHAL=10,F=id=>fas.find(f=>f.id===id),namaF=b=>(F(b.fid)||{}).nama||'Fasiliti';
 const G=[['#1b5fb8','#257de0'],['#b4400c','#d1541a'],['#00705a','#008a70'],['#8a5a00','#a86f00'],['#a82f68','#c8437f'],['#00690f','#0a8420'],['#4c32b8','#6a4ce2'],['#b02a2b','#d23c3d']];
 // Warna mengikut tempat, sama di seluruh halaman. Tempat kesembilan dan seterusnya kelabu.
@@ -95,14 +96,16 @@ const iF=id=>fas.findIndex(f=>f.id===id),pecah=s=>(s||'').split(';').map(x=>x.tr
 function status(t,e){clearTimeout(jamStatus);const s=$('status');s.hidden=!t;s.className='msg'+(e?' err':'');s.textContent=t||'';if(t)jamStatus=setTimeout(()=>status(''),e?9000:5000)}
 
 /* ---------- Data ---------- */
-async function muat(){const g=++giliran,j=await api('data',{tarikh:kini().slice(0,8)+'01'});if(g!==giliran)return;if(!j.admin){lupaAdmin();return pintu()}
+async function muat(){const g=++giliran,j=await api('data',{tarikh:kini().slice(0,8)+'01'});if(g!==giliran)return;setSesi(j);if(!sesi){lupaAdmin();return pintu()}
   if(!(j.versi>=4)){lupaAdmin();pintu();throw new Ralat('lama')}
-  fas=j.fasiliti;tempahan=j.tempahan;pic=j.pic;admin=true;
+  versi=j.versi;fas=j.fasiliti;tempahan=j.tempahan;pic=j.pic||[];
+  if(!admin){fas=fas.filter(f=>sesi.tempat.includes(f.id));tempahan=tempahan.filter(bolehUrus)}
+  $('siapa').textContent=admin?'Admin':sesi.nama;$('tiada').hidden=admin||!!fas.length;for(const p of['fasiliti','pic'])document.querySelector('nav a[href="#'+p+'"]').hidden=!admin;papar();
   $('rosak').hidden=!j.rosak.length;$('rosak').textContent='Baris '+j.rosak.join(', ')+' dalam helaian Tempahan tidak dapat dibaca, jadi ia tidak menghalang tempahan lain. Betulkan tarikh, masa atau fasilitinya.';
   $('eg').hidden=!j.emelGagal;$('eg').textContent='E-mel terakhir gagal dihantar ('+j.emelGagal+'). Tempahan tetap disimpan.';
   pintu();semua()}
-const cubaMuat=()=>muat().catch(e=>{if(!tokenAdmin)pintu(e);else if(admin)status(ralatTeks(e),1);else{pintu(e)}});
-function pintu(e){$('app').hidden=!admin;$('masuk').hidden=admin;$('tunggu0').hidden=true;$('kp').style.display='grid';if(e){$('pe').hidden=false;$('pe').textContent=ralatTeks(e)}}
+const cubaMuat=()=>muat().catch(e=>{if(!tokenAdmin)pintu(e);else if(sesi)status(ralatTeks(e),1);else{pintu(e)}});
+function pintu(e){$('app').hidden=!sesi;$('masuk').hidden=!!sesi;$('tunggu0').hidden=true;$('kp').style.display='grid';if(e){$('pe').hidden=false;$('pe').textContent=ralatTeks(e)}}
 $('pintu').onsubmit=async e=>{e.preventDefault();$('pm').disabled=true;$('pm').textContent='Menyemak…';$('pe').hidden=true;
   try{const j=await api('masuk',{jenis:'admin',kata:$('kata').value});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}$('kata').value='';await muat()}
   catch(x){$('pe').hidden=false;$('pe').textContent={kata:'Kata laluan salah.',dikunci:'Terlalu banyak percubaan. Cuba lagi selepas 10 minit.',belum:'Kata laluan belum ditetapkan. Tekan pautan di bawah untuk menetapkannya.'}[x.kod]||ralatTeks(x)}
@@ -113,6 +116,14 @@ function skrinReset(l){$('pintu').hidden=!!l;$('reset').hidden=!l;$('r2').hidden
 const ralatR=t=>{$('re').hidden=false;$('re').textContent=t};
 async function mintaKod(){const j=await api('lupa');skrinReset(2);$('rn').textContent=j.sudah?'Kod sudah dihantar sebelum ini dan masih sah. Semak e-mel, termasuk folder Spam.':'Kod sudah dihantar. Semak e-mel, termasuk folder Spam. Kod sah selama 10 minit.'}
 async function kerjaR(f,teks){const M=$('rm'),t=M.textContent;$('re').hidden=true;M.disabled=$('ru').disabled=true;M.textContent=teks;let e;try{await f()}catch(x){e=x}if(M.textContent===teks)M.textContent=t;M.disabled=$('ru').disabled=false;if(e)ralatR(ralatTeks(e))}
+// Log masuk PIC: e-mel, kemudian kod sekali guna.
+const NOTAQ=$('qn').textContent;
+function skrinPic(l){$('pintu').hidden=!!l;$('mpic').hidden=!l;$('q2').hidden=$('qu').hidden=l!==2;$('qe').readOnly=l===2;$('qm').textContent=l===2?'Masuk':'Hantar kod';$('qr').hidden=true;$('qk').value='';$('qn').textContent=l===2?'Jika e-mel ini didaftarkan sebagai PIC, kod sudah dihantar. Semak juga folder Spam. Kod sah selama 10 minit.':NOTAQ;$(l===2?'qk':l?'qe':'kata').focus()}
+$('kepic').onclick=$('qu').onclick=()=>skrinPic(1);$('qb').onclick=()=>skrinPic(0);
+$('mpic').onsubmit=async e=>{e.preventDefault();const M=$('qm'),dua=!$('q2').hidden,emel=$('qe').value.trim(),salahQ=t=>{$('qr').hidden=false;$('qr').textContent=t};if(M.disabled)return;$('qr').hidden=true;if(!emel)return salahQ('Isi e-mel anda.');if(dua&&!$('qk').value.trim())return salahQ('Isi kod daripada e-mel.');
+  M.disabled=true;M.textContent=dua?'Menyemak…':'Menghantar…';
+  try{if(!dua){await api('kodPic',{emel});skrinPic(2)}else{const j=await api('masukPic',{emel,kod:$('qk').value.trim()});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}skrinPic(0);await muat()}}catch(x){salahQ(x.kod==='kodSalah'?'Kod salah atau sudah tamat. Semak e-mel, atau minta kod baharu.':ralatTeks(x))}
+  M.disabled=false;M.textContent=$('q2').hidden?'Hantar kod':'Masuk'};
 $('lupa').onclick=()=>skrinReset(1);$('rb').onclick=()=>skrinReset(0);$('ru').onclick=()=>kerjaR(mintaKod,'Menghantar…');
 $('reset').onsubmit=e=>{e.preventDefault();if($('rm').disabled)return;if($('r2').hidden)return kerjaR(mintaKod,'Menghantar…');
   const kod=$('rk').value.trim(),kata=$('rp').value.trim();if(!kod)return ralatR('Isi kod daripada e-mel.');if(kata.length<12)return ralatR('Kata laluan mesti sekurang-kurangnya 12 aksara.');if(kata!==$('rq').value.trim())return ralatR('Kedua-dua kata laluan tidak sama.');
@@ -142,10 +153,10 @@ $('semua1').onclick=()=>keSenarai('Menunggu');
 
 /* ---------- Tempahan ---------- */
 const statusTeks={Diluluskan:'diluluskan',Ditolak:'ditolak'};
-const tukar=(b,s)=>buat('status',{id:b.id,status:s},`Tempahan “${b.tujuan}” ${statusTeks[s]}.`);
+const tukar=(b,s,sebab)=>buat('status',{id:b.id,status:s,sebab},`Tempahan “${b.tujuan}” ${statusTeks[s]}.`);
 function baris(b){const r=warna(el('div','li'),iF(b.fid)),a=el('div'),g=el('div','row'),n=el('p');n.append(el('b','',b.tujuan+' '),el('span','tag '+b.status,b.status));const t=el('p');t.append(el('i','tt'),namaF(b));a.append(n,t,el('p','sub',tarikhTeks(b,RINGKAS)+', '+julat(b.mula,b.tamat)),el('p','sub',[b.nama,b.tel].filter(Boolean).join(', ')));
   if(b.catatan)a.append(el('p','sub','Catatan: '+b.catatan));
-  if(b.status==='Menunggu')for(const[s,t,c]of[['Diluluskan','Luluskan','go'],['Ditolak','Tolak','bad']])g.append(btn(c,t,async()=>{for(const x of g.children)x.disabled=true;try{await tukar(b,s)}catch(e){status(ralatTeks(e),1);for(const x of g.children)x.disabled=false}}));
+  if(admin&&b.status==='Menunggu')for(const[s,t,c]of[['Diluluskan','Luluskan','go'],['Ditolak','Tolak','bad']])g.append(btn(c,t,async()=>{for(const x of g.children)x.disabled=true;try{await tukar(b,s)}catch(e){status(ralatTeks(e),1);for(const x of g.children)x.disabled=false}}));
   g.append(btn('','Lihat',()=>butir(b)));r.append(a,g);return r}
 function senarai(){const v=$('ff').value;$('ff').replaceChildren(...[{id:'',nama:'Semua tempat'},...fas].map(f=>{const o=el('option','',f.nama);o.value=f.id;return o}));if(F(v))$('ff').value=v;
   const q=$('cari').value.trim().toLowerCase(),s=$('fst').value,p=$('ff').value,l=akan().filter(b=>(!s||b.status===s)&&(!p||b.fid===p)&&(!q||[b.tujuan,b.nama,b.tel,namaF(b)].join(' ').toLowerCase().includes(q))),n=Math.max(1,Math.ceil(l.length/SEHAL));
@@ -166,8 +177,8 @@ const pilihJam=(t,id,a,b,v)=>{const l=el('label','',t),s=el('select');s.id=id;fo
 const tanda=(tajuk,l,kosong)=>{const s=el('fieldset','penuh');s.append(el('legend','',tajuk));if(!l.length)s.append(el('p','sub',kosong));for(const[v,t,c]of l){const a=el('label','chk'),x=el('input');x.type='checkbox';x.value=v;x.checked=c;a.append(x,t);s.append(a)}return s};
 const ditanda=s=>[...s.querySelectorAll('input:checked')].map(x=>x.value);
 function butir(b){const d=el('dl');butirDl(d,[['Status',b.status],['Tempat',namaF(b)],['Tarikh',tarikhTeks(b)],['Masa',julat(b.mula,b.tamat)],['Pemohon',b.nama],['Telefon',b.tel],['E-mel',b.emel],['Catatan',b.catatan],['PIC',picTeks(F(b.fid)).slice(5)]]);
-  const a=[];if(b.status!=='Diluluskan')a.push(['Luluskan','go',()=>tukar(b,'Diluluskan')]);if(b.status!=='Ditolak')a.push(['Tolak','bad',()=>tukar(b,'Ditolak')]);
-  if(b.tarikh>=kini())a.push(['Ubah','',()=>{location.href='./#ubah-'+b.id}]);a.push(['Batalkan','bad',()=>buat('batal',{id:b.id},`Tempahan “${b.tujuan}” dibatalkan.`),'Sahkan batal']);dialog(b.tujuan,[d],a,'Tutup')}
+  const a=[],s=versi>=7?medan('Sebab (dihantar kepada pemohon)','sb','',{a:{maxLength:300},nota:'Wajib untuk membatalkan.'}):el('span'),sebab=()=>$('sb')?$('sb').value.trim()||undefined:undefined;s.style.marginBottom='16px';if(admin&&b.status!=='Diluluskan')a.push(['Luluskan','go',()=>tukar(b,'Diluluskan')]);if(admin&&b.status!=='Ditolak')a.push(['Tolak','bad',()=>tukar(b,'Ditolak',sebab())]);
+  if(b.tarikh>=kini())a.push(['Ubah','',()=>{location.href='./#ubah-'+b.id}]);a.push(['Batalkan','bad',()=>{if(versi>=7&&!sebab())throw Error('Isi sebab pembatalan dahulu.');return buat('batal',{id:b.id,sebab:sebab()},`Tempahan “${b.tujuan}” dibatalkan.`)},'Sahkan batal']);dialog(b.tujuan,[d,s],a,'Tutup')}
 
 /* ---------- Fasiliti ---------- */
 function borangF(f){const m=el('div','med'),ada=pecah(f&&f.pic),dalam=n=>ada.some(x=>sama(x,n)),s=tanda('PIC',pic.map(p=>[p.nama,p.nama+(p.emel?'':' (tiada e-mel)'),dalam(p.nama)]),'Belum ada PIC. Tambah di halaman PIC, kemudian pilih di sini.');
@@ -197,9 +208,9 @@ $('tp').onclick=()=>borangP();
 
 /* ---------- Paparan ---------- */
 const PAPAR=['dashboard','permohonan','fasiliti','pic'];
-function papar(){const h=location.hash.slice(1),v=PAPAR.includes(h)?h:PAPAR[0];for(const p of PAPAR){$('v-'+p).hidden=p!==v;const a=document.querySelector('nav a[href="#'+p+'"]');if(p===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+function papar(){const h=location.hash.slice(1),v=PAPAR.includes(h)&&(admin||!['fasiliti','pic'].includes(h))?h:PAPAR[0];for(const p of PAPAR){$('v-'+p).hidden=p!==v;const a=document.querySelector('nav a[href="#'+p+'"]');if(p===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
 function semua(){dashboard();senarai();fasiliti();senaraiP()}
 addEventListener('hashchange',()=>{papar();scrollTo(0,0)});papar();
 if(tokenAdmin){$('tunggu0').hidden=false;$('kp').style.display='none';cubaMuat()}
-setInterval(()=>{if(admin&&!document.hidden&&!$('dlg').open&&!$('app').contains(document.activeElement))cubaMuat()},60000);
+setInterval(()=>{if(sesi&&!document.hidden&&!$('dlg').open&&!$('app').contains(document.activeElement))cubaMuat()},60000);
 }</script></body></html>

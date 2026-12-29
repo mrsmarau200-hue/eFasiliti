@@ -8,7 +8,7 @@ const HELAIAN = {
   PIC: ['ID', 'Nama', 'Telefon', 'E-mel'],
   Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Pemohon', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan', 'Tarikh Tamat', 'E-mel']
 };
-const VERSI = 6;
+const VERSI = 7;
 const HALAMAN = 'https://mrsmarau200-hue.github.io/eFasiliti/'; // pautan dalam e-mel kepada PIC
 const HAD_HARI = 14; // tempoh paling panjang bagi satu permohonan
 const TEMPOH_ADMIN = 12 * 36e5;
@@ -61,13 +61,15 @@ function doPost(e) {
     if (p.aksi === 'masuk') return balas_(masuk_(p));
     if (p.aksi === 'lupa') return balas_(lupa_());
     if (p.aksi === 'tetapKata') return balas_(kunci_(function () { return tetapKata_(p); }));
-    // Tempahan terbuka tanpa log masuk. Token hanya untuk admin.
-    const admin = !!p.token;
-    if (admin && !semakToken_(p.token)) return balas_({ ok: false, ralat: 'token' });
+    if (p.aksi === 'kodPic') return balas_(kodPic_(p));
+    if (p.aksi === 'masukPic') return balas_(kunci_(function () { return masukPic_(p); }));
+    // Tempahan terbuka tanpa log masuk. Token hanya untuk admin dan PIC.
+    const sesi = p.token ? sesi_(p.token) : null, admin = !!sesi && sesi.jenis === 'admin';
+    if (p.token && !sesi) return balas_({ ok: false, ralat: 'token' });
     switch (p.aksi) {
-      case 'data': return balas_(data_(p, admin));
-      case 'tempah': return balas_(maklum_(kunci_(function () { return tempah_(p, admin); })));
-      case 'batal': return balas_(maklum_(kunci_(function () { return batal_(p, admin); })));
+      case 'data': return balas_(data_(p, sesi));
+      case 'tempah': return balas_(maklum_(kunci_(function () { return tempah_(p, sesi); })));
+      case 'batal': return balas_(maklum_(kunci_(function () { return batal_(p, sesi); })));
       case 'status': return balas_(admin ? maklum_(kunci_(function () { return tukarStatus_(p); })) : { ok: false, ralat: 'kebenaran' });
       case 'fasiliti': return balas_(admin ? kunci_(function () { return simpanFasiliti_(p); }) : { ok: false, ralat: 'kebenaran' });
       case 'padamFasiliti': return balas_(admin ? kunci_(function () { return padamFasiliti_(p); }) : { ok: false, ralat: 'kebenaran' });
@@ -163,6 +165,54 @@ function tokenBaharu_() {
   const tamat = Date.now() + TEMPOH_ADMIN;
   return { ok: true, token: 'admin.' + tamat + '.' + tanda_('admin', tamat) };
 }
+
+/* Log masuk PIC: kod sekali guna ke e-mel yang didaftarkan admin. PIC hanya boleh mengurus tempahan di tempat jagaannya. */
+function kodPic_(p) {
+  const c = CacheService.getScriptCache(), emel = teks_(p.emel, 120);
+  if (!sahEmel_(emel)) return { ok: false, ralat: 'emel' };
+  const r = kunci_(function () {
+    const d = picEmel_(emel), kk = d && 'pic_' + d.id;
+    if (!d || c.get(kk)) return { ok: true };
+    const n = Number(c.get(kk + '_had') || 0);
+    if (n >= KOD_LUPA.had) return { ok: true };
+    const kod = kod_(), garam = Utilities.getUuid();
+    c.put(kk + '_had', String(n + 1), 21600);
+    c.put(kk + '_cuba', '0', KOD_LUPA.minit * 60);
+    c.put(kk, garam + ':' + cincang_(garam, kod), KOD_LUPA.minit * 60);
+    return { ok: true, d: d, kod: kod };
+  });
+  if (!r.ok) return r;
+  if (r.kod && !hantarEmel_(r.d.emel, 'Kod masuk PIC eFasiliti', 'Salam ' + r.d.nama + ',\n\nKod anda: ' + r.kod + '\n\nMasukkan kod ini di halaman eFasiliti untuk mengurus tempahan di tempat jagaan anda. Kod sah selama ' + KOD_LUPA.minit + ' minit dan boleh digunakan sekali sahaja.\n\nJika anda tidak meminta kod ini, abaikan e-mel ini.')) c.remove('pic_' + r.d.id);
+  return { ok: true }; // jawapan sentiasa sama supaya e-mel PIC tidak boleh diteka
+}
+function masukPic_(p) {
+  const c = CacheService.getScriptCache(), d = picEmel_(teks_(p.emel, 120)), kk = d && 'pic_' + d.id, simpanan = d && c.get(kk);
+  if (!simpanan) return { ok: false, ralat: 'kodSalah' };
+  const cuba = Number(c.get(kk + '_cuba') || 0) + 1, b = simpanan.split(':');
+  if (cincang_(b[0], String(p.kod || '').trim().toUpperCase().slice(0, 20)) !== b[1]) {
+    if (cuba >= KOD_LUPA.cubaan) c.remove(kk); else c.put(kk + '_cuba', String(cuba), KOD_LUPA.minit * 60);
+    return { ok: false, ralat: 'kodSalah' };
+  }
+  c.remove(kk);
+  const tamat = Date.now() + TEMPOH_ADMIN;
+  return { ok: true, token: 'pic:' + d.id + '.' + tamat + '.' + tandaPic_(d, tamat) };
+}
+function picEmel_(emel) { return emel && direktori_().filter(function (d) { return sahEmel_(d.emel) && samaNama_(d.emel, emel); })[0]; }
+/** E-mel PIC ialah sebahagian tandatangan: menukar e-mel atau membuang PIC menamatkan sesinya. */
+function tandaPic_(d, tamat) { return tanda_('pic', d.id + '|' + d.emel.toLowerCase() + '|' + tamat); }
+/** { jenis: 'admin' } atau { jenis: 'pic', nama, tempat: [ID fasiliti] }, atau null jika token tidak sah. */
+function sesi_(t) {
+  if (semakToken_(t)) return { jenis: 'admin' };
+  const m = /^pic:(.+)\.(\d+)\.([0-9a-f]+)$/.exec(String(t));
+  if (!m || !(Number(m[2]) > Date.now())) return null;
+  const dir = direktori_(), d = dir.filter(function (x) { return x.id === m[1]; })[0];
+  if (!d || !sahEmel_(d.emel) || tandaPic_(d, m[2]) !== m[3]) return null;
+  const nama = dir.filter(function (x) { return samaNama_(x.emel, d.emel); }).map(function (x) { return x.nama; });
+  return { jenis: 'pic', nama: d.nama, tempat: fasiliti_().filter(function (f) {
+    return pecah_(f.pic).some(function (n) { return n && nama.some(function (x) { return samaNama_(x, n); }); });
+  }).map(function (f) { return f.id; }) };
+}
+function urus_(sesi, fid) { return !!sesi && (sesi.jenis === 'admin' || sesi.tempat.indexOf(fid) >= 0); }
 function semakToken_(t) {
   const b = String(t || '').split('.');
   if (b.length !== 3 || b[0] !== 'admin' || !(Number(b[1]) > Date.now())) return null;
@@ -254,15 +304,16 @@ function rosak_(b) { return !b.fid || !b.tarikh || !b.tarikhTamat || b.tarikhTam
 
 /* ---------- Tindakan ---------- */
 
-function data_(p, admin) {
+function data_(p, sesi) {
+  const admin = !!sesi && sesi.jenis === 'admin';
   const kini = Utilities.formatDate(new Date(), ZON, 'yyyy-MM-dd'), t = tarikh_(String(p.tarikh || '')), fas = fasiliti_(), semua = tempahan_(fas), wujud = {};
   fas.forEach(function (f) { wujud[f.id] = true; });
   const awal = t ? t.slice(0, 8) + '01' : kini, dari = awal < kini ? awal : kini; // kalendar perlukan seluruh bulan yang dibuka
   return {
-    ok: true, admin: admin, hari: kini, versi: VERSI,
+    ok: true, admin: admin, sesi: sesi || undefined, hari: kini, versi: VERSI,
     fasiliti: fas.map(function (f) { const c = Object.assign({}, f); delete c.baris; return c; }),
     tempahan: semua.filter(function (b) { return !rosak_(b) && wujud[b.fid] && b.tarikhTamat >= dari; })
-      .map(function (b) { const c = Object.assign({}, b); delete c.baris; delete c.kod; delete c.dibuat; if (!admin) { delete c.tel; delete c.emel; } return c; }),
+      .map(function (b) { const c = Object.assign({}, b); delete c.baris; delete c.kod; delete c.dibuat; if (!urus_(sesi, b.fid)) { delete c.tel; delete c.emel; } return c; }),
     rosak: admin ? semua.filter(function (b) { return b.status !== 'Ditolak' && (rosak_(b) || (!wujud[b.fid] && b.tarikhTamat >= kini)); }).map(function (b) { return b.baris; }) : [],
     pic: admin ? semuaPic_(fas).map(function (d) { return { id: d.id, nama: d.nama, tel: d.tel, emel: d.emel }; }) : undefined,
     emelGagal: admin ? PropertiesService.getScriptProperties().getProperty('emelGagal') || '' : undefined
@@ -276,19 +327,21 @@ function cariTindih_(senarai, b, kecuali) {
   })[0];
 }
 
-function tempah_(p, admin) {
+function tempah_(p, sesi) {
   const fas = fasiliti_(), senarai = tempahan_(fas), m = p.b || {};
   const b = {
     fid: String(m.fid || ''), tarikh: tarikh_(String(m.tarikh || '')), tarikhTamat: tarikh_(String(m.tarikhTamat || m.tarikh || '')), mula: Number(m.mula), tamat: Number(m.tamat),
     tujuan: teks_(m.tujuan, 100), nama: teks_(m.nama, 80), tel: teks_(m.tel, 20), catatan: teks_(m.catatan, 300), emel: teks_(m.emel, 120)
   };
-  let lama = null;
+  let lama = null, urus = false, oleh = '';
   if (p.id) {
     lama = senarai.filter(function (x) { return x.id === p.id; })[0];
     if (!lama) return { ok: false, ralat: 'tiada' };
-    if (!boleh_(lama, p, admin)) return { ok: false, ralat: 'kebenaran' };
-    if (!admin && !b.emel) b.emel = lama.emel;
-    if (!admin && !b.tel) b.tel = lama.tel; // telefon dan e-mel tidak dihantar ke halaman awam, jadi kekalkan yang lama
+    if (!boleh_(lama, p, sesi)) return { ok: false, ralat: 'kebenaran' };
+    urus = urus_(sesi, lama.fid);
+    oleh = oleh_(lama, p, sesi);
+    if (!b.emel) b.emel = lama.emel;
+    if (!b.tel) b.tel = lama.tel; // telefon dan e-mel tidak dihantar ke halaman awam, jadi kekalkan yang lama
   }
   const f = fas.filter(function (x) { return x.id === b.fid; })[0];
   if (!f || !b.tarikh || !b.tarikhTamat || b.tarikhTamat < b.tarikh || (Date.parse(b.tarikhTamat) - Date.parse(b.tarikh)) / 864e5 >= HAD_HARI || !b.tujuan || !b.nama || (!lama && !b.tel) || b.mula % 30 !== 0 || b.tamat % 30 !== 0 || !(b.tamat > b.mula)) return { ok: false, ralat: 'input' };
@@ -299,13 +352,13 @@ function tempah_(p, admin) {
   const k = cariTindih_(senarai, b, lama && lama.id);
   if (k) return { ok: false, ralat: 'bertindih', dengan: { tujuan: k.tujuan, tarikh: k.tarikh, tarikhTamat: k.tarikhTamat, mula: k.mula, tamat: k.tamat, status: k.status } };
 
-  // Pindaan oleh pemohon perlu diluluskan semula.
-  const status = admin && lama && lama.status === 'Diluluskan' ? 'Diluluskan' : 'Menunggu';
+  // Pindaan oleh pemohon perlu diluluskan semula. Begitu juga jika PIC memindahkan tempahan ke tempat yang bukan jagaannya.
+  const status = urus && urus_(sesi, f.id) && lama.status === 'Diluluskan' ? 'Diluluskan' : 'Menunggu';
   const id = lama ? lama.id : 'T' + Utilities.getUuid().slice(0, 13), kod = lama ? lama.kod : kod_();
   tulis_('Tempahan', lama && lama.baris, [id, f.id, f.nama, b.tarikh, jam_(b.mula), jam_(b.tamat), b.tujuan, b.nama, b.tel, status, lama ? lama.dibuat : kini, kini, kod, b.catatan, b.tarikhTamat, b.emel]);
-  const e = [{ jenis: lama ? 'Pindaan tempahan' : 'Tempahan baharu', b: b, f: f, status: status, kod: kod }];
-  if (lama && lama.fid !== f.id) { const g = fas.filter(function (x) { return x.id === lama.fid; })[0]; if (g) e.push({ jenis: 'Tempahan dipindahkan ke tempat lain', b: lama, f: g, status: 'Batal', untuk: 'pic' }); }
-  return { ok: true, id: id, kod: kod, status: status, emel_: e };
+  const e = [{ jenis: lama ? 'Pindaan tempahan' : 'Tempahan baharu', b: b, f: f, status: status, kod: kod, oleh: oleh, sebab: oleh && teks_(p.sebab, 300), asal: lama && { b: lama, f: fas.filter(function (x) { return x.id === lama.fid; })[0] } }];
+  if (lama && lama.fid !== f.id) { const g = fas.filter(function (x) { return x.id === lama.fid; })[0]; if (g) e.push({ jenis: 'Tempahan dipindahkan ke tempat lain', b: lama, f: g, status: 'Batal', oleh: oleh, sebab: e[0].sebab, untuk: 'pic' }); }
+  return { ok: true, id: id, kod: oleh ? undefined : kod, status: status, emel_: e };
 }
 
 function tukarStatus_(p) {
@@ -320,7 +373,7 @@ function tukarStatus_(p) {
   setStatus_(b.baris, p.status);
   const f = fas.filter(function (x) { return x.id === b.fid; })[0];
   // Keputusan admin dihantar kepada pemohon sahaja.
-  return { ok: true, emel_: f && !rosak_(b) && p.status !== b.status && p.status !== 'Menunggu' ? [{ jenis: 'Tempahan ' + p.status.toLowerCase(), b: b, f: f, status: p.status, kod: p.status === 'Diluluskan' ? b.kod : '', untuk: 'pemohon' }] : [] };
+  return { ok: true, emel_: f && !rosak_(b) && p.status !== b.status && p.status !== 'Menunggu' ? [{ jenis: 'Tempahan ' + p.status.toLowerCase(), b: b, f: f, status: p.status, sebab: teks_(p.sebab, 300), kod: p.status === 'Diluluskan' ? b.kod : '', untuk: 'pemohon' }] : [] };
 }
 function setStatus_(baris, status) {
   const h = helaian_('Tempahan');
@@ -328,15 +381,18 @@ function setStatus_(baris, status) {
   h.getRange(baris, 12).setValue(Utilities.formatDate(new Date(), ZON, 'yyyy-MM-dd HH:mm'));
 }
 
-function batal_(p, admin) {
+function batal_(p, sesi) {
   const fas = fasiliti_(), b = tempahan_(fas).filter(function (x) { return x.id === p.id; })[0];
   if (!b) return { ok: true };
-  if (!boleh_(b, p, admin)) return { ok: false, ralat: 'kebenaran' };
+  if (!boleh_(b, p, sesi)) return { ok: false, ralat: 'kebenaran' };
   setStatus_(b.baris, 'Batal');
   const f = fas.filter(function (x) { return x.id === b.fid; })[0];
-  return { ok: true, emel_: f && !rosak_(b) && b.status !== 'Ditolak' ? [{ jenis: 'Tempahan dibatalkan', b: b, f: f, status: 'Batal' }] : [] };
+  return { ok: true, emel_: f && !rosak_(b) && b.status !== 'Ditolak' ? [{ jenis: 'Tempahan dibatalkan', b: b, f: f, status: 'Batal', oleh: oleh_(b, p, sesi), sebab: oleh_(b, p, sesi) && teks_(p.sebab, 300) }] : [] };
 }
-function boleh_(b, p, admin) { return admin || (!!b.kod && String(p.kod || '').trim().toUpperCase() === b.kod); }
+function kodSah_(b, p) { return !!b.kod && String(p.kod || '').trim().toUpperCase() === b.kod; }
+function boleh_(b, p, sesi) { return urus_(sesi, b.fid) || kodSah_(b, p); }
+/** Siapa yang mengubah tempahan orang lain; kosong jika pemohon sendiri (menggunakan kodnya). */
+function oleh_(b, p, sesi) { return !urus_(sesi, b.fid) || kodSah_(b, p) ? '' : sesi.jenis === 'admin' ? 'admin' : 'PIC ' + sesi.nama; }
 
 function simpanFasiliti_(p) {
   const m = p.f || {}, fas = fasiliti_(), lama = m.id && fas.filter(function (x) { return x.id === m.id; })[0];
@@ -434,17 +490,18 @@ function tarikhCantik_(b) {
 function senaraiTeks_(baris) { return baris.filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ': ' + x[1]; }).join('\n'); }
 function butiran_(e) {
   const b = e.b;
-  return [['Tempat', e.f.nama], ['Tarikh', tarikhCantik_(b)], ['Masa', jam_(b.mula) + ' hingga ' + jam_(b.tamat)], ['Tujuan', b.tujuan], ['Catatan', b.catatan], ['Status', e.status]];
+  return [['Tempat', e.f.nama], ['Tarikh', tarikhCantik_(b)], ['Masa', jam_(b.mula) + ' hingga ' + jam_(b.tamat)], ['Tujuan', b.tujuan], ['Catatan', b.catatan], ['Status', e.status], ['Sebab', e.sebab],
+    ['Tempahan asal', e.oleh && e.asal && e.asal.f ? e.asal.f.nama + ', ' + tarikhCantik_(e.asal.b) + ', ' + jam_(e.asal.b.mula) + ' hingga ' + jam_(e.asal.b.tamat) : '']];
 }
 function kandunganPemohon_(e) {
-  const tel = pecah_(e.f.picTel), ayat = { Menunggu: 'Permohonan anda sudah diterima dan slot ini dipegang sementara menunggu kelulusan admin.', Diluluskan: 'Tempahan anda diluluskan.', Ditolak: 'Maaf, permohonan anda ditolak. Hubungi PIC untuk maklumat lanjut.', Batal: 'Tempahan anda telah dibatalkan.' }[e.status];
+  const tel = pecah_(e.f.picTel), ayat = e.oleh ? 'Maaf, tempahan anda telah ' + (e.status === 'Batal' ? 'dibatalkan' : 'diubah') + ' oleh ' + e.oleh + '.' + (e.status === 'Menunggu' ? ' Perubahan ini masih menunggu kelulusan admin.' : '') : { Menunggu: 'Permohonan anda sudah diterima dan slot ini dipegang sementara menunggu kelulusan admin.', Diluluskan: 'Tempahan anda diluluskan.', Ditolak: 'Maaf, permohonan anda ditolak. Hubungi PIC untuk maklumat lanjut.', Batal: 'Tempahan anda telah dibatalkan.' }[e.status];
   const pic = pecah_(e.f.pic).map(function (n, i) { return n && n + (tel[i] ? ' ' + tel[i] : ''); }).filter(Boolean).join(', ');
   return 'Salam ' + e.b.nama + ',\n\n' + ayat + '\n\n' + senaraiTeks_(butiran_(e).concat([['PIC', pic], ['Kod tempahan', e.kod]])) +
     (e.kod ? '\n\nGuna kod tempahan untuk mengubah atau membatalkan tempahan ini di ' + HALAMAN + '#status-tempahan' : '') + '\n\nE-mel ini dihantar secara automatik oleh eFasiliti.';
 }
 function kandungan_(nama, e) {
   const baris = butiran_(e).concat([['Pemohon', e.b.nama], ['Telefon', e.b.tel], ['E-mel', e.b.emel]]);
-  return 'Salam ' + nama + ',\n\n' + e.jenis + ' bagi tempat di bawah jagaan anda.\n\n' +
+  return 'Salam ' + nama + ',\n\n' + e.jenis + (e.oleh ? ' oleh ' + e.oleh : '') + ' bagi tempat di bawah jagaan anda.\n\n' +
     senaraiTeks_(baris) +
     '\n\nLihat status: ' + HALAMAN + '#status-tempahan\n\nE-mel ini dihantar secara automatik oleh eFasiliti.';
 }
