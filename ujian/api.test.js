@@ -22,6 +22,11 @@ test('bersambung, tarikh lain dan tempat lain dibenarkan', () => {
 test('ubah dan batal memerlukan kod atau admin', () => {
   const s = mula(), a = s.tempah({}); s.tempah({ mula: 780, tamat: 840 });
   assert.equal(s.tempah({ tamat: 750 }, { id: a.id, kod: 'SALAH1' }).ralat, 'kebenaran');
+  // Halaman menyemak kod dengan b kosong: 'input' bererti kod betul, dan tiada apa ditulis.
+  const asal = JSON.stringify(s.buku.Tempahan.sel);
+  assert.equal(s.hantar({ aksi: 'tempah', id: a.id, kod: a.kod, b: {} }).ralat, 'input');
+  assert.equal(s.hantar({ aksi: 'tempah', id: a.id, kod: 'JHGHJG', b: {} }).ralat, 'kebenaran');
+  assert.equal(JSON.stringify(s.buku.Tempahan.sel), asal);
   assert.equal(s.tempah({ tamat: 810 }, { id: a.id, kod: a.kod }).ralat, 'bertindih');
   assert.ok(s.tempah({ tamat: 750 }, { id: a.id, kod: a.kod }).ok);
   assert.equal(s.hantar({ aksi: 'batal', token: s.staf, id: a.id }).ralat, 'kebenaran');

@@ -261,14 +261,19 @@ $('bprev').onclick=()=>geserBulan(-1);$('bnext').onclick=()=>geserBulan(1);$('to
 
 /* ---------- Butiran, kelulusan dan pembatalan ---------- */
 async function tukar(b,s,butang){for(const x of butang)x.disabled=true;try{await api('status',{id:b.id,status:s});await muat();status(`Permohonan “${b.tujuan}” ${s.toLowerCase()}.`);return''}catch(e){for(const x of butang)x.disabled=false;return ralatTeks(e)}}
+/** Semak kod tanpa mengubah apa-apa: Code.gs menyemak kebenaran dahulu, kemudian menolak b yang kosong dengan ralat 'input'. */
+async function kodBetul(b,kod){try{await api('tempah',{id:b.id,kod,b:{}})}catch(e){if(e.kod==='input')return true;if(e.kod==='kebenaran')return false;throw e}return false}
 function butir(b){const D=$('dlg'),R=$('db'),salah=t=>{$('de').hidden=!t;$('de').textContent=t};$('dt').textContent=b.tujuan;salah('');
   butirDl($('dd'),[['Status',b.status],['Fasiliti',(F(b.fid)||{}).nama],['Tarikh',tarikhTeks(b)],['Masa',julat(b.mula,b.tamat)],['Pemohon',b.nama],['Telefon',b.tel],['E-mel',b.emel],['Catatan',b.catatan],['PIC',picTeks(F(b.fid)).slice(5)]]);
-  const akan=b.tarikh>=kini(),urusi=bolehUrus(b),kod=()=>$('kod').value.trim().toUpperCase(),perlu=()=>{if(urusi||kod())return true;salah('Isi kod tempahan dahulu.');$('kod').focus()};
-  $('kk').hidden=!akan||urusi;$('kb').hidden=true;$('sbatal').value='';$('kod').value='';R.replaceChildren();
+  const akan=b.tarikh>=kini(),urusi=bolehUrus(b),kod=()=>$('kod').value.trim().toUpperCase(),perlu=async x=>{if(urusi)return true;if(!kod()){salah('Isi kod tempahan dahulu.');$('kod').focus();return false}
+    const t=x.textContent;let ok=false;salah('');for(const y of R.children)y.disabled=true;$('kod').disabled=true;x.textContent='Menyemak kod…';
+    try{ok=await kodBetul(b,kod());if(!ok)salah('Kod tempahan salah. Semak kod dalam e-mel pengesahan dan cuba lagi.')}catch(e){salah(ralatTeks(e))}
+    for(const y of R.children)y.disabled=false;$('kod').disabled=false;x.textContent=t;if(!D.open)return false;if(!ok)$('kod').focus();return ok};
+  $('kk').hidden=!akan||urusi;$('kb').hidden=true;$('sbatal').value='';$('kod').value='';$('kod').disabled=false;R.replaceChildren();
   if(admin&&b.status)for(const[s,t,c,i]of[['Diluluskan','Luluskan','go','lulus']])if(b.status!==s){const x=btn(c,t,async()=>{const r=await tukar(b,s,R.children);if(r)salah(r);else D.close()});x.id=i;R.append(x)}
-  if(akan){let pasti=false;const x=btn('bad','Batalkan',async()=>{if(!perlu())return;if(urusi&&versi>=7){if($('kb').hidden){$('kb').hidden=false;x.textContent='Sahkan pembatalan';return $('sbatal').focus()}if(!$('sbatal').value.trim()){salah('Isi sebab pembatalan dahulu.');return $('sbatal').focus()}pasti=true}salah('');if(!pasti){pasti=true;x.textContent='Tekan sekali lagi untuk sahkan';return}for(const y of R.children)y.disabled=true;
-      try{await api('batal',{id:b.id,kod:kod(),sebab:$('sbatal').value.trim()||undefined});if(ubah&&ubah.id===b.id)mulaSemula();await muat().catch(()=>{});D.close();status('Permohonan “'+b.tujuan+'” telah dibatalkan.')}catch(e){salah(ralatTeks(e));for(const y of R.children)y.disabled=false;x.textContent=$('kb').hidden?'Batalkan':'Sahkan pembatalan';pasti=false}});x.id='bbatal';
-    const u=btn('','Ubah',()=>{if(!perlu())return;D.close();ubahkan(b,kod())});u.id='bubah';R.append(u,x)}
+  if(akan){let pasti=false;const x=btn('bad','Batalkan',async()=>{if(!pasti&&!await perlu(x))return;if(urusi&&versi>=7){if($('kb').hidden){$('kb').hidden=false;x.textContent='Sahkan pembatalan';return $('sbatal').focus()}if(!$('sbatal').value.trim()){salah('Isi sebab pembatalan dahulu.');return $('sbatal').focus()}pasti=true}salah('');if(!pasti){pasti=true;x.textContent='Tekan sekali lagi untuk sahkan';$('kod').disabled=true;return}for(const y of R.children)y.disabled=true;
+      try{await api('batal',{id:b.id,kod:kod(),sebab:$('sbatal').value.trim()||undefined});if(ubah&&ubah.id===b.id)mulaSemula();await muat().catch(()=>{});D.close();status('Permohonan “'+b.tujuan+'” telah dibatalkan.')}catch(e){salah(ralatTeks(e));for(const y of R.children)y.disabled=false;x.textContent=$('kb').hidden?'Batalkan':'Sahkan pembatalan';$('kod').disabled=false;pasti=false}});x.id='bbatal';
+    const u=btn('','Ubah',async()=>{if(!await perlu(u))return;D.close();ubahkan(b,kod())});u.id='bubah';R.append(u,x)}
   R.append(btn('','Tutup',()=>D.close()));D.showModal()}
 
 /* ---------- Paparan ---------- */
