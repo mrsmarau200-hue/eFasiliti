@@ -39,3 +39,8 @@ const ralatTeks=e=>e.kod==='bertindih'?`Maaf, “${e.b.tujuan}” sudah memohon 
 const senaraiPic=f=>{if(!f)return[];const n=(f.pic||'').split(';'),t=(f.picTel||'').split(';');return Array.from({length:Math.max(n.length,t.length)},(_,i)=>({nama:(n[i]||'').trim(),tel:(t[i]||'').trim()})).filter(p=>p.nama||p.tel)};
 const picTeks=f=>{const l=senaraiPic(f);return l.length?'PIC: '+l.map(p=>[p.nama,p.tel].filter(Boolean).join(' ')).join(', '):''};
 function picKotak(d,f){const l=senaraiPic(f);d.replaceChildren(...(l.length?l.map(p=>{const x=el('div');x.append(el('small','','PIC'),el('b','',p.nama||'PIC'));if(p.tel){const a=el('a','',p.tel);a.href='tel:'+p.tel.replace(/[^+\d]/g,'');x.append(a)}else x.append(el('small','','No. telefon belum diisi'));return x}):[el('small','','PIC belum ditetapkan')]))}
+
+/* ---------- Warna tempat ---------- */
+const G=[['#1b5fb8','#257de0'],['#b4400c','#d1541a'],['#00705a','#008a70'],['#8a5a00','#a86f00'],['#a82f68','#c8437f'],['#00690f','#0a8420'],['#4c32b8','#6a4ce2'],['#b02a2b','#d23c3d']];
+// Warna mengikut tempat, sama di seluruh halaman. Tempat kesembilan dan seterusnya kelabu.
+const warna=(e,i)=>{const g=G[i]||['#55625a','#6b7870'];e.style.setProperty('--w',`var(--c${i>=0&&i<8?i+1:0})`);e.style.setProperty('--g1',g[0]);e.style.setProperty('--g2',g[1]);return e};

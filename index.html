@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141a16);--card:light-dark(#fff,#1d2620);--ink:light-dark(#1d2a22,#e8efe9);--sub:light-dark(#5a6a60,#9fb0a5);--line:light-dark(#d5dcd3,#38473d);--track:light-dark(#f0f4ef,#28342c);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fbe9e7,#3a1f1d);--ac:light-dark(#14573b,#5fc08f);--act:light-dark(#fff,#10281b)}
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f2,#111713);--card:light-dark(#fff,#1b231e);--ink:light-dark(#1d2a22,#e8efe9);--sub:light-dark(#5a6a60,#9fb0a5);--line:light-dark(#d5dcd3,#38473d);--track:light-dark(#f0f4ef,#28342c);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fbe9e7,#3a1f1d);--ac:light-dark(#14573b,#5fc08f);--act:light-dark(#fff,#10281b)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,34px);line-height:1.15}h2{font-size:20px;line-height:1.25}
@@ -72,10 +72,41 @@ dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px;margin:0 0 16p
 @media(max-width:700px){.dua{grid-template-columns:minmax(0,1fr)}.kad{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.li{grid-template-columns:minmax(0,1fr)}#cari{width:100%}nav{gap:0;justify-content:safe center}nav a{padding:12px 6px;font-size:15px}
 .kal{gap:3px}.kal button{min-height:58px;padding:4px;align-items:center}.kal i,.kal .lagi{display:none}.kal .kira{display:block;min-width:24px;text-align:center;border-radius:99px;background:var(--ac);color:var(--act);line-height:20px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Gaya berwarna, sepadan dengan halaman admin */
+header{padding:28px 16px 84px;color:#fff;background:#0f4630;background-image:radial-gradient(circle at 12% 0,#23855a,transparent 50%),radial-gradient(circle at 92% 110%,#b8860b,transparent 48%)}
+header img,header img:not(#x){height:88px;background:#fff;border-radius:16px;padding:8px 12px;margin-bottom:14px;box-shadow:0 8px 24px #0004}header p{margin-top:6px;color:#d6e8de}
+nav{display:inline-flex;max-width:100%;margin:22px auto 0;padding:5px;border:0;border-radius:14px;background:#ffffff1f;gap:4px}
+nav a{padding:10px 20px;border:0;border-radius:10px;color:#fff}nav a:hover{background:#ffffff1f}nav a[aria-current]{background:#f2c230;color:#2b2100}header :focus-visible{outline-color:#f2c230}
+.in{margin-top:-52px}#isi>div{position:relative}
+#v-tempah{max-width:880px}.lk,section.blk,#siap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;margin-bottom:18px;box-shadow:0 4px 18px #0f463012}
+#status{border:1px solid var(--line);background:var(--card)}#status.err{background:var(--redbg)}
+h2 .ik{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}h2 .ik svg{stroke:#fff}
+.i1{--g1:#a84300;--g2:#d1541a}.i2{--g1:#1e4fbf;--g2:#2e74e6}.i3{--g1:#0b6b45;--g2:#12935f}.i4{--g1:#86198f;--g2:#b32dab}.i5{--g1:#8a5a00;--g2:#a86f00}
+.kad{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kad label{text-align:center;padding:18px 8px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;transition:transform .15s,box-shadow .15s}.kad label b{display:block;font-size:36px;line-height:1.05;color:var(--ac)}.kad label small{padding:0;font-size:13px;line-height:1.35}
+.kad label:hover,.tk button:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0f463026;border-color:var(--ac)}
+.kad input{inset:0;width:100%;height:100%;border:0;background:none!important;border-radius:14px}
+.kad label:has(:checked){color:#fff;border-color:transparent;background:linear-gradient(135deg,#0f5a3c,#168a59);box-shadow:0 8px 20px #0f463040}.kad label:has(:checked) :is(b,small){color:#fff}
+.tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tk button{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;text-align:left;line-height:1.3;transition:transform .15s,box-shadow .15s;overflow-wrap:anywhere}
+.tk i{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2))}.tk svg{stroke:#fff;width:22px;height:22px}
+.tk [aria-pressed=true]{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 8px 20px #0003}.tk [aria-pressed=true] i{background:#ffffff2e}
+.pic{border-radius:12px;padding:14px 18px;gap:10px 36px}
+.slot button{border-radius:10px;border-width:1.5px}.slot button:hover{background:var(--track)}.slot button[aria-pressed=true],.mk .pilih,.mk .pilih:hover:not(:disabled){color:#fff;border-color:transparent;background:linear-gradient(135deg,#0f5a3c,#168a59)}
+input,select,textarea{border-radius:10px}#ring{border-radius:12px;font-weight:600;background:light-dark(#fdf3d3,#3a2f0f);color:light-dark(#4d3800,#ffe2a0)}
+.hantar .go,.go{border-color:transparent;color:#fff;background:linear-gradient(135deg,#0f5a3c,#168a59)}.hantar .go{min-height:56px;font-size:18px;border-radius:14px}.go:hover:not(:disabled){filter:brightness(1.1)}
+#siap{padding:36px 22px}#siap .tanda{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 16px;border-radius:50%;background:linear-gradient(135deg,#0f5a3c,#168a59)}#siap .tanda svg{width:40px;height:40px;stroke:#fff;stroke-width:2.4}#siap .msg{max-width:520px;margin:auto;border-radius:14px;border:2px dashed #d9a514;background:light-dark(#fdf8e6,#2f280f)}
+.tag.Menunggu{background:light-dark(#fdeecb,#4a3608);color:light-dark(#6b4400,#ffd98a);border-color:transparent}.tag.Diluluskan{background:light-dark(#d5f2e1,#12442c);color:light-dark(#0b5130,#9be8bd);border-color:transparent}
+.tabs{padding:12px;margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:18px}.tabs button{border-radius:10px}.tabs button[aria-selected=true]{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.kal button{border-radius:10px}.kal i{color:#fff;background:var(--g1);border-color:var(--g1)}.kal i.tunggu{border-color:var(--g2)}.bk{color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}.bk.tunggu{border-color:var(--g2)}.track{border-radius:10px}
+.fac p::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--g2);align-self:center}
+dialog{border-radius:18px}
+@media(max-width:800px){.kad,.tk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){header{padding:20px 16px 76px}header img,header img:not(#x){height:72px}.in{padding:0 12px 40px}.lk,section.blk,#siap{padding:18px 14px;border-radius:16px}.kad{gap:8px}.kad label b{font-size:30px}.kad label small{font-size:13px}.tk{grid-template-columns:minmax(0,1fr);gap:8px}.tk button{min-height:60px}nav{gap:0}nav a{padding:10px 7px;font-size:15px}.slot{gap:8px}.dua{gap:28px}}
+@media(prefers-reduced-motion:reduce){.kad label,.tk button{transition:none}.kad label:hover,.tk button:hover{transform:none}}
 </style></head><body>
-<header><img src="logo.png" alt="Logo MRSM"><h1>Tempahan Fasiliti MRSM Arau</h1></header>
+<header><img src="logo.png" alt="Logo MRSM"><h1>Tempahan Fasiliti MRSM Arau</h1><p>Pilih tempat dan masa, kemudian hantar permohonan.</p>
+<nav aria-label="Menu"><a href="#tempah">Tempah</a><a href="#status-tempahan">Status</a><a href="#jadual">Kalendar</a><a href="admin.html">Admin / PIC</a></nav></header>
 <div class="in">
-<nav aria-label="Menu"><a href="#tempah">Tempah</a><a href="#status-tempahan">Status</a><a href="#jadual">Kalendar</a><a href="admin.html">Admin / PIC</a></nav>
 <p class="msg" id="status" role="status">Memuatkan jadual…</p>
 <div id="isi" hidden>
 
@@ -83,16 +114,16 @@ dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px;margin:0 0 16p
 <p class="msg" id="kosong" hidden>Belum ada fasiliti. Admin perlu menambahnya dahulu.</p>
 <form id="fb">
 <div class="lh msg" id="ub" hidden><span id="ut"></span><button type="button" id="batalubah">Batal pindaan</button></div>
-<div class="lk"><h2 id="h1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Pilih tempoh</h2><div class="kad" id="kad" role="radiogroup" aria-labelledby="h1"></div></div>
-<div class="lk"><h2><svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 8h8v13M3 21h18M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/></svg><label for="fas" style="font-size:20px">Pilih tempat</label></h2><select id="fas" required></select><p class="sub" id="fi" style="margin-top:8px" hidden></p><div class="pic" id="pic" role="status"></div></div>
-<div class="lk dua"><div><h2><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Tarikh</h2><div class="mh"><button type="button" id="mp" aria-label="Bulan sebelum">‹</button><button type="button" id="mn" aria-label="Bulan berikut">›</button><b id="mb"></b></div><div class="mk" id="mk"></div></div>
-<div><h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Masa mula</h2><p class="sub" id="mt" style="margin-bottom:12px"></p><div class="slot" id="slot"></div><div class="sub" id="diambil"></div></div></div>
-<div class="lk"><h2><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Maklumat pemohon</h2>
+<div class="lk"><h2 id="h1"><span class="ik i1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Pilih tempoh</h2><div class="kad" id="kad" role="radiogroup" aria-labelledby="h1"></div></div>
+<div class="lk"><h2><span class="ik i2"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 8h8v13M3 21h18M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/></svg></span><span id="h2">Pilih tempat</span></h2><select id="fas" hidden></select><div class="tk" id="tk" role="group" aria-labelledby="h2"></div><p class="sub" id="fi" style="margin-top:8px" hidden></p><div class="pic" id="pic" role="status"></div></div>
+<div class="lk dua"><div><h2><span class="ik i3"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Tarikh</h2><div class="mh"><button type="button" id="mp" aria-label="Bulan sebelum">‹</button><button type="button" id="mn" aria-label="Bulan berikut">›</button><b id="mb"></b></div><div class="mk" id="mk"></div></div>
+<div><h2><span class="ik i4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Masa mula</h2><p class="sub" id="mt" style="margin-bottom:12px"></p><div class="slot" id="slot"></div><div class="sub" id="diambil"></div></div></div>
+<div class="lk"><h2><span class="ik i5"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></span>Maklumat pemohon</h2>
 <div class="dua"><div class="kol"><label><span class="wajib">Nama pemohon</span><input id="nama" maxlength="80" required autocomplete="name"></label><label><span class="wajib">No. telefon</span><input id="tel" type="tel" required maxlength="20" autocomplete="tel" aria-describedby="tn"></label><label id="ke" hidden><span class="wajib">E-mel</span><input id="emel" type="email" maxlength="120" autocomplete="email" aria-describedby="tn"></label><p class="sub" id="tn" style="margin-top:-10px"></p></div>
 <div class="kol"><label><span class="wajib">Tujuan</span><input id="tujuan" maxlength="100" required placeholder="Contoh: Mesyuarat panitia"></label><label id="kc" hidden>Catatan lain<textarea id="catatan" maxlength="300" rows="4" placeholder="Contoh: perlukan LCD, pembesar suara, 50 kerusi"></textarea></label></div></div>
 <label id="ks" style="margin-top:16px" hidden><span class="wajib">Sebab perubahan</span><input id="sebab" maxlength="300" placeholder="Contoh: Dewan perlu digunakan segera untuk lawatan"><small class="sub" style="font-weight:400">Sebab ini dihantar kepada pemohon melalui e-mel.</small></label><div class="hantar"><p class="msg" id="ring"></p><p class="msg err" id="ralat" role="alert" hidden></p><button class="go" id="hantar">Tempah</button></div></div>
 </form>
-<div id="siap" tabindex="-1" hidden><h2 id="sh"></h2><p id="ss"></p><dl id="sd"></dl><div class="msg">Kod tempahan<strong id="sk"></strong>Simpan kod ini untuk mengubah atau membatalkan dari telefon atau komputer lain.</div><p class="row" style="justify-content:center;margin-top:20px"><button class="go" id="lagi">Buat tempahan lain</button><button id="lihat">Lihat status</button></p></div>
+<div id="siap" tabindex="-1" hidden><div class="tanda"><svg viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7"/></svg></div><h2 id="sh"></h2><p id="ss"></p><dl id="sd"></dl><div class="msg">Kod tempahan<strong id="sk"></strong>Simpan kod ini untuk mengubah atau membatalkan dari telefon atau komputer lain.</div><p class="row" style="justify-content:center;margin-top:20px"><button class="go" id="lagi">Buat tempahan lain</button><button id="lihat">Lihat status</button></p></div>
 </div>
 
 <div id="v-jadual" hidden>
@@ -107,7 +138,7 @@ dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px;margin:0 0 16p
 
 </div></div>
 <dialog id="dlg"><h2 id="dt"></h2><dl id="dd"></dl><label id="kk" style="margin-bottom:12px" hidden>Kod tempahan (untuk ubah atau batal)<input id="kod" maxlength="6" autocomplete="off" style="text-transform:uppercase"></label><label id="kb" style="margin-bottom:12px" hidden>Kenapa dibatalkan? Sebab ini dihantar kepada pemohon.<input id="sbatal" maxlength="300"></label><p class="msg err" id="de" style="margin-bottom:12px" hidden></p><div class="row" id="db"></div></dialog>
-<script src="kongsi.js?v=11"></script>
+<script src="kongsi.js?v=12"></script>
 <script>{
 /* ---------- Keadaan dan pelayan ---------- */
 const kodSaya=simpan.baca('tf_kod',{});
@@ -140,9 +171,11 @@ const hariAkhir=()=>tambah(P.tarikh,P.tempoh.hari?P.tempoh.hari-1:P.tempoh.akhir
 /* ---------- Borang tempahan ---------- */
 const senaraiTempoh=()=>[...TEMPOH.filter(p=>versi>=3||p.hari!==2),...(TEMPOH.includes(P.tempoh)?[]:[P.tempoh])];
 function kad(){const l=senaraiTempoh(),tanda=l.map(p=>p.id).join();if($('kad').dataset.t!==tanda){$('kad').dataset.t=tanda;
-  $('kad').replaceChildren(...l.map(p=>{const a=el('label','',p.nama),i=el('input');i.type='radio';i.name='tempoh';i.id='t'+p.id;i.onchange=()=>{P.tempoh=p;P.mula=null;borang()};a.append(i,el('small','',p.nota||(p.hari?(p.hari>1?p.hari+' hari berturut-turut':'Sepanjang hari'):'Tempahan '+p.nama.toLowerCase())));return a}))}
+  $('kad').replaceChildren(...l.map(p=>{const m=/^(\d+) (.+)$/.exec(p.nama),a=el('label','',m?'':p.nama),i=el('input');if(m)a.append(el('b','',m[1]),m[2]);i.type='radio';i.name='tempoh';i.id='t'+p.id;i.onchange=()=>{P.tempoh=p;P.mula=null;borang()};a.append(i,el('small','',p.nota||(p.hari?(p.hari>1?p.hari+' hari berturut-turut':'Sepanjang hari'):'Tempahan '+p.nama.toLowerCase())));return a}))}
   $('t'+P.tempoh.id).checked=true}
-function pilihFas(){const v=$('fas').value,l=nyala();$('fas').replaceChildren(...l.map(f=>{const o=el('option','',f.nama);o.value=f.id;return o}));if(l.some(f=>f.id===v))$('fas').value=v}
+function pilihFas(){const v=$('fas').value,l=nyala();$('fas').replaceChildren(...l.map(f=>{const o=el('option','',f.nama);o.value=f.id;return o}));if(l.some(f=>f.id===v))$('fas').value=v;const T=$('tk'),kini2=l.map(f=>f.id+f.nama).join('|');
+  if(T.dataset.t!==kini2){T.dataset.t=kini2;T.replaceChildren(...l.map(f=>{const b=warna(btn('',null,()=>{$('fas').value=f.id;P.mula=null;borang()}),fas.indexOf(f)),i=el('i');i.append(document.querySelector('.i2 svg').cloneNode(true));b.dataset.f=f.id;b.append(i,el('span','',f.nama));return b}))}
+  for(const b of T.children)b.setAttribute('aria-pressed',b.dataset.f===$('fas').value)}
 function kalendarKecil(){const f=F($('fas').value),[y,m]=P.bulan.split('-').map(Number),n=new Date(y,m,0).getDate(),fokus=$('mk').contains(document.activeElement)&&document.activeElement.dataset.t;
   $('mb').textContent=new Date(y,m-1,1).toLocaleDateString('ms-MY',{month:'long',year:'numeric'});$('mp').disabled=P.bulan<=kini().slice(0,7);
   const x=['A','I','S','R','K','J','S'].map(h=>el('span','',h));for(let i=new Date(y,m-1,1).getDay();i--;)x.push(el('i'));
@@ -192,14 +225,14 @@ function kalendar(){const[y,m]=bulan.split('-').map(Number),h=kini(),n=new Date(
   const x=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'].map(t=>el('span','',t));for(let i=new Date(y,m-1,1).getDay();i--;)x.push(el('div'));
   for(let d=1;d<=n;d++){const t=bulan+'-'+p2(d),l=aktif(t).filter(b=>!K.value||b.fid===K.value);
     const c=btn((t<h?'lepas ':'')+(t===h?'ini ':'')+(t===tarikh?'pilih':''),null,()=>{tarikh=t;kalendar();jadual();$('jh').scrollIntoView({behavior:'smooth',block:'start'})});c.dataset.t=t;c.append(el('b','',d));
-    for(const b of l.slice(0,2))c.append(el('i',b.status==='Menunggu'?'tunggu':'',(K.value?b.tujuan:(F(b.fid)||{}).nama)||'Fasiliti'));
+    for(const b of l.slice(0,2))c.append(warna(el('i',b.status==='Menunggu'?'tunggu':'',(K.value?b.tujuan:(F(b.fid)||{}).nama)||'Fasiliti'),fas.findIndex(f=>f.id===b.fid)));
     if(l.length>2)c.append(el('small','lagi','+'+(l.length-2)+' lagi'));if(l.length)c.append(el('small','kira',l.length));
     c.setAttribute('aria-label',cantik(t)+', '+(l.length?l.length+' permohonan':'tiada permohonan'));if(t===tarikh)c.setAttribute('aria-current','date');x.push(c)}
   const fokus=$('kal').contains(document.activeElement)&&document.activeElement.dataset.t;$('kal').replaceChildren(...x);if(fokus){const e=$('kal').querySelector('[data-t="'+fokus+'"]');if(e)e.focus({preventScroll:true})}}
 function jadual(){const T=$('tl'),hari=aktif(tarikh),l=fas.filter(f=>!f.tutupSementara||hari.some(b=>b.fid===f.id));T.replaceChildren();$('hari').textContent=cantik(tarikh);if(!l.length)return;
   const A=Math.floor(Math.min(...l.map(f=>f.buka))/60)*60,B=Math.ceil(Math.max(...l.map(f=>f.tutup))/60)*60,pc=m=>(m-A)/(B-A)*100+'%',w=(a,b)=>(b-a)/(B-A)*100+'%';
   const st=B-A>720?120:60,H=el('div','hrs');for(let m=A;m<=B;m+=st){const s=el('span','',m/60%24===0?'12 mlm':(m/60%12||12)+(m<720?' pg':m<780?' tgh':m<1140?' ptg':' mlm'));s.style.left=pc(m);H.append(s)}T.append(H);
-  for(const f of l){const R=el('div','fac'),p=el('p'),k=el('div','track');p.append(el('b','',f.nama),el('small','',[f.tutupSementara&&'ditutup',picTeks(f)].filter(Boolean).join(', ')));
+  for(const f of l){const R=warna(el('div','fac'),fas.indexOf(f)),p=el('p'),k=el('div','track');p.append(el('b','',f.nama),el('small','',[f.tutupSementara&&'ditutup',picTeks(f)].filter(Boolean).join(', ')));
     for(let m=A+60;m<B;m+=60){const g=el('i','gl');g.style.left=pc(m);k.append(g)}
     for(const[a,b]of[[A,f.buka],[f.tutup,B]])if(b>a){const s=el('i','shut');s.style.left=pc(a);s.style.width=w(a,b);k.append(s)}
     k.onclick=e=>{if(e.target.closest('.bk,.shut')||f.tutupSementara)return;const r=k.getBoundingClientRect(),m=Math.floor((A+(e.clientX-r.left)/r.width*(B-A))/30)*30;
@@ -212,7 +245,7 @@ function baris(b,...aksi){const r=el('div','li'),a=el('div'),c=el('div'),g=el('d
 const akanDatang=()=>tempahan.filter(b=>akhir(b)>kini()||(akhir(b)===kini()&&b.tamat>minitKini())).sort((a,b)=>a.tarikh.localeCompare(b.tarikh)||a.mula-b.mula);
 let tabF='',hal=0;const SEHAL=8;
 function tab(){const l=akanDatang();if(!F(tabF))tabF=fas.length?fas[0].id:'';const fokus=$('tab').contains(document.activeElement);
-  $('tab').replaceChildren(...fas.map(f=>{const n=l.filter(b=>b.fid===f.id).length,b=btn('',f.nama,()=>pilihTab(f.id));if(n)b.append(el('small','',n));b.setAttribute('role','tab');b.setAttribute('aria-selected',f.id===tabF);b.setAttribute('aria-controls','tp');b.tabIndex=f.id===tabF?0:-1;return b}));
+  $('tab').replaceChildren(...fas.map(f=>{const n=l.filter(b=>b.fid===f.id).length,b=btn('',f.nama,()=>pilihTab(f.id));if(n)b.append(el('small','',n));warna(b,fas.indexOf(f));b.setAttribute('role','tab');b.setAttribute('aria-selected',f.id===tabF);b.setAttribute('aria-controls','tp');b.tabIndex=f.id===tabF?0:-1;return b}));
   const e=$('tab').querySelector('[aria-selected=true]');if(e&&fokus)e.focus({preventScroll:true});if(e)$('tab').scrollLeft=e.offsetLeft-$('tab').offsetLeft-40}
 const pilihTab=id=>{tabF=id;hal=0;tab();senarai()};
 $('tab').onkeydown=e=>{const n={ArrowRight:1,ArrowLeft:-1}[e.key];if(!n||!fas.length)return;e.preventDefault();pilihTab(fas[(fas.findIndex(f=>f.id===tabF)+n+fas.length)%fas.length].id)};
