@@ -31,22 +31,15 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}.wajib::after{content:
 #v-tempah{max-width:760px;margin:auto}
 .lk{margin-bottom:40px}.lk>h2,.dua h2{display:flex;gap:12px;align-items:center;margin-bottom:16px}
 svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--ac);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.kad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border:0;margin:0;padding:0}
-.kad label{position:relative;display:block;padding:14px 16px;border:1px solid var(--line);border-top:4px solid var(--ac);border-radius:4px;background:var(--card);cursor:pointer;font-size:18px}
-.kad label small{display:block;font-weight:400;font-size:14px;color:var(--sub);margin-top:2px;padding-right:20px}
-.kad input{appearance:none;position:absolute;right:12px;top:14px;width:22px;height:22px;min-height:0;padding:0;border:1.5px solid var(--sub);border-radius:50%;margin:0;cursor:pointer}
-.kad input:checked{background:var(--ac) radial-gradient(var(--act) 0 4px,transparent 4.5px);border-color:var(--ac)}
-.kad label:has(:checked){border-color:var(--ac);box-shadow:0 4px 14px #0002;background:var(--track)}
 #fas{background-color:var(--track);border-width:0 0 2px;border-color:var(--ac);border-radius:4px 4px 0 0;min-height:52px;font-size:17px}.pic{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:10px;padding:12px 14px;border-radius:6px;background:var(--track)}.pic div{display:grid}.pic small{color:var(--sub);font-size:14px}.pic a{color:var(--ac);font-weight:600}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 12px;margin-bottom:12px}.tabs button{flex:none;border-radius:99px;font-weight:500}.tabs button[aria-selected=true]{background:var(--ac);color:var(--act);border-color:var(--ac)}.tabs small{margin-left:8px;font-size:14px;opacity:.8}
 .dua{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
-.mk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}.mk span{font-size:13px;color:var(--sub);padding:4px 0}
+.mk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px 0;text-align:center}.mk span{font-size:13px;color:var(--sub);padding:4px 0}
 .mk button{border:0;background:none;min-height:42px;padding:0;border-radius:50%;aspect-ratio:1;max-width:46px;width:100%;justify-self:center;position:relative}
 .mk button:hover:not(:disabled){background:var(--track)}.mk button:disabled{opacity:1;color:var(--sub);font-weight:400;text-decoration:line-through;text-decoration-color:var(--line)}
 .mk .ada::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
 .mk .pilih,.mk .pilih:hover:not(:disabled){background:var(--ac);color:var(--act)}
 .mh{display:flex;align-items:center;gap:4px;margin-bottom:6px}.mh b{margin-left:8px;font-size:17px}.mh button{border:0;width:44px;padding:0;background:none;font-size:22px}
-.slot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.slot button{padding:8px 4px;font-weight:500}.slot button[aria-pressed=true]{background:var(--ac);color:var(--act);border-color:var(--ac)}.slot .penuh{grid-column:1/-1}
 #diambil{margin-top:14px}#diambil b{color:var(--ink)}
 #fb .dua{gap:16px 32px}.kol{display:grid;gap:16px;align-content:start}
 #ring{margin:0 0 20px;text-align:center}.hantar{display:grid;gap:10px;margin-top:20px}.hantar .go{min-height:50px;font-size:17px}
@@ -69,7 +62,7 @@ section.blk{margin-bottom:44px}
 .chk{display:flex;align-items:center;gap:8px;font-weight:500}.chk input{width:20px;min-height:20px;flex:none}#fst{width:auto}#cari{width:200px}
 dialog{border:0;border-radius:10px;background:var(--card);color:var(--ink);width:min(460px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#000a}dialog h2{margin-bottom:10px;overflow-wrap:anywhere}
 dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px;margin:0 0 16px}dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere}
-@media(max-width:700px){.dua{grid-template-columns:minmax(0,1fr)}.kad{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.li{grid-template-columns:minmax(0,1fr)}#cari{width:100%}nav{gap:0;justify-content:safe center}nav a{padding:12px 6px;font-size:15px}
+@media(max-width:700px){.dua{grid-template-columns:minmax(0,1fr)}.li{grid-template-columns:minmax(0,1fr)}#cari{width:100%}nav{gap:0;justify-content:safe center}nav a{padding:12px 6px;font-size:15px}
 .kal{gap:3px}.kal button{min-height:58px;padding:4px;align-items:center}.kal i,.kal .lagi{display:none}.kal .kira{display:block;min-width:24px;text-align:center;border-radius:99px;background:var(--ac);color:var(--act);line-height:20px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 /* Gaya berwarna, sepadan dengan halaman admin */
@@ -81,17 +74,13 @@ nav a{padding:10px 20px;border:0;border-radius:10px;color:#fff}nav a:hover{backg
 #v-tempah{max-width:880px}.lk,section.blk,#siap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;margin-bottom:18px;box-shadow:0 4px 18px #0f463012}
 #status{border:1px solid var(--line);background:var(--card)}#status.err{background:var(--redbg)}
 h2 .ik{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}h2 .ik svg{stroke:#fff}
-.i1{--g1:#a84300;--g2:#d1541a}.i2{--g1:#1e4fbf;--g2:#2e74e6}.i3{--g1:#0b6b45;--g2:#12935f}.i4{--g1:#86198f;--g2:#b32dab}.i5{--g1:#8a5a00;--g2:#a86f00}
-.kad{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
-.kad label{text-align:center;padding:18px 8px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;transition:transform .15s,box-shadow .15s}.kad label b{display:block;font-size:36px;line-height:1.05;color:var(--ac)}.kad label small{padding:0;font-size:13px;line-height:1.35}
-.kad label:hover,.tk button:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0f463026;border-color:var(--ac)}
-.kad input{inset:0;width:100%;height:100%;border:0;background:none!important;border-radius:14px}
-.kad label:has(:checked){color:#fff;border-color:transparent;background:linear-gradient(135deg,#0f5a3c,#168a59);box-shadow:0 8px 20px #0f463040}.kad label:has(:checked) :is(b,small){color:#fff}
+.i2{--g1:#1e4fbf;--g2:#2e74e6}.i3{--g1:#0b6b45;--g2:#12935f}.i5{--g1:#8a5a00;--g2:#a86f00}
+.tk button:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0f463026;border-color:var(--ac)}
 .tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tk button{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;text-align:left;line-height:1.3;transition:transform .15s,box-shadow .15s;overflow-wrap:anywhere}
 .tk i{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2))}.tk svg{stroke:#fff;width:22px;height:22px}
 .tk [aria-pressed=true]{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 8px 20px #0003}.tk [aria-pressed=true] i{background:#ffffff2e}
 .pic{border-radius:12px;padding:14px 18px;gap:10px 36px}
-.slot button{border-radius:10px;border-width:1.5px}.slot button:hover{background:var(--track)}.slot button[aria-pressed=true],.mk .pilih,.mk .pilih:hover:not(:disabled){color:#fff;border-color:transparent;background:linear-gradient(135deg,#0f5a3c,#168a59)}
+.mk .pilih,.mk .pilih:hover:not(:disabled){color:#fff;border-color:transparent;background:linear-gradient(135deg,#0f5a3c,#168a59)}
 input,select,textarea{border-radius:10px}#ring{border-radius:12px;font-weight:600;background:light-dark(#fdf3d3,#3a2f0f);color:light-dark(#4d3800,#ffe2a0)}
 .hantar .go,.go{border-color:transparent;color:#fff;background:linear-gradient(135deg,#0f5a3c,#168a59)}.hantar .go{min-height:56px;font-size:18px;border-radius:14px}.go:hover:not(:disabled){filter:brightness(1.1)}
 #siap{padding:36px 22px}#siap .tanda{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 16px;border-radius:50%;background:linear-gradient(135deg,#0f5a3c,#168a59)}#siap .tanda svg{width:40px;height:40px;stroke:#fff;stroke-width:2.4}#siap .msg{max-width:520px;margin:auto;border-radius:14px;border:2px dashed #d9a514;background:light-dark(#fdf8e6,#2f280f)}
@@ -100,12 +89,21 @@ input,select,textarea{border-radius:10px}#ring{border-radius:12px;font-weight:60
 .kal button{border-radius:10px}.kal i{color:#fff;background:var(--g1);border-color:var(--g1)}.kal i.tunggu{border-color:var(--g2)}.bk{color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}.bk.tunggu{border-color:var(--g2)}.track{border-radius:10px}
 .fac p::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--g2);align-self:center}
 dialog{border-radius:18px}
-@media(max-width:800px){.kad,.tk{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:700px){header{padding:20px 16px 76px}header img,header img:not(#x){height:72px}.in{padding:0 12px 40px}.lk,section.blk,#siap{padding:18px 14px;border-radius:16px}.kad{gap:8px}.kad label b{font-size:30px}.kad label small{font-size:13px}.tk{grid-template-columns:minmax(0,1fr);gap:8px}.tk button{min-height:60px}nav{gap:0}nav a{padding:10px 7px;font-size:15px}.slot{gap:8px}.dua{gap:28px}}
-@media(prefers-reduced-motion:reduce){.kad label,.tk button{transition:none}.kad label:hover,.tk button:hover{transform:none}}
-.mk .dalam,.mk .dalam:hover:not(:disabled){background:#168a5933}
+@media(max-width:800px){.tk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){header{padding:20px 16px 76px}header img,header img:not(#x){height:72px}.in{padding:0 12px 40px}.lk,section.blk,#siap{padding:18px 14px;border-radius:16px}.tk{grid-template-columns:minmax(0,1fr);gap:8px}.tk button{min-height:60px}nav{gap:0}nav a{padding:10px 7px;font-size:15px}.dua{gap:28px}}
+@media(prefers-reduced-motion:reduce){.tk button{transition:none}.tk button:hover{transform:none}}
 .mk .langgar,.mk .langgar:disabled{background:#b3261e;color:#fff;text-decoration:line-through;text-decoration-color:#fff}
-@media(max-width:700px){.kad label:nth-child(7):last-child{grid-column:1/-1}}
+.mk div{display:grid;place-items:center}.mk .jalur{background:light-dark(#d3ebdf,#1f4a35)}.mk .jalur.a{border-radius:99px 0 0 99px}.mk .jalur.z{border-radius:0 99px 99px 0}.mk .jalur.a.z{background:none}
+.mk .dalam:hover:not(:disabled){background:#168a5940}
+.cara{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;margin-bottom:24px;border-radius:14px;background:var(--track)}
+.cara label{position:relative;display:grid;justify-items:center;gap:0;padding:10px;border-radius:10px;font-size:17px;cursor:pointer;text-align:center}.cara small{font-weight:400;font-size:14px;color:var(--sub)}
+.cara input{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;padding:0;background:none;border-radius:10px;cursor:pointer}
+.cara label:has(:checked){color:#fff;background:linear-gradient(135deg,#0f5a3c,#168a59);box-shadow:0 4px 12px #0f463040}.cara label:has(:checked) small{color:#fff}
+.jam{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.jam select{min-height:52px;font-size:17px}
+.bar{position:relative;height:26px;border-radius:8px;background:var(--track);overflow:hidden}.bar i{position:absolute;inset-block:0;background:#b3261e}.bar i.saya{background:linear-gradient(135deg,#0f5a3c,#168a59)}
+.barl{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:4px}
+.bil{font-size:40px;font-weight:700;line-height:1.1;color:var(--ac)}.hh{display:grid;gap:4px;margin-bottom:12px}.hh b{font-size:18px}
+@media(max-width:700px){.cara label{padding:8px 4px}}
 </style></head><body>
 <header><img src="logo.png" alt="Logo MRSM"><h1>Tempahan Fasiliti MRSM Arau</h1><p>Pilih tempat dan masa, kemudian hantar permohonan.</p>
 <nav aria-label="Menu"><a href="#tempah">Tempah</a><a href="#status-tempahan">Status</a><a href="#jadual">Kalendar</a><a href="admin.html">Admin / PIC</a></nav></header>
@@ -117,10 +115,11 @@ dialog{border-radius:18px}
 <p class="msg" id="kosong" hidden>Belum ada fasiliti. Admin perlu menambahnya dahulu.</p>
 <form id="fb">
 <div class="lh msg" id="ub" hidden><span id="ut"></span><button type="button" id="batalubah">Batal pindaan</button></div>
-<div class="lk"><h2 id="h1"><span class="ik i1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Pilih tempoh</h2><div class="kad" id="kad" role="radiogroup" aria-labelledby="h1"></div></div>
 <div class="lk"><h2><span class="ik i2"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 8h8v13M3 21h18M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/></svg></span><span id="h2">Pilih tempat</span></h2><select id="fas" hidden></select><div class="tk" id="tk" role="group" aria-labelledby="h2"></div><p class="sub" id="fi" style="margin-top:8px" hidden></p><div class="pic" id="pic" role="status"></div></div>
-<div class="lk dua"><div><h2><span class="ik i3"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Tarikh</h2><div class="mh"><button type="button" id="mp" aria-label="Bulan sebelum">‹</button><button type="button" id="mn" aria-label="Bulan berikut">›</button><b id="mb"></b></div><div class="mk" id="mk"></div></div>
-<div><h2><span class="ik i4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Masa mula</h2><p class="sub" id="mt" style="margin-bottom:12px"></p><div class="slot" id="slot"></div><div class="sub" id="diambil"></div></div></div>
+<div class="lk"><h2 id="h1"><span class="ik i3"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Pilih tarikh dan masa</h2>
+<div class="cara" role="radiogroup" aria-labelledby="h1"><label><input type="radio" name="cara" id="cj">Ikut jam<small>Dalam satu hari</small></label><label><input type="radio" name="cara" id="ch">Ikut hari<small>1 hingga 7 hari</small></label></div>
+<div class="dua"><div><div class="mh"><button type="button" id="mp" aria-label="Bulan sebelum">‹</button><button type="button" id="mn" aria-label="Bulan berikut">›</button><b id="mb"></b></div><div class="mk" id="mk"></div></div>
+<div><div class="hh" id="hh" aria-live="polite"></div><div class="jam" id="jam"><label>Masa mula<select id="mula"></select></label><label>Masa tamat<select id="tamat"></select></label></div><div id="bk" aria-hidden="true"><div class="bar" id="bar"></div><div class="barl"><span id="bl"></span><span id="br"></span></div></div><p class="msg err" id="langgar" hidden></p><div class="sub" id="diambil"></div></div></div></div>
 <div class="lk"><h2><span class="ik i5"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></span>Maklumat pemohon</h2>
 <div class="dua"><div class="kol"><label><span class="wajib">Nama pemohon</span><input id="nama" maxlength="80" required autocomplete="name"></label><label><span class="wajib">No. telefon</span><input id="tel" type="tel" required maxlength="20" autocomplete="tel" aria-describedby="tn"></label><label id="ke" hidden><span class="wajib">E-mel</span><input id="emel" type="email" maxlength="120" autocomplete="email" aria-describedby="tn"></label><p class="sub" id="tn" style="margin-top:-10px"></p></div>
 <div class="kol"><label><span class="wajib">Tujuan</span><input id="tujuan" maxlength="100" required placeholder="Contoh: Mesyuarat panitia"></label><label id="kc" hidden>Catatan lain<textarea id="catatan" maxlength="300" rows="4" placeholder="Contoh: perlukan LCD, pembesar suara, 50 kerusi"></textarea></label></div></div>
@@ -147,9 +146,10 @@ dialog{border-radius:18px}
 const kodSaya=simpan.baca('tf_kod',{});
 let versi=0,fas=[],tempahan=[],siap=false,sibuk=false,putus=false,giliran=0;
 let tarikh=kini(),bulan=tarikh.slice(0,7);
-// Pilihan dalam borang. tempoh: minit, atau bilangan hari penuh.
-const TEMPOH=[{id:'1j',nama:'1 Jam',minit:60},{id:'2j',nama:'2 Jam',minit:120},{id:'3j',nama:'3 Jam',minit:180},{id:'4j',nama:'4 Jam',minit:240},{id:'1h',nama:'1 Hari',hari:1},{id:'2h',nama:'2 Hari',hari:2},{id:'7h',nama:'1 Minggu',hari:7}];
-let P={tempoh:TEMPOH[0],tarikh:null,mula:null,bulan},ubah=null;
+// Pilihan dalam borang. cara 'jam': mula dan tamat pada satu tarikh (n = hari tambahan bagi rekod lama yang berbilang hari).
+// cara 'hari': sepanjang hari dari tarikh hingga akhir; belum = hari pertama belum ditekan.
+const HAD_HARI=7,beza=(a,b)=>Math.round((tgl(b)-tgl(a))/864e5),pilihanBaru=o=>({cara:'jam',tarikh:null,akhir:null,belum:false,n:0,mula:null,tamat:null,bulan:kini().slice(0,7),...o});
+let P=pilihanBaru(),ubah=null;
 let jamStatus;
 function status(t,e,kekal){clearTimeout(jamStatus);const s=$('status');s.hidden=!t;s.className='msg'+(e?' err':'');s.replaceChildren(el('span','',t||''));if(t&&siap)s.append(btn('','Tutup',()=>status('')));if(t&&siap&&!e&&!kekal)jamStatus=setTimeout(()=>status(''),10000)}
 async function muat(){const g=++giliran,awal=[P.bulan+'-01',bulan+'-01',tarikh].sort()[0],j=await api('data',{tarikh:awal});if(g!==giliran)return;
@@ -164,61 +164,71 @@ const F=id=>fas.find(f=>f.id===id),nyala=()=>fas.filter(f=>!f.tutupSementara||(u
 const aktif=t=>tempahan.filter(b=>b.status!=='Ditolak'&&b.tarikh<=t&&akhir(b)>=t).sort((a,b)=>a.mula-b.mula);
 const halang=(fid,t1,t2,a,z)=>tempahan.find(b=>b.status!=='Ditolak'&&b.fid===fid&&!(ubah&&b.id===ubah.id)&&b.tarikh<=t2&&akhir(b)>=t1&&a<b.tamat&&b.mula<z);
 const lepas=(t,a)=>t<kini()||(t===kini()&&a<=minitKini());
-/** Senarai masa mula yang masih kosong bagi fasiliti, tarikh dan tempoh. */
-function slot(f,t,p=P.tempoh){if(!f)return[];
-  if(p.hari)return lepas(t,f.buka)||halang(f.id,t,tambah(t,p.hari-1),f.buka,f.tutup)?[]:[f.buka];
-  const r=[];for(let a=p.mula??f.buka;a+p.minit<=f.tutup;a+=30)if(!lepas(t,a)&&!halang(f.id,t,p.akhirHari?tambah(t,p.akhirHari):t,a,a+p.minit))r.push(a);return r}
-const tamatP=f=>P.tempoh.hari?f.tutup:P.mula+P.tempoh.minit;
-const hariAkhir=()=>tambah(P.tarikh,P.tempoh.hari?P.tempoh.hari-1:P.tempoh.akhirHari||0);
+const hariAkhir=()=>P.cara==='hari'?P.akhir||P.tarikh:tambah(P.tarikh,P.n);
+/** Masa mula yang masih kosong, dan masa tamat yang mungkin selepas masa mula itu. */
+function mulaKosong(f,t){const r=[];if(f)for(let a=f.buka;a+30<=f.tutup;a+=30)if(!lepas(t,a)&&!halang(f.id,t,tambah(t,P.n),a,a+30))r.push(a);return r}
+function tamatKosong(f,t,a){const r=[];for(let z=a+30;z<=f.tutup&&!halang(f.id,t,tambah(t,P.n),a,z);z+=30)r.push(z);return r}
+const julatKosong=(f,a,z)=>!!f&&!lepas(a,f.buka)&&!halang(f.id,a,z,f.buka,f.tutup);
+const lengkap=f=>P.cara==='hari'?!P.belum&&julatKosong(f,P.tarikh,hariAkhir()):P.mula!=null&&P.tamat!=null;
+const masa=f=>P.cara==='hari'?[f.buka,f.tutup]:[P.mula,P.tamat];
+const tetapMula=(f,a)=>{P.mula=a;const z=a==null?[]:tamatKosong(f,P.tarikh,a);P.tamat=z.includes(a+60)?a+60:z[0]??null};
 
 /* ---------- Borang tempahan ---------- */
-const senaraiTempoh=()=>[...TEMPOH.filter(p=>versi>=3||!(p.hari>1)),...(TEMPOH.includes(P.tempoh)?[]:[P.tempoh])];
-function kad(){const l=senaraiTempoh(),tanda=l.map(p=>p.id).join();if($('kad').dataset.t!==tanda){$('kad').dataset.t=tanda;
-  $('kad').replaceChildren(...l.map(p=>{const m=/^(\d+) (.+)$/.exec(p.nama),a=el('label','',m?'':p.nama),i=el('input');if(m)a.append(el('b','',m[1]),m[2]);i.type='radio';i.name='tempoh';i.id='t'+p.id;i.onchange=()=>{P.tempoh=p;P.mula=null;borang()};a.append(i,el('small','',p.nota||(p.hari?(p.hari>1?p.hari+' hari berturut-turut':'Sepanjang hari'):'Tempahan '+p.nama.toLowerCase())));return a}))}
-  $('t'+P.tempoh.id).checked=true}
 function pilihFas(){const v=$('fas').value,l=nyala();$('fas').replaceChildren(...l.map(f=>{const o=el('option','',f.nama);o.value=f.id;return o}));if(l.some(f=>f.id===v))$('fas').value=v;const T=$('tk'),kini2=l.map(f=>f.id+f.nama).join('|');
-  if(T.dataset.t!==kini2){T.dataset.t=kini2;T.replaceChildren(...l.map(f=>{const b=warna(btn('',null,()=>{$('fas').value=f.id;P.mula=null;borang()}),fas.indexOf(f)),i=el('i');i.append(document.querySelector('.i2 svg').cloneNode(true));b.dataset.f=f.id;b.append(i,el('span','',f.nama));return b}))}
+  if(T.dataset.t!==kini2){T.dataset.t=kini2;T.replaceChildren(...l.map(f=>{const b=warna(btn('',null,()=>{$('fas').value=f.id;tetapMula(f,null);borang()}),fas.indexOf(f)),i=el('i');i.append(document.querySelector('.i2 svg').cloneNode(true));b.dataset.f=f.id;b.append(i,el('span','',f.nama));return b}))}
   for(const b of T.children)b.setAttribute('aria-pressed',b.dataset.f===$('fas').value)}
 function kalendarKecil(){const f=F($('fas').value),[y,m]=P.bulan.split('-').map(Number),n=new Date(y,m,0).getDate(),fokus=$('mk').contains(document.activeElement)&&document.activeElement.dataset.t;
   $('mb').textContent=new Date(y,m-1,1).toLocaleDateString('ms-MY',{month:'long',year:'numeric'});$('mp').disabled=P.bulan<=kini().slice(0,7);
   const x=['A','I','S','R','K','J','S'].map(h=>el('span','',h));for(let i=new Date(y,m-1,1).getDay();i--;)x.push(el('i'));
-  for(let d=1;d<=n;d++){const t=P.bulan+'-'+p2(d),ada=f&&aktif(t).some(b=>b.fid===f.id),H=P.tempoh.hari>1,kosong=slot(f,t,H?{hari:1}:P.tempoh).length>0,dalam=H&&t>=P.tarikh&&t<=hariAkhir(),b=btn((ada&&t>=kini()?'ada ':'')+(dalam&&!kosong?'langgar':t===P.tarikh?'pilih':dalam?'dalam':''),d,()=>{P.tarikh=t;P.mula=null;borang()});
-    b.dataset.t=t;b.disabled=!kosong&&t!==P.tarikh;b.setAttribute('aria-label',cantik(t)+(t<kini()?'':!kosong?(H?', sudah ditempah':', penuh'):ada?', ada tempahan':''));b.setAttribute('aria-pressed',t===P.tarikh);x.push(b)}
+  const H=P.cara==='hari',z=P.tarikh&&hariAkhir();
+  for(let d=1;d<=n;d++){const t=P.bulan+'-'+p2(d),ada=f&&aktif(t).some(b=>b.fid===f.id),kosong=H?julatKosong(f,t,t):mulaKosong(f,t).length>0,dalam=!P.belum&&t>=P.tarikh&&t<=z,hujung=dalam&&(t===P.tarikh||t===z);
+    const b=btn((ada&&t>=kini()?'ada ':'')+(H&&dalam&&!kosong?'langgar':hujung?'pilih':dalam?'dalam':''),d,()=>tekanHari(t)),k=el('div',dalam&&z>P.tarikh?'jalur'+(t===P.tarikh?' a':'')+(t===z?' z':''):'');
+    b.dataset.t=t;b.disabled=!kosong&&!hujung;b.setAttribute('aria-label',cantik(t)+(t<kini()?'':!kosong?(H?', sudah ditempah':', penuh'):ada?', ada tempahan':''));b.setAttribute('aria-pressed',dalam);k.append(b);x.push(k)}
   $('mk').replaceChildren(...x);if(fokus){const e=$('mk').querySelector('[data-t="'+fokus+'"]');if(e)e.focus({preventScroll:true})}}
+/** Ikut hari: tekanan pertama ialah hari pertama, tekanan kedua hari terakhir. Selepas itu pilihan bermula semula. */
+function tekanHari(t){if(P.cara==='hari'&&!P.belum&&!P.akhir&&t>=P.tarikh&&beza(P.tarikh,t)<HAD_HARI)P.akhir=t;else{P.lebih=P.cara==='hari'&&!P.belum&&!P.akhir&&t>P.tarikh;P.tarikh=t;P.akhir=null;P.belum=false}P.mula=P.tamat=null;borang()}
+/** Isi semula pilihan hanya jika berubah, supaya menu yang sedang dibuka tidak tertutup semasa jadual dikemas kini. */
+function isiMasa(S,l,v,kosong){const t=l.join();if(S.dataset.t!==t){S.dataset.t=t;S.replaceChildren(...[null,...l].map(a=>{const o=el('option','',a==null?kosong:jam(a));o.value=a??'';if(a==null)o.disabled=true;return o}))}S.value=v??'';S.disabled=!l.length}
 function borang(){
   $('kosong').hidden=!!nyala().length;$('fb').hidden=!nyala().length||!$('siap').hidden;$('kc').hidden=versi<3;$('ke').hidden=versi<6;$('tn').textContent=versi<6?'Hanya admin dan PIC boleh melihat nombor ini.':'Pengesahan dihantar ke e-mel ini. Telefon dan e-mel hanya dilihat admin dan PIC.';if(!nyala().length)return;
-  kad();pilihFas();const f=F($('fas').value);const fi=[f.lokasi,f.kapasiti&&'Muat '+f.kapasiti+' orang'].filter(Boolean).join(', ');$('fi').hidden=!fi;$('fi').textContent=fi;picKotak($('pic'),f);
-  if(!P.tarikh){let t=kini();for(let i=0;i<60&&!slot(f,t).length;i++)t=tambah(t,1);P.tarikh=t;P.bulan=t.slice(0,7)}
+  pilihFas();const f=F($('fas').value);const fi=[f.lokasi,f.kapasiti&&'Muat '+f.kapasiti+' orang'].filter(Boolean).join(', ');$('fi').hidden=!fi;$('fi').textContent=fi;picKotak($('pic'),f);
+  if(!P.tarikh){let t=kini();for(let i=0;i<60&&!mulaKosong(f,t).length;i++)t=tambah(t,1);P.tarikh=t;P.bulan=t.slice(0,7)}
+  const H=P.cara==='hari';$(H?'ch':'cj').checked=true;let hilang=false;
+  if(!H&&P.mula!=null){if(!mulaKosong(f,P.tarikh).includes(P.mula)){P.mula=P.tamat=null;hilang=true}else if(!tamatKosong(f,P.tarikh,P.mula).includes(P.tamat)){tetapMula(f,P.mula);hilang=true}}
   kalendarKecil();
-  const s=slot(f,P.tarikh),h=!!P.tempoh.hari,H=P.tempoh.hari>1;let hilang=false;if(P.mula!=null&&!s.includes(P.mula)){P.mula=null;hilang=true}
-  if(h&&s.length)P.mula=s[0];
-  $('mt').textContent=cantik(P.tarikh)+(P.tempoh.hari>1?' – '+cantik(hariAkhir()):'');
-  const fokus=$('slot').contains(document.activeElement)&&document.activeElement.dataset.m;
-  $('slot').replaceChildren(...s.map(a=>{const b=btn(h?'penuh':'',h?'Sepanjang hari, '+julat(f.buka,f.tutup):jam(a),()=>{P.mula=a;borang()});b.dataset.m=a;b.setAttribute('aria-pressed',P.mula===a);return b}));
-  if(!s.length)$('slot').append(el('p','penuh '+(H?'msg err':'sub'),H?(lepas(P.tarikh,f.buka)?'Tarikh mula sudah berlalu. Pilih tarikh lain.':'Ada hari dalam tempoh ini yang sudah ditempah. Pilih tarikh mula atau tempat lain.'):hilang?'Masa yang dipilih baru sahaja diambil atau sudah berlalu. Pilih masa lain.':'Tiada masa kosong untuk tempoh ini. Pilih tarikh, tempoh atau tempat lain.'));
-  if(fokus){const e=$('slot').querySelector('[data-m="'+fokus+'"]');if(e)e.focus({preventScroll:true})}
-  const l=[];for(let t=P.tarikh;t<=hariAkhir();t=tambah(t,1))for(const b of aktif(t))if(b.fid===f.id&&!(ubah&&b.id===ubah.id)&&!l.includes(b))l.push(b);
-  $('diambil').replaceChildren(...(l.length?[el('b','','Sudah ditempah'),...l.map(b=>el('div','',(H?tarikhTeks(b,RINGKAS)+': ':'')+julat(b.mula,b.tamat)+', '+b.tujuan+(b.status==='Menunggu'?' (menunggu)':'')))]:[]));
-  $('ring').textContent=P.mula==null?(h?'Pilih tarikh lain untuk meneruskan.':'Pilih masa mula untuk meneruskan.'):`${f.nama}, ${tarikhTeks({tarikh:P.tarikh,tarikhTamat:hariAkhir()})}, ${julat(P.mula,tamatP(f))}`;
-  $('hantar').disabled=sibuk||P.mula==null;$('hantar').textContent=sibuk?'Menyemak kekosongan…':ubah?'Simpan perubahan':'Tempah';
+  const sedia=lengkap(f),z=hariAkhir(),n=beza(P.tarikh,z)+1,[a1,z1]=masa(f);
+  $('hh').replaceChildren(...(H?P.belum?[el('b','','Tekan hari pertama pada kalendar'),el('span','sub','Kemudian tekan hari terakhir. Paling lama 7 hari.')]
+    :[el('div','bil',n+' hari'),el('b','',tarikhTeks({tarikh:P.tarikh,tarikhTamat:z})),el('span','sub',P.akhir?'Sepanjang hari, '+julat(f.buka,f.tutup)+'. Tekan tarikh lain untuk mula semula.':(P.lebih?'Paling lama 7 hari, jadi pilihan bermula semula pada tarikh ini. ':'')+'Tekan hari terakhir kalau lebih daripada sehari.')]
+    :[el('b','',tarikhTeks({tarikh:P.tarikh,tarikhTamat:z}))]));
+  $('jam').hidden=$('bk').hidden=H;
+  if(!H){isiMasa($('mula'),mulaKosong(f,P.tarikh),P.mula,'Pilih masa');isiMasa($('tamat'),P.mula==null?[]:tamatKosong(f,P.tarikh,P.mula),P.tamat,'Pilih masa');
+    const seg=(a,b,c)=>{const i=el('i',c),w=f.tutup-f.buka;i.style.left=(Math.max(a,f.buka)-f.buka)/w*100+'%';i.style.width=(Math.min(b,f.tutup)-Math.max(a,f.buka))/w*100+'%';return i};
+    $('bar').replaceChildren(...tempahan.filter(b=>b.status!=='Ditolak'&&b.fid===f.id&&!(ubah&&b.id===ubah.id)&&b.tarikh<=z&&akhir(b)>=P.tarikh).map(b=>seg(b.mula,b.tamat)),...(sedia?[seg(a1,z1,'saya')]:[]));$('bl').textContent=jam(f.buka);$('br').textContent=jam(f.tutup)}
+  const L=H?(!P.belum&&!sedia?(lepas(P.tarikh,f.buka)?'Hari pertama sudah berlalu. Pilih tarikh lain.':'Ada hari dalam tempoh ini yang sudah ditempah. Pilih tarikh atau tempat lain.'):''):hilang?'Masa yang dipilih baru sahaja diambil atau sudah berlalu. Semak semula masa.':!mulaKosong(f,P.tarikh).length?'Tiada masa kosong pada tarikh ini. Pilih tarikh atau tempat lain.':'';
+  $('langgar').hidden=!L;$('langgar').textContent=L;$('langgar').style.marginTop='12px';
+  const l=[];if(!P.belum)for(let t=P.tarikh;t<=z;t=tambah(t,1))for(const b of aktif(t))if(b.fid===f.id&&!(ubah&&b.id===ubah.id)&&!l.includes(b))l.push(b);
+  $('diambil').replaceChildren(...(l.length?[el('b','','Sudah ditempah'),...l.map(b=>el('div','',(z>P.tarikh?tarikhTeks(b,RINGKAS)+': ':'')+julat(b.mula,b.tamat)+', '+b.tujuan+(b.status==='Menunggu'?' (menunggu)':'')))]:[]));
+  $('ring').textContent=sedia?`${f.nama}, ${tarikhTeks({tarikh:P.tarikh,tarikhTamat:z})}, ${H?n+' hari':julat(a1,z1)}`:H?(P.belum?'Pilih hari pertama untuk meneruskan.':'Pilih tarikh lain untuk meneruskan.'):'Pilih masa mula untuk meneruskan.';
+  $('hantar').disabled=sibuk||!sedia;$('hantar').textContent=sibuk?'Menyemak kekosongan…':ubah?'Simpan perubahan':'Tempah';
   $('ub').hidden=!ubah;if(ubah)$('ut').textContent='Mengubah permohonan “'+ubah.tujuan+'”';
   $('ks').hidden=!(ubah&&ubah.urus)||versi<7;$('sebab').required=!$('ks').hidden;const k=ubah&&!ubah.urus;$('tel').required=!k;$('tel').placeholder=k?'Kosongkan untuk kekalkan nombor asal':'';$('emel').required=versi>=6&&!ubah;$('emel').placeholder=k?'Kosongkan untuk kekalkan e-mel asal':''}
-function mulaSemula(){ubah=null;P={tempoh:TEMPOH[0],tarikh:null,mula:null,bulan:kini().slice(0,7)};$('tujuan').value=$('catatan').value='';$('ralat').hidden=true;$('siap').hidden=true;borang()}
-function ubahkan(b,kod){const f=F(b.fid),n=Math.round((tgl(akhir(b))-tgl(b.tarikh))/864e5),penuh=f&&b.mula===f.buka&&b.tamat===f.tutup;ubah={...b,kod,urus:bolehUrus(b)&&!kodSaya[b.id]};$('sebab').value='';
-  const p=TEMPOH.find(p=>p.hari?penuh&&p.hari===n+1:!n&&p.minit===b.tamat-b.mula)||{id:'asal',nama:'Tempoh asal',nota:julat(b.mula,b.tamat)+(n?', '+(n+1)+' hari':''),minit:b.tamat-b.mula,akhirHari:n,mula:b.mula%30?b.mula:undefined};
-  P={tempoh:p,tarikh:b.tarikh,mula:b.mula,bulan:b.tarikh.slice(0,7)};$('siap').hidden=true;$('ralat').hidden=true;pilihFas();$('fas').value=b.fid;for(const k of['tujuan','nama','tel','emel','catatan'])$(k).value=b[k]||'';pergi('tempah');borang();scrollTo(0,0)}
-$('fas').onchange=()=>{P.mula=null;borang()};
+function mulaSemula(){ubah=null;P=pilihanBaru();$('tujuan').value=$('catatan').value='';$('ralat').hidden=true;$('siap').hidden=true;borang()}
+function ubahkan(b,kod){const f=F(b.fid),n=beza(b.tarikh,akhir(b)),penuh=f&&b.mula===f.buka&&b.tamat===f.tutup;ubah={...b,kod,urus:bolehUrus(b)&&!kodSaya[b.id]};$('sebab').value='';
+  P=pilihanBaru({tarikh:b.tarikh,bulan:b.tarikh.slice(0,7),...(penuh&&n<HAD_HARI?{cara:'hari',akhir:akhir(b)}:{n,mula:b.mula,tamat:b.tamat})});$('siap').hidden=true;$('ralat').hidden=true;pilihFas();$('fas').value=b.fid;for(const k of['tujuan','nama','tel','emel','catatan'])$(k).value=b[k]||'';pergi('tempah');borang();scrollTo(0,0)}
+const tukarCara=c=>{P.belum=c==='hari';Object.assign(P,{cara:c,akhir:null,n:0,mula:null,tamat:null});if(c==='jam'&&P.tarikh<kini())P.tarikh=null;borang()};
+$('cj').onchange=()=>tukarCara('jam');$('ch').onchange=()=>tukarCara('hari');
+$('mula').onchange=()=>{tetapMula(F($('fas').value),+$('mula').value);borang()};$('tamat').onchange=()=>{P.tamat=+$('tamat').value;borang()};
 const geserKecil=n=>{const[y,m]=P.bulan.split('-').map(Number);P.bulan=iso(new Date(y,m-1+n,1)).slice(0,7);kalendarKecil()};
 $('mp').onclick=()=>geserKecil(-1);$('mn').onclick=()=>geserKecil(1);$('batalubah').onclick=mulaSemula;$('lagi').onclick=()=>{mulaSemula();scrollTo(0,0)};
 $('lihat').onclick=()=>{const f=$('fas').value;mulaSemula();pergi('status-tempahan');pilihTab(f)};
-$('fb').onsubmit=async e=>{e.preventDefault();if(sibuk||P.mula==null)return;const R=$('ralat'),f=F($('fas').value),salah=t=>{R.hidden=false;R.textContent=t};R.hidden=true;
+$('fb').onsubmit=async e=>{e.preventDefault();const f=F($('fas').value);if(sibuk||!f||!lengkap(f))return;const R=$('ralat'),[a1,z1]=masa(f),salah=t=>{R.hidden=false;R.textContent=t};R.hidden=true;
   const tujuan=$('tujuan').value.trim(),nama=$('nama').value.trim();if(!tujuan||!nama)return salah('Isi nama pemohon dan tujuan.');if(!$('ks').hidden&&!$('sebab').value.trim())return salah('Isi sebab perubahan.');
-  const b={fid:f.id,tarikh:P.tarikh,tarikhTamat:hariAkhir(),mula:P.mula,tamat:tamatP(f),tujuan,nama,tel:$('tel').value.trim(),catatan:$('catatan').value.trim(),emel:$('emel').value.trim()||undefined},u=ubah;
+  const b={fid:f.id,tarikh:P.tarikh,tarikhTamat:hariAkhir(),mula:a1,tamat:z1,tujuan,nama,tel:$('tel').value.trim(),catatan:$('catatan').value.trim(),emel:$('emel').value.trim()||undefined},u=ubah;
   sibuk=true;$('fb').inert=true;borang();
   try{const j=await api('tempah',{b,id:u?u.id:undefined,kod:u?u.kod:undefined,sebab:u&&u.urus?$('sebab').value.trim():undefined});if(j.kod&&!(u&&u.urus)){kodSaya[j.id]=j.kod;simpan.tulis('tf_kod',kodSaya)}
     $('sh').textContent=u?'Perubahan disimpan':'Permohonan dihantar';$('ss').textContent=j.status==='Menunggu'?'Slot ini dipegang untuk anda sementara menunggu kelulusan admin.':'';$('sk').parentNode.hidden=!!(u&&u.urus);if(u&&u.urus)$('ss').textContent=(j.status==='Menunggu'?'Tempahan ini menunggu kelulusan admin. ':'')+(j.emelPemohon?'Pemohon sudah dimaklumkan melalui e-mel.':'Pemohon tidak dapat dimaklumkan melalui e-mel, jadi hubungi mereka'+(b.tel?' di '+b.tel:'')+'.');else if(j.emelPemohon!==undefined)$('ss').textContent+=j.emelPemohon?' Pengesahan sudah dihantar ke e-mel anda.':' E-mel pengesahan tidak dapat dihantar, jadi simpan kod di bawah.';
     butirDl($('sd'),[['Fasiliti',f.nama],['Tarikh',tarikhTeks(b)],['Masa',julat(b.mula,b.tamat)],['Tujuan',tujuan],['Catatan',b.catatan],['Status',j.status],['PIC',picTeks(f).slice(5)]]);$('sk').textContent=j.kod;
-    $('siap').hidden=false;tarikh=b.tarikh;bulan=tarikh.slice(0,7);await muat().catch(()=>{});sibuk=false;$('fb').inert=false;ubah=null;P.mula=null;semua();scrollTo(0,0);$('siap').focus({preventScroll:true});
+    $('siap').hidden=false;tarikh=b.tarikh;bulan=tarikh.slice(0,7);await muat().catch(()=>{});sibuk=false;$('fb').inert=false;ubah=null;P=pilihanBaru();semua();scrollTo(0,0);$('siap').focus({preventScroll:true});
   }catch(x){sibuk=false;$('fb').inert=false;if(x.kod==='bertindih')await muat().catch(()=>{});borang();salah(ralatTeks(x))}};
 
 /* ---------- Kalendar dan jadual ---------- */
@@ -239,7 +249,7 @@ function jadual(){const T=$('tl'),hari=aktif(tarikh),l=fas.filter(f=>!f.tutupSem
     for(let m=A+60;m<B;m+=60){const g=el('i','gl');g.style.left=pc(m);k.append(g)}
     for(const[a,b]of[[A,f.buka],[f.tutup,B]])if(b>a){const s=el('i','shut');s.style.left=pc(a);s.style.width=w(a,b);k.append(s)}
     k.onclick=e=>{if(e.target.closest('.bk,.shut')||f.tutupSementara)return;const r=k.getBoundingClientRect(),m=Math.floor((A+(e.clientX-r.left)/r.width*(B-A))/30)*30;
-      if(lepas(tarikh,m))return status('Masa ini sudah berlalu.',1);const n=ubah?P.tempoh:TEMPOH[0];$('siap').hidden=true;P={tempoh:n,tarikh,mula:m,bulan:tarikh.slice(0,7)};pilihFas();$('fas').value=f.id;pergi('tempah');borang();$('slot').scrollIntoView({block:'center'})};
+      if(lepas(tarikh,m))return status('Masa ini sudah berlalu.',1);$('siap').hidden=true;const L=ubah&&P.cara==='hari'&&!P.belum?{cara:'hari',akhir:tambah(tarikh,beza(P.tarikh,hariAkhir()))}:{n:ubah?P.n:0},w=P.tamat-P.mula;P=pilihanBaru({tarikh,bulan:tarikh.slice(0,7),...L});pilihFas();$('fas').value=f.id;if(P.cara==='jam'&&mulaKosong(f,tarikh).includes(m)){tetapMula(f,m);if(ubah&&tamatKosong(f,tarikh,m).includes(m+w))P.tamat=m+w}pergi('tempah');borang();$('hh').scrollIntoView({block:'center'})};
     for(const b of hari.filter(b=>b.fid===f.id)){const x=btn('bk'+(b.status==='Menunggu'?' tunggu':''),b.tujuan,()=>butir(b));x.append(el('br'),el('span','',julat(b.mula,b.tamat)));x.style.left=pc(Math.max(b.mula,A));x.style.width=w(Math.max(b.mula,A),Math.min(b.tamat,B));x.setAttribute('aria-label',`${b.tujuan}, ${julat(b.mula,b.tamat)}${b.status?', '+b.status:''}`);k.append(x)}
     R.append(p,k);T.append(R)}}
 function baris(b,...aksi){const r=el('div','li'),a=el('div'),c=el('div'),g=el('div','row');a.append(el('b','',tarikhTeks(b,RINGKAS)),el('br'),el('span','sub',julat(b.mula,b.tamat)));
