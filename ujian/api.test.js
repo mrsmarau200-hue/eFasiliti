@@ -25,6 +25,7 @@ test('ubah dan batal memerlukan kod atau admin', () => {
   assert.equal(s.tempah({ tamat: 810 }, { id: a.id, kod: a.kod }).ralat, 'bertindih');
   assert.ok(s.tempah({ tamat: 750 }, { id: a.id, kod: a.kod }).ok);
   assert.equal(s.hantar({ aksi: 'batal', token: s.staf, id: a.id }).ralat, 'kebenaran');
+  for (const kod of [undefined, '', 'SALAH1']) assert.equal(s.hantar({ aksi: 'batal', id: a.id, kod }).ralat, 'kebenaran');
   assert.ok(s.hantar({ aksi: 'batal', token: s.admin, id: a.id }).ok);
   assert.ok(s.tempah({}).ok, 'slot dibuka semula selepas batal');
 });
