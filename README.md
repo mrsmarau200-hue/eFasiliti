@@ -4,7 +4,7 @@ Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages,
 
 - Tempahan yang bertindih pada fasiliti, tarikh dan masa sama ditolak oleh pelayan, termasuk apabila dua orang menekan "Tempah" serentak.
 - Borang satu lajur: tempat, tarikh dan masa, kemudian maklumat pemohon. "Ikut jam" memilih masa mula dan masa tamat; "Ikut hari" memilih hari pertama dan hari terakhir (1 hingga 7 hari berturut-turut, termasuk Sabtu dan Ahad) dengan masa yang sama setiap hari, jadi waktu lain pada hari itu kekal terbuka.
-- Halaman Status ada satu tab bagi setiap tempat. Halaman Kalendar menunjukkan sebulan, dan jadual masa bagi hari yang ditekan.
+- Halaman Kalendar menunjukkan sebulan, kemudian jadual masa dan senarai tempahan (dengan status) bagi hari yang ditekan. Pemohon mengubah atau membatalkan di situ dengan kod tempahan. Pautan lama `#status-tempahan` dalam e-mel dibuka di Kalendar.
 - Siapa cepat dia dapat: permohonan yang menunggu atau diluluskan memegang slot. Slot dibuka semula jika permohonan ditolak atau dibatalkan.
 - Admin meluluskan atau membatalkan permohonan. Sebab wajib diisi semasa membatalkan dan dihantar kepada pemohon. Pindaan oleh pemohon perlu diluluskan semula.
 - Setiap fasiliti ada waktu buka dan tutup, serta seorang atau beberapa PIC. Maklumat PIC disimpan dalam helaian PIC; helaian Fasiliti merujuk nama PIC, diasingkan dengan `;`.
