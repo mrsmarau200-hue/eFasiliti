@@ -8,7 +8,7 @@ const HELAIAN = {
   PIC: ['ID', 'Nama', 'Telefon', 'E-mel'],
   Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Pemohon', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan', 'Tarikh Tamat', 'E-mel']
 };
-const VERSI = 9;
+const VERSI = 10;
 const HALAMAN = 'https://mrsmarau200-hue.github.io/eFasiliti/'; // pautan dalam e-mel kepada PIC
 const HAD_HARI = 14; // tempoh paling panjang bagi satu permohonan
 const TEMPOH_ADMIN = 12 * 36e5;
@@ -17,9 +17,19 @@ const KOD_LUPA = { minit: 10, cubaan: 10, had: 5 }; // paling banyak 5 kod dalam
 
 /* ---------- Menu dan persediaan ---------- */
 
+/** Jalankan sekali dalam Apps Script (Run). Meminta semua kebenaran yang belum diberi, kemudian menghantar e-mel ujian kepada pemilik. */
+function benarkanEmel() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+  sediakan();
+  MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: 'Ujian e-mel eFasiliti', body: 'E-mel eFasiliti sudah berfungsi.\n\n' + HALAMAN, name: 'eFasiliti MRSM Arau' });
+  PropertiesService.getScriptProperties().deleteProperty('emelGagal');
+  console.log('Berjaya. Semak e-mel anda, termasuk folder Spam.');
+}
+
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Tempahan')
     .addItem('Sediakan helaian', 'sediakan')
+    .addItem('Benarkan dan uji e-mel', 'benarkanEmel')
     .addItem('Tetapkan kata laluan admin', 'tetapkanKataAdmin')
     .addToUi();
 }

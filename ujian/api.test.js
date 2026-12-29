@@ -208,3 +208,8 @@ test('kata laluan PIC: sendiri-sendiri, dikunci, tamat bila ditukar atau PIC dib
   assert.ok(h('tetapKataPic', { emel: A, kod: kod(A), kata: 'KataLaluan#2' }).ok); assert.equal(h('data', {}, t).ralat, 'token'); const t2 = masuk(A, 'KataLaluan#2').token; assert.ok(t2);
   u.padamPic({ id: s.data(s.admin).pic[0].id }); assert.equal(h('data', {}, t2).ralat, 'token'); u.pic({ nama: 'A', emel: A, fasiliti: [] }); assert.equal(masuk(A, 'KataLaluan#2').ralat, 'kataPic', 'mesti ditetapkan semula');
 });
+
+test('benarkanEmel meminta kebenaran, menguji e-mel dan membuang amaran', () => {
+  const s = mula(); s.g.emelRosak = true; assert.throws(() => s.g.benarkanEmel()); s.tempah({ emel: 'ali@contoh.my' }); assert.ok(s.data(s.admin).emelGagal);
+  s.g.emelRosak = false; s.g.benarkanEmel(); assert.equal(s.emel[0].to, 'pemilik@contoh.my'); assert.equal(s.data(s.admin).emelGagal, ''); assert.equal(s.data().tempahan.length, 1);
+});

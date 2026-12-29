@@ -27,7 +27,7 @@ Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages,
 5. Tampal URL itu pada `API_URL` dalam `kongsi.js`.
 6. Di GitHub: **Settings > Pages > Deploy from a branch > main**. Pada pelan GitHub Free, repositori mesti *public* untuk menggunakan Pages.
 
-Selepas mengubah `Code.gs`, jalankan fungsi `sediakan` sekali dalam Apps Script dan benarkan akses (termasuk menghantar e-mel), kemudian guna **Deploy > Manage deployments > Edit > New version** supaya URL kekal sama.
+Selepas mengubah `Code.gs`, jalankan fungsi `benarkanEmel` sekali dalam Apps Script dan benarkan semua akses (ia juga menyediakan helaian dan menghantar e-mel ujian), kemudian guna **Deploy > Manage deployments > Edit > New version** supaya URL kekal sama.
 
 Jangan simpan kata laluan atau data tempahan dalam repositori ini.
 

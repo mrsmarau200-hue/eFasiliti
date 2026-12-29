@@ -87,7 +87,7 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 </main></div>
 <p class="msg" id="status" role="status" hidden></p>
 <dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate><h2 id="dt"></h2><div id="di"></div><p class="msg err" id="de" role="alert" style="margin-bottom:14px" hidden></p><div class="row" id="db"></div></form></dialog>
-<script src="kongsi.js?v=9"></script>
+<script src="kongsi.js?v=10"></script>
 <script>{
 let versi=0,fas=[],tempahan=[],pic=[],giliran=0,jamStatus,hal=0;
 const SEHAL=10,F=id=>fas.find(f=>f.id===id),namaF=b=>(F(b.fid)||{}).nama||'Fasiliti';
@@ -104,7 +104,7 @@ async function muat(){const g=++giliran,j=await api('data',{tarikh:kini().slice(
   if(!admin){fas=fas.filter(f=>sesi.tempat.includes(f.id));tempahan=tempahan.filter(bolehUrus)}
   $('siapa').textContent=admin?'Admin':sesi.nama;$('tiada').hidden=admin||!!fas.length;for(const p of['fasiliti','pic'])document.querySelector('nav a[href="#'+p+'"]').hidden=!admin;papar();
   $('rosak').hidden=!j.rosak.length;$('rosak').textContent='Baris '+j.rosak.join(', ')+' dalam helaian Tempahan tidak dapat dibaca, jadi ia tidak menghalang tempahan lain. Betulkan tarikh, masa atau fasilitinya.';
-  $('eg').hidden=!j.emelGagal;$('eg').textContent='E-mel terakhir gagal dihantar ('+j.emelGagal+'). Tempahan tetap disimpan.';
+  $('eg').hidden=!j.emelGagal;$('eg').textContent='E-mel terakhir gagal dihantar ('+j.emelGagal+'). Tempahan tetap disimpan. Dalam Apps Script, pilih fungsi benarkanEmel, tekan Run dan benarkan semua akses.';
   pintu();semua()}
 const cubaMuat=()=>muat().catch(e=>{if(!tokenAdmin)pintu(e);else if(sesi)status(ralatTeks(e),1);else{pintu(e)}});
 function pintu(e){$('app').hidden=!sesi;$('masuk').hidden=!!sesi;$('tunggu0').hidden=true;$('kp').style.display='grid';if(e){$('pe').hidden=false;$('pe').textContent=ralatTeks(e)}}

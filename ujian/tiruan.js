@@ -22,7 +22,8 @@ module.exports = function () {
   };
   const bait = b => [...b].map(x => (x > 127 ? x - 256 : x));
   const g = {
-    console: { error: e => { g.ralatAkhir = e; } }, JSON, Date, Math, Number, String, Object,
+    ScriptApp: { AuthMode: { FULL: 1 }, requireAllScopes: () => { if (g.emelRosak) throw Error('Kebenaran diperlukan'); } },
+    console: { log() {}, error: e => { g.ralatAkhir = e; } }, JSON, Date, Math, Number, String, Object,
     SpreadsheetApp: { getActive: () => ({ getSheetByName: n => buku[n] || null, insertSheet: n => (buku[n] = helaian(n)) }), flush() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => sifat[k] ?? null, setProperty: (k, v) => { sifat[k] = v; }, deleteProperty: k => { delete sifat[k]; } }) },
     CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
