@@ -97,3 +97,42 @@ test('baris yang diisi terus dalam Sheet turut menghalang pertindihan', () => {
   assert.equal(s.tempah({}).ralat, 'bertindih');
   h.push(['', '', 'Tiada', 'esok', '', '', 'Rosak', '', '', 'Sah', '', '', '']); assert.deepEqual(s.data(s.admin).rosak, [3]);
 });
+
+const urus = s => { const h = aksi => (o = {}, token = s.admin) => s.hantar({ aksi, token, ...o }); return { pic: (pic, t) => h('pic')({ pic }, t), padamPic: h('padamPic'), padamFas: h('padamFasiliti'), uji: h('ujiEmel') }; };
+test('PIC: tambah pada mana-mana tempat, tukar nama, buang', () => {
+  const s = mula(), u = urus(s), nama = () => s.data().fasiliti.map(f => f.pic);
+  assert.ok(u.pic({ nama: 'Cik C', tel: '+60 1', emel: 'c@contoh.my', fasiliti: [s.dewan.id, s.bilik.id] }).ok);
+  assert.deepEqual(nama(), ['Pegawai A; Cik C', 'Pegawai B; Cik C']); assert.deepEqual(s.data().fasiliti.map(f => f.picTel), ['+60 555; +60 1', '; +60 1']);
+  const l = s.data(s.admin).pic; assert.deepEqual(l.map(p => p.nama), ['Cik C', 'Pegawai A', 'Pegawai B']);
+  assert.ok(u.pic({ ...l[1], tel: '9', emel: 'a@contoh.my', fasiliti: [s.dewan.id] }).ok, 'PIC daripada helaian Fasiliti didaftarkan'); assert.equal(s.dewan.id && s.data().fasiliti[0].picTel, '9; +60 1');
+  assert.ok(u.pic({ ...l[0], nama: 'Cik Cc', fasiliti: [s.bilik.id] }).ok); assert.deepEqual(nama(), ['Pegawai A', 'Pegawai B; Cik Cc']);
+  assert.ok(u.padamPic({ id: l[0].id }).ok); assert.deepEqual(nama(), ['Pegawai A', 'Pegawai B']); assert.deepEqual(s.data(s.admin).pic.map(p => p.nama), ['Pegawai A', 'Pegawai B']);
+  assert.ok(u.padamPic({ id: 'n:Pegawai B' }).ok); assert.deepEqual(nama(), ['Pegawai A', '']);
+  assert.equal(u.pic({ nama: 'pegawai a', fasiliti: [] }).ralat, 'nama'); assert.equal(u.pic({ nama: 'X', emel: 'a@b.my, c@d.my', fasiliti: [] }).ralat, 'emel');
+  assert.equal(s.kunci.luar, false);
+});
+test('PIC dan pemadaman hanya untuk admin; e-mel PIC tidak didedahkan', () => {
+  const s = mula(), u = urus(s); u.pic({ nama: 'C', emel: 'c@contoh.my', fasiliti: [s.dewan.id] });
+  assert.ok(!JSON.stringify(s.data()).includes('contoh.my')); assert.ok(!('pic' in s.data()));
+  for (const [aksi, o] of [['pic', { pic: { nama: 'Z', fasiliti: [] } }], ['padamPic', { id: 'n:C' }], ['padamFasiliti', { id: s.dewan.id }], ['ujiEmel', {}]]) assert.equal(s.hantar({ aksi, ...o }).ralat, 'kebenaran');
+});
+test('padam fasiliti: disekat jika ada tempahan akan datang', () => {
+  const s = mula(), u = urus(s), a = s.tempah({}); assert.equal(u.padamFas({ id: s.dewan.id }).ralat, 'adaTempahan');
+  s.hantar({ aksi: 'batal', token: s.admin, id: a.id }); s.buku.Tempahan.sel.push(['L', s.dewan.id, 'Dewan', '2020-01-02', '10:00', '11:00', 'Lama', 'Abu', '', 'Diluluskan']);
+  assert.ok(u.padamFas({ id: s.dewan.id }).ok); const d = s.data(s.admin, '2020-01-02'); assert.deepEqual(d.fasiliti.map(f => f.nama), ['Bilik']); assert.equal(d.tempahan.length, 0); assert.deepEqual(d.rosak, []);
+  assert.equal(s.tempah({}).ralat, 'input'); assert.ok(s.tempah({ fid: s.bilik.id }).ok);
+});
+test('e-mel kepada semua PIC tempat itu bagi tempahan, pindaan dan pembatalan', () => {
+  const s = mula(), u = urus(s); u.pic({ nama: 'C', emel: 'c@contoh.my', fasiliti: [s.dewan.id] }); u.pic({ nama: 'D', emel: 'd@contoh.my', fasiliti: [s.dewan.id, s.bilik.id] }); u.pic({ nama: 'E', emel: 'e@contoh.my', fasiliti: [s.bilik.id] });
+  const kepada = () => s.emel.splice(0).map(m => m.to + ' ' + m.subject.split(':')[0]);
+  const a = s.tempah({ catatan: 'LCD' }); assert.ok(!('emel_' in a)); assert.match(s.emel[0].body, /555-0199[\s\S]*LCD/); assert.ok(!s.emel[0].body.includes(a.kod));
+  assert.deepEqual(kepada(), ['c@contoh.my Tempahan baharu', 'd@contoh.my Tempahan baharu']);
+  assert.equal(s.tempah({}).ralat, 'bertindih'); assert.deepEqual(kepada(), []);
+  s.tempah({ fid: s.bilik.id }, { id: a.id, kod: a.kod }); assert.deepEqual(kepada(), ['d@contoh.my Pindaan tempahan', 'e@contoh.my Pindaan tempahan', 'c@contoh.my Tempahan dipindahkan ke tempat lain', 'd@contoh.my Tempahan dipindahkan ke tempat lain']);
+  s.hantar({ aksi: 'batal', id: a.id, kod: a.kod }); assert.deepEqual(kepada(), ['d@contoh.my Tempahan dibatalkan', 'e@contoh.my Tempahan dibatalkan']);
+});
+test('kegagalan e-mel tidak menggagalkan tempahan dan dilaporkan kepada admin', () => {
+  const s = mula(), u = urus(s); u.pic({ nama: 'C', emel: 'c@contoh.my', fasiliti: [s.dewan.id] }); const id = s.data(s.admin).pic[0].id;
+  s.g.emelRosak = true; assert.ok(s.tempah({}).ok); assert.match(s.data(s.admin).emelGagal, /Kebenaran/); assert.equal(u.uji({ id }).ralat, 'emelGagal');
+  s.g.emelRosak = false; assert.ok(u.uji({ id }).ok); assert.equal(s.data(s.admin).emelGagal, '');
+});

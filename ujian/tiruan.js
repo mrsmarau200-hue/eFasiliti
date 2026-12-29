@@ -1,7 +1,7 @@
 // Tiruan ringkas perkhidmatan Google supaya Code.gs boleh diuji dalam Node.
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 module.exports = function () {
-  const buku = {}, sifat = {}, cache = {}, kunci = { dipegang: false, luar: false };
+  const emel = [], buku = {}, sifat = {}, cache = {}, kunci = { dipegang: false, luar: false };
   const helaian = nama => {
     const sel = [[]]; let maks = 1000;
     const siap = (r, c) => { while (sel.length < r) sel.push([]); while (sel[r - 1].length < c) sel[r - 1].push(''); };
@@ -9,6 +9,7 @@ module.exports = function () {
     const h = {
       sel, getMaxRows: () => maks, insertRowsAfter: (_, n) => { maks += n; }, setFrozenRows() {},
       getLastRow: () => { let n = sel.length; while (n && !sel[n - 1].join('')) n--; return n; },
+      deleteRow: r => { if (!kunci.dipegang) kunci.luar = true; sel.splice(r - 1, 1); },
       getRange: (r, c, nr = 1, nc = 1) => ({
         setNumberFormat() { return this; }, setFontWeight() { return this; },
         setValue(x) { tulis(r, c, x); return this; },
@@ -22,7 +23,7 @@ module.exports = function () {
   const g = {
     console: { error: e => { g.ralatAkhir = e; } }, JSON, Date, Math, Number, String, Object,
     SpreadsheetApp: { getActive: () => ({ getSheetByName: n => buku[n] || null, insertSheet: n => (buku[n] = helaian(n)) }), flush() {} },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => sifat[k] ?? null, setProperty: (k, v) => { sifat[k] = v; } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => sifat[k] ?? null, setProperty: (k, v) => { sifat[k] = v; }, deleteProperty: k => { delete sifat[k]; } }) },
     CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => { cache[k] = v; } }) },
     LockService: { getScriptLock: () => ({ tryLock: () => !g.sibuk && (kunci.dipegang = true), releaseLock: () => { kunci.dipegang = false; } }) },
     Utilities: {
@@ -31,10 +32,11 @@ module.exports = function () {
       computeHmacSha256Signature: (s, k) => bait(crypto.createHmac('sha256', k).update(s).digest()),
       formatDate: (d, z, f) => { const s = new Date(+d + 8 * 36e5).toISOString(); return f.length > 10 ? s.slice(0, 16).replace('T', ' ') : s.slice(0, 10); }
     },
+    MailApp: { sendEmail: m => { if (kunci.dipegang) throw Error('e-mel dihantar semasa kunci dipegang'); if (g.emelRosak) throw Error('Kebenaran diperlukan'); emel.push(m); } },
     ContentService: { MimeType: { JSON: 1 }, createTextOutput: t => ({ t, setMimeType() { return this; } }) }
   };
   vm.createContext(g);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8'), g);
   g.sediakan();
-  return { g, buku, kunci, cache, hantar: o => JSON.parse(g.doPost({ postData: { contents: typeof o === 'string' ? o : JSON.stringify(o) } }).t) };
+  return { g, emel, buku, kunci, cache, hantar: o => JSON.parse(g.doPost({ postData: { contents: typeof o === 'string' ? o : JSON.stringify(o) } }).t) };
 };

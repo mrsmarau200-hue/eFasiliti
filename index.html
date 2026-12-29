@@ -39,7 +39,6 @@ svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--ac);stroke-width:1.6
 .kad label:has(:checked){border-color:var(--ac);box-shadow:0 4px 14px #0002;background:var(--track)}
 #fas{background-color:var(--track);border-width:0 0 2px;border-color:var(--ac);border-radius:4px 4px 0 0;min-height:52px;font-size:17px}.pic{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:10px;padding:12px 14px;border-radius:6px;background:var(--track)}.pic div{display:grid}.pic small{color:var(--sub);font-size:14px}.pic a{color:var(--ac);font-weight:600}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 12px;margin-bottom:12px}.tabs button{flex:none;border-radius:99px;font-weight:500}.tabs button[aria-selected=true]{background:var(--ac);color:var(--act);border-color:var(--ac)}.tabs small{margin-left:8px;font-size:14px;opacity:.8}
-.pp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;grid-column:1/-1}
 .dua{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
 .mk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}.mk span{font-size:13px;color:var(--sub);padding:4px 0}
 .mk button{border:0;background:none;min-height:42px;padding:0;border-radius:50%;aspect-ratio:1;max-width:46px;width:100%;justify-self:center;position:relative}
@@ -68,16 +67,15 @@ section.blk{margin-bottom:44px}
 .bk.tunggu{background:repeating-linear-gradient(135deg,var(--card) 0 7px,var(--track) 7px 14px);color:var(--ink);border:2px solid var(--ac);padding:1px 6px}
 .li{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.li b,.li span{overflow-wrap:anywhere}
 .chk{display:flex;align-items:center;gap:8px;font-weight:500}.chk input{width:20px;min-height:20px;flex:none}#fst{width:auto}#cari{width:200px}
-#ff{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;margin-bottom:16px}#pintu{max-width:400px;margin:auto;display:grid;gap:14px}
 dialog{border:0;border-radius:10px;background:var(--card);color:var(--ink);width:min(460px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#000a}dialog h2{margin-bottom:10px;overflow-wrap:anywhere}
 dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px;margin:0 0 16px}dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere}
-@media(max-width:700px){.dua{grid-template-columns:minmax(0,1fr)}.kad{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#ff{grid-template-columns:1fr 1fr}.li{grid-template-columns:minmax(0,1fr)}#cari{width:100%}nav{gap:0;justify-content:safe center}nav a{padding:12px 6px;font-size:15px}
+@media(max-width:700px){.dua{grid-template-columns:minmax(0,1fr)}.kad{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.li{grid-template-columns:minmax(0,1fr)}#cari{width:100%}nav{gap:0;justify-content:safe center}nav a{padding:12px 6px;font-size:15px}
 .kal{gap:3px}.kal button{min-height:58px;padding:4px;align-items:center}.kal i,.kal .lagi{display:none}.kal .kira{display:block;min-width:24px;text-align:center;border-radius:99px;background:var(--ac);color:var(--act);line-height:20px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style></head><body>
 <header><img src="logo.png" alt="Logo MRSM"><h1>Tempahan Fasiliti MRSM Arau</h1></header>
 <div class="in">
-<nav aria-label="Menu"><a href="#tempah">Buat tempahan</a><a href="#status-tempahan">Status</a><a href="#jadual">Kalendar</a><a href="#admin">Admin</a></nav>
+<nav aria-label="Menu"><a href="#tempah">Buat tempahan</a><a href="#status-tempahan">Status</a><a href="#jadual">Kalendar</a><a href="admin.html">Admin</a></nav>
 <p class="msg" id="status" role="status">Memuatkan jadual…</p>
 <div id="isi" hidden>
 
@@ -90,7 +88,7 @@ dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px;margin:0 0 16p
 <div class="lk dua"><div><h2><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Tarikh</h2><div class="mh"><button type="button" id="mp" aria-label="Bulan sebelum">‹</button><button type="button" id="mn" aria-label="Bulan berikut">›</button><b id="mb"></b></div><div class="mk" id="mk"></div></div>
 <div><h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Masa mula</h2><p class="sub" id="mt" style="margin-bottom:12px"></p><div class="slot" id="slot"></div><div class="sub" id="diambil"></div></div></div>
 <div class="lk"><h2><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Maklumat pemohon</h2>
-<div class="dua"><div class="kol"><label><span class="wajib">Nama pemohon</span><input id="nama" maxlength="80" required autocomplete="name"></label><label><span class="wajib">No. telefon</span><input id="tel" type="tel" required maxlength="20" autocomplete="tel" aria-describedby="tn"></label><p class="sub" id="tn" style="margin-top:-10px">Hanya admin boleh melihat nombor ini.</p></div>
+<div class="dua"><div class="kol"><label><span class="wajib">Nama pemohon</span><input id="nama" maxlength="80" required autocomplete="name"></label><label><span class="wajib">No. telefon</span><input id="tel" type="tel" required maxlength="20" autocomplete="tel" aria-describedby="tn"></label><p class="sub" id="tn" style="margin-top:-10px">Hanya admin dan PIC boleh melihat nombor ini.</p></div>
 <div class="kol"><label><span class="wajib">Tujuan</span><input id="tujuan" maxlength="100" required placeholder="Contoh: Mesyuarat panitia"></label><label id="kc" hidden>Catatan lain<textarea id="catatan" maxlength="300" rows="4" placeholder="Contoh: perlukan LCD, pembesar suara, 50 kerusi"></textarea></label></div></div>
 <div class="hantar"><p class="msg" id="ring"></p><p class="msg err" id="ralat" role="alert" hidden></p><button class="go" id="hantar">Tempah</button></div></div>
 </form>
@@ -107,60 +105,24 @@ dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px;margin:0 0 16p
 <section class="blk" id="tp" role="tabpanel"><div class="lh"><h2 id="tn2"></h2><div class="row"><select id="fst" aria-label="Tapis status"><option value="">Semua status</option><option>Menunggu</option><option>Diluluskan</option><option>Ditolak</option></select><label class="chk"><input type="checkbox" id="saya">Permohonan saya</label><input type="search" id="cari" placeholder="Cari" aria-label="Cari permohonan"></div></div><div class="pic" id="tpic" style="margin:0 0 14px"></div><div id="senarai"></div><div class="row" id="hal" style="margin-top:14px" hidden><button id="hp">‹ Sebelum</button><span class="sub" id="ht"></span><button id="hn">Seterusnya ›</button></div></section>
 </div>
 
-<div id="v-admin" hidden>
-<form id="pintu"><h2>Log masuk admin</h2><label>Kata laluan admin<input id="kata" type="password" autocomplete="current-password" required></label><p class="msg err" id="pe" role="alert" hidden></p><button class="go" id="pm">Masuk</button></form>
-<div id="urus" hidden>
-<p class="msg err" id="rosak" style="margin-bottom:24px" hidden></p>
-<section class="blk"><div class="lh"><h2>Menunggu kelulusan</h2><button id="keluar">Keluar admin</button></div><div id="tunggu"></div></section>
-<section class="blk"><h2 style="margin-bottom:14px">Urus fasiliti dan PIC</h2><form id="ff">
-<label>Nama<input id="fn" maxlength="60" required></label><label>Lokasi<input id="fl" maxlength="60"></label><label>Kapasiti<input id="fk" type="number" min="1" max="100000"></label><label>Buka<select id="fo"></select></label><label>Tutup<select id="fc"></select></label><div class="pp" id="pp"></div><button class="go" id="fs">Tambah</button></form><p class="msg err" id="fe" role="alert" hidden></p><div id="fsen"></div></section></div>
-</div>
 </div></div>
 <dialog id="dlg"><h2 id="dt"></h2><dl id="dd"></dl><label id="kk" style="margin-bottom:12px" hidden>Kod tempahan (untuk ubah atau batal)<input id="kod" maxlength="6" autocomplete="off" style="text-transform:uppercase"></label><p class="msg err" id="de" style="margin-bottom:12px" hidden></p><div class="row" id="db"></div></dialog>
-<script>
-// URL Web App (berakhir dengan /exec) daripada Apps Script.
-const API_URL = 'https://script.google.com/macros/s/AKfycbwDpb4YR3vpDKPcgH1xtg6-EIQnmHmQ416BeH2U8ZQR2tGB6vvrdcaT31iAKUeprrhZ/exec';
-</script>
+<script src="kongsi.js?v=4"></script>
 <script>{
-/* ---------- Alat bantu ---------- */
-const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const btn=(c,x,f)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
-const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),kini=()=>iso(new Date());
-const tgl=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
-const tambah=(s,n)=>{const d=tgl(s);d.setDate(d.getDate()+n);return iso(d)};
-const PENUH={weekday:'long',day:'numeric',month:'long',year:'numeric'},RINGKAS={weekday:'short',day:'numeric',month:'short'};
-const cantik=(s,o=PENUH)=>tgl(s).toLocaleDateString('ms-MY',o);
-const jam=m=>{const h=Math.floor(m/60);return (h%12||12)+'.'+p2(m%60)+' '+(h===24||h===0?'tgh malam':h<12?'pagi':h<13?'tgh hari':h<19?'petang':'malam')};
-const julat=(a,b)=>jam(a)+' – '+jam(b);
-const akhir=b=>b.tarikhTamat||b.tarikh;
-const tarikhTeks=(b,o)=>cantik(b.tarikh,o)+(akhir(b)>b.tarikh?' – '+cantik(akhir(b),o):'');
-const minitKini=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-const simpan={baca:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},tulis:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const butirDl=(d,l)=>d.replaceChildren(...l.filter(x=>x[1]).flatMap(([a,c])=>[el('dt','',a),el('dd','',c)]));
-
 /* ---------- Keadaan dan pelayan ---------- */
-let tokenAdmin='';try{tokenAdmin=sessionStorage.getItem('tf_admin')||''}catch{}
 const kodSaya=simpan.baca('tf_kod',{});
-let admin=false,versi=0,fas=[],tempahan=[],siap=false,sibuk=false,putus=false,giliran=0;
-let tarikh=kini(),bulan=tarikh.slice(0,7),ubahF=null;
+let versi=0,fas=[],tempahan=[],siap=false,sibuk=false,putus=false,giliran=0;
+let tarikh=kini(),bulan=tarikh.slice(0,7);
 // Pilihan dalam borang. tempoh: minit, atau bilangan hari penuh.
 const TEMPOH=[{id:'1j',nama:'1 Jam',minit:60},{id:'2j',nama:'2 Jam',minit:120},{id:'3j',nama:'3 Jam',minit:180},{id:'4j',nama:'4 Jam',minit:240},{id:'1h',nama:'1 Hari',hari:1},{id:'2h',nama:'2 Hari',hari:2}];
 let P={tempoh:TEMPOH[0],tarikh:null,mula:null,bulan},ubah=null;
-class Ralat extends Error{constructor(kod,b){super(kod);this.kod=kod;this.b=b}}
-const lupaAdmin=()=>{tokenAdmin='';admin=false;try{sessionStorage.removeItem('tf_admin')}catch{}};
-async function api(aksi,isi={}){const c=new AbortController(),had=setTimeout(()=>c.abort(),45000);let j;
-  try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...isi,aksi,token:tokenAdmin||undefined}),signal:c.signal});j=await r.json()}catch{throw new Ralat('sambungan')}finally{clearTimeout(had)}
-  if(j.ok)return j;
-  if(j.ralat==='token'){if(!tokenAdmin)throw new Ralat('lama');lupaAdmin()}
-  throw new Ralat(j.ralat,j.dengan)}
-const ralatTeks=e=>e.kod==='bertindih'?`Maaf, “${e.b.tujuan}” sudah memohon dahulu${e.b.tarikh?' pada '+tarikhTeks(e.b,RINGKAS):''}, ${julat(e.b.mula,e.b.tamat)}. Pilih masa atau tempat lain.`:({sibuk:'Orang lain sedang menempah. Cuba sekali lagi.',token:'Sesi admin tamat. Log masuk semula.',lama:'Code.gs dalam Google Sheet perlu dikemas kini kepada versi terbaharu.',kebenaran:'Kod tempahan salah, atau anda tidak dibenarkan membuat perubahan ini.',tiada:'Rekod ini sudah tiada. Muat semula halaman.',tutup:'Fasiliti ini tidak dibuka pada masa itu.',lepas:'Masa ini sudah berlalu. Pilih masa lain.',input:'Maklumat tidak lengkap atau tidak sah.',nama:'Nama ini sudah digunakan.',aksi:'Code.gs dalam Google Sheet perlu dikemas kini kepada versi terbaharu.',pelayan:'Ralat pada Google Sheet. Hubungi admin.'})[e.kod]||'Tidak dapat menghubungi pelayan. Semak kalendar sebelum mencuba lagi.';
 let jamStatus;
 function status(t,e,kekal){clearTimeout(jamStatus);const s=$('status');s.hidden=!t;s.className='msg'+(e?' err':'');s.replaceChildren(el('span','',t||''));if(t&&siap)s.append(btn('','Tutup',()=>status('')));if(t&&siap&&!e&&!kekal)jamStatus=setTimeout(()=>status(''),10000)}
 async function muat(){const g=++giliran,awal=[P.bulan+'-01',bulan+'-01',tarikh].sort()[0],j=await api('data',{tarikh:awal});if(g!==giliran)return;
-  fas=j.fasiliti;tempahan=j.tempahan;admin=j.admin;versi=j.versi||0;$('rosak').hidden=!(admin&&j.rosak.length);
-  $('rosak').textContent='Baris '+j.rosak.join(', ')+' dalam helaian Tempahan tidak dapat dibaca, jadi ia tidak menghalang tempahan lain. Betulkan tarikh, masa atau fasilitinya.';
-  if(!siap){siap=true;status('');$('isi').hidden=false}if(!sibuk)semua()}
+  fas=j.fasiliti;tempahan=j.tempahan;admin=j.admin;versi=j.versi||0;
+  if(!siap){siap=true;status('');$('isi').hidden=false}if(!sibuk)semua();
+  // Pautan "Ubah" daripada halaman admin.
+  const u=/^#ubah-(.+)$/.exec(location.hash);if(u){const b=tempahan.find(b=>b.id===u[1]);if(admin&&b)ubahkan(b);else pergi('tempah')}}
 const cubaMuat=()=>muat().then(()=>{if(putus){putus=false;status('')}}).catch(e=>{putus=true;status(ralatTeks(e),1);if(siap)semua()});
 
 /* ---------- Kekosongan ---------- */
@@ -176,10 +138,6 @@ const tamatP=f=>P.tempoh.hari?f.tutup:P.mula+P.tempoh.minit;
 const hariAkhir=()=>tambah(P.tarikh,P.tempoh.hari?P.tempoh.hari-1:P.tempoh.akhirHari||0);
 
 /* ---------- Borang tempahan ---------- */
-// Beberapa PIC disimpan sebagai "Nama 1; Nama 2" dan "Telefon 1; Telefon 2".
-const senaraiPic=f=>{if(!f)return[];const n=(f.pic||'').split(';'),t=(f.picTel||'').split(';');return Array.from({length:Math.max(n.length,t.length)},(_,i)=>({nama:(n[i]||'').trim(),tel:(t[i]||'').trim()})).filter(p=>p.nama||p.tel)};
-const picTeks=f=>{const l=senaraiPic(f);return l.length?'PIC: '+l.map(p=>[p.nama,p.tel].filter(Boolean).join(' ')).join(', '):''};
-function picKotak(d,f){const l=senaraiPic(f);d.replaceChildren(...(l.length?l.map(p=>{const x=el('div');x.append(el('small','','PIC'),el('b','',p.nama||'PIC'));if(p.tel){const a=el('a','',p.tel);a.href='tel:'+p.tel.replace(/[^+\d]/g,'');x.append(a)}else x.append(el('small','','No. telefon belum diisi'));return x}):[el('small','','PIC belum ditetapkan')]))}
 const senaraiTempoh=()=>[...TEMPOH.filter(p=>versi>=3||p.hari!==2),...(TEMPOH.includes(P.tempoh)?[]:[P.tempoh])];
 function kad(){const l=senaraiTempoh(),tanda=l.map(p=>p.id).join();if($('kad').dataset.t!==tanda){$('kad').dataset.t=tanda;
   $('kad').replaceChildren(...l.map(p=>{const a=el('label','',p.nama),i=el('input');i.type='radio';i.name='tempoh';i.id='t'+p.id;i.onchange=()=>{P.tempoh=p;P.mula=null;borang()};a.append(i,el('small','',p.nota||(p.hari?(p.hari>1?p.hari+' hari berturut-turut':'Sepanjang hari'):'Tempahan '+p.nama.toLowerCase())));return a}))}
@@ -278,30 +236,12 @@ function butir(b){const D=$('dlg'),R=$('db'),salah=t=>{$('de').hidden=!t;$('de')
     const u=btn('','Ubah',()=>{if(!perlu())return;D.close();ubahkan(b,kod())});u.id='bubah';R.append(u,x)}
   R.append(btn('','Tutup',()=>D.close()));D.showModal()}
 
-/* ---------- Admin ---------- */
-for(const i of[1,2,3])for(const[t,k]of[['Nama','fp'],['Telefon','fpt']]){const a=el('label','',t+' PIC '+i),x=el('input');x.id=k+i;x.maxLength=k==='fp'?80:20;if(k==='fpt')x.type='tel';a.append(x);$('pp').append(a)}
-const medanPic=l=>[1,2,3].forEach(i=>{const p=l[i-1]||{};$('fp'+i).value=p.nama||'';$('fpt'+i).value=p.tel||''});
-const bacaPic=()=>{const l=[1,2,3].map(i=>['fp','fpt'].map(k=>$(k+i).value.replace(/;/g,',').trim())).filter(p=>p[0]||p[1]);return{pic:l.map(p=>p[0]).join('; '),picTel:l.some(p=>p[1])?l.map(p=>p[1]).join('; '):''}};
-const pilihan=(s,a,b,v)=>{for(let m=a;m<=b;m+=30){const o=el('option','',jam(m));o.value=m;s.append(o)}s.value=v};pilihan($('fo'),0,1410,480);pilihan($('fc'),30,1440,1320);
-function urus(){$('pintu').hidden=admin;$('urus').hidden=!admin;if(!admin)return;
-  const l=akanDatang().filter(b=>b.status==='Menunggu');$('tunggu').replaceChildren(...l.map(b=>{const g=[];for(const[s,t,c]of[['Diluluskan','Luluskan','go'],['Ditolak','Tolak','bad']])g.push(btn(c,t,async()=>{const r=await tukar(b,s,g);if(r)status(r,1)}));return baris(b,...g)}));if(!l.length)$('tunggu').append(el('p','sub','Tiada permohonan yang menunggu.'));
-  $('fsen').replaceChildren(...fas.map(f=>{const r=el('div','li'),c=el('div'),g=el('div','row');c.append(el('span','',[f.lokasi,f.kapasiti&&f.kapasiti+' orang',julat(f.buka,f.tutup)].filter(Boolean).join(', ')),el('br'),el('span','sub',picTeks(f)||'PIC belum ditetapkan'));
-    const t=btn('',f.tutupSementara?'Buka semula':'Tutup sementara',async()=>{t.disabled=true;try{await api('fasiliti',{f:{...f,tutupSementara:!f.tutupSementara}});await muat()}catch(e){t.disabled=false;$('fe').hidden=false;$('fe').textContent=ralatTeks(e)}});
-    g.append(btn('','Ubah',()=>{ubahF=f.id;$('fn').value=f.nama;$('fl').value=f.lokasi||'';$('fk').value=f.kapasiti||'';medanPic(senaraiPic(f));$('fo').value=f.buka;$('fc').value=f.tutup;$('fs').textContent='Simpan';$('fn').focus()}),t);r.append(el('b','',f.nama),c,g);return r}))}
-$('pintu').onsubmit=async e=>{e.preventDefault();$('pm').disabled=true;$('pe').hidden=true;
-  try{const j=await api('masuk',{jenis:'admin',kata:$('kata').value});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}$('kata').value='';await muat()}
-  catch(x){$('pe').hidden=false;$('pe').textContent={kata:'Kata laluan salah.',dikunci:'Terlalu banyak percubaan. Cuba lagi selepas 10 minit.',belum:'Kata laluan belum ditetapkan. Buka Google Sheet, kemudian pilih menu Tempahan > Tetapkan kata laluan admin.'}[x.kod]||ralatTeks(x)}$('pm').disabled=false};
-$('keluar').onclick=()=>{lupaAdmin();urus();cubaMuat()};
-$('ff').onsubmit=async e=>{e.preventDefault();const o=+$('fo').value,c=+$('fc').value,E=$('fe'),n=$('fn').value.trim(),salah=t=>{E.hidden=false;E.textContent=t};E.hidden=true;
-  if(!n)return salah('Isi nama fasiliti.');if(c<=o)return salah('Masa tutup mesti selepas masa buka.');const l=ubahF&&F(ubahF);$('fs').disabled=true;
-  try{await api('fasiliti',{f:{id:ubahF||undefined,nama:n,lokasi:$('fl').value.trim(),kapasiti:+$('fk').value||null,...bacaPic(),buka:o,tutup:c,tutupSementara:!!(l&&l.tutupSementara)}});await muat();ubahF=null;for(const k of['fn','fl','fk'])$(k).value='';medanPic([]);$('fs').textContent='Tambah'}catch(x){salah(ralatTeks(x))}$('fs').disabled=false};
-
 /* ---------- Paparan ---------- */
-const PAPAR=['tempah','status-tempahan','jadual','admin'];
-function papar(){const v=PAPAR.includes(location.hash.slice(1))?location.hash.slice(1):'tempah';for(const p of PAPAR){$('v-'+p).hidden=p!==v;const a=document.querySelector('nav a[href="#'+p+'"]');if(p===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+const PAPAR=['tempah','status-tempahan','jadual'];
+function papar(){if(location.hash==='#admin')return location.replace('admin.html');const v=PAPAR.includes(location.hash.slice(1))?location.hash.slice(1):'tempah';for(const p of PAPAR){$('v-'+p).hidden=p!==v;const a=document.querySelector('nav a[href="#'+p+'"]');if(p===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
 const pergi=v=>{if(location.hash!=='#'+v)location.hash=v;papar()};
-function semua(){borang();kalendar();jadual();tab();senarai();urus()}
+function semua(){borang();kalendar();jadual();tab();senarai()}
 addEventListener('hashchange',()=>{papar();scrollTo(0,0)});papar();
-if(!API_URL)status('Sistem belum disambungkan: isi API_URL dalam index.html.',1);else cubaMuat();
-setInterval(()=>{if(!sibuk&&!document.hidden&&!$('dlg').open&&!$('v-admin').contains(document.activeElement))cubaMuat()},60000);
+if(!API_URL)status('Sistem belum disambungkan: isi API_URL dalam kongsi.js.',1);else cubaMuat();
+setInterval(()=>{if(!sibuk&&!document.hidden&&!$('dlg').open)cubaMuat()},60000);
 }</script></body></html>

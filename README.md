@@ -7,9 +7,11 @@ Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages,
 - Halaman Status ada satu tab bagi setiap tempat. Halaman Kalendar menunjukkan sebulan, dan jadual masa bagi hari yang ditekan.
 - Siapa cepat dia dapat: permohonan yang menunggu atau diluluskan memegang slot. Slot dibuka semula jika permohonan ditolak atau dibatalkan.
 - Admin meluluskan atau menolak permohonan. Pindaan oleh pemohon perlu diluluskan semula.
-- Setiap fasiliti ada waktu buka dan tutup, serta seorang atau beberapa PIC. Dalam Sheet, asingkan nama dan telefon PIC dengan `;` mengikut susunan yang sama.
-- Staf terus menempah tanpa log masuk. Sesiapa yang ada pautan boleh melihat jadual, status, nama pemohon dan PIC; telefon pemohon hanya dilihat admin.
-- Admin masuk dengan kata laluan untuk mengurus fasiliti, PIC dan semua tempahan.
+- Setiap fasiliti ada waktu buka dan tutup, serta seorang atau beberapa PIC. Maklumat PIC disimpan dalam helaian PIC; helaian Fasiliti merujuk nama PIC, diasingkan dengan `;`.
+- Staf terus menempah tanpa log masuk. Sesiapa yang ada pautan boleh melihat jadual, status, nama pemohon dan PIC; telefon pemohon hanya dilihat admin dan PIC yang menerima e-mel.
+- Halaman admin (`admin.html`) dilindungi kata laluan: dashboard, kelulusan, tambah atau padam fasiliti, serta tambah, ubah atau buang PIC dan tempat jagaannya.
+- Setiap tempahan, pindaan dan pembatalan dihantar melalui e-mel kepada semua PIC tempat itu yang ada alamat e-mel. E-mel dihantar daripada akaun Google pemilik skrip dan tertakluk kepada had harian Google. Alamat e-mel PIC hanya dilihat admin.
+- Fasiliti yang masih ada tempahan akan datang tidak boleh dipadam.
 - Pemohon boleh mengisi catatan lain, contohnya keperluan LCD atau pembesar suara.
 - Setiap tempahan mendapat kod 6 aksara untuk mengubah atau membatalkannya dari peranti lain.
 
@@ -19,10 +21,10 @@ Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages,
 2. Gantikan isi `Code.gs` dengan [apps-script/Code.gs](apps-script/Code.gs) dan simpan.
 3. Muat semula Google Sheet. Dalam menu **Tempahan**, jalankan **Sediakan helaian** dan **Tetapkan kata laluan admin**. Google akan meminta kebenaran pada kali pertama.
 4. Dalam Apps Script: **Deploy > New deployment > Web app**. Pilih *Execute as: Me* dan *Who has access: Anyone*. Salin URL yang berakhir dengan `/exec`.
-5. Tampal URL itu pada `API_URL` dalam `index.html`.
+5. Tampal URL itu pada `API_URL` dalam `kongsi.js`.
 6. Di GitHub: **Settings > Pages > Deploy from a branch > main**. Pada pelan GitHub Free, repositori mesti *public* untuk menggunakan Pages.
 
-Selepas mengubah `Code.gs`, guna **Deploy > Manage deployments > Edit > New version** supaya URL kekal sama.
+Selepas mengubah `Code.gs`, jalankan fungsi `sediakan` sekali dalam Apps Script dan benarkan akses (termasuk menghantar e-mel), kemudian guna **Deploy > Manage deployments > Edit > New version** supaya URL kekal sama.
 
 Jangan simpan kata laluan atau data tempahan dalam repositori ini.
 
