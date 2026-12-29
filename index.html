@@ -82,7 +82,7 @@ nav a{padding:10px 20px;border:0;border-radius:10px;color:#fff}nav a:hover{backg
 #status{border:1px solid var(--line);background:var(--card)}#status.err{background:var(--redbg)}
 h2 .ik{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}h2 .ik svg{stroke:#fff}
 .i1{--g1:#a84300;--g2:#d1541a}.i2{--g1:#1e4fbf;--g2:#2e74e6}.i3{--g1:#0b6b45;--g2:#12935f}.i4{--g1:#86198f;--g2:#b32dab}.i5{--g1:#8a5a00;--g2:#a86f00}
-.kad{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kad{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
 .kad label{text-align:center;padding:18px 8px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;transition:transform .15s,box-shadow .15s}.kad label b{display:block;font-size:36px;line-height:1.05;color:var(--ac)}.kad label small{padding:0;font-size:13px;line-height:1.35}
 .kad label:hover,.tk button:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0f463026;border-color:var(--ac)}
 .kad input{inset:0;width:100%;height:100%;border:0;background:none!important;border-radius:14px}
@@ -103,6 +103,9 @@ dialog{border-radius:18px}
 @media(max-width:800px){.kad,.tk{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){header{padding:20px 16px 76px}header img,header img:not(#x){height:72px}.in{padding:0 12px 40px}.lk,section.blk,#siap{padding:18px 14px;border-radius:16px}.kad{gap:8px}.kad label b{font-size:30px}.kad label small{font-size:13px}.tk{grid-template-columns:minmax(0,1fr);gap:8px}.tk button{min-height:60px}nav{gap:0}nav a{padding:10px 7px;font-size:15px}.slot{gap:8px}.dua{gap:28px}}
 @media(prefers-reduced-motion:reduce){.kad label,.tk button{transition:none}.kad label:hover,.tk button:hover{transform:none}}
+.mk .dalam,.mk .dalam:hover:not(:disabled){background:#168a5933}
+.mk .langgar,.mk .langgar:disabled{background:#b3261e;color:#fff;text-decoration:line-through;text-decoration-color:#fff}
+@media(max-width:700px){.kad label:nth-child(7):last-child{grid-column:1/-1}}
 </style></head><body>
 <header><img src="logo.png" alt="Logo MRSM"><h1>Tempahan Fasiliti MRSM Arau</h1><p>Pilih tempat dan masa, kemudian hantar permohonan.</p>
 <nav aria-label="Menu"><a href="#tempah">Tempah</a><a href="#status-tempahan">Status</a><a href="#jadual">Kalendar</a><a href="admin.html">Admin / PIC</a></nav></header>
@@ -145,7 +148,7 @@ const kodSaya=simpan.baca('tf_kod',{});
 let versi=0,fas=[],tempahan=[],siap=false,sibuk=false,putus=false,giliran=0;
 let tarikh=kini(),bulan=tarikh.slice(0,7);
 // Pilihan dalam borang. tempoh: minit, atau bilangan hari penuh.
-const TEMPOH=[{id:'1j',nama:'1 Jam',minit:60},{id:'2j',nama:'2 Jam',minit:120},{id:'3j',nama:'3 Jam',minit:180},{id:'4j',nama:'4 Jam',minit:240},{id:'1h',nama:'1 Hari',hari:1},{id:'2h',nama:'2 Hari',hari:2}];
+const TEMPOH=[{id:'1j',nama:'1 Jam',minit:60},{id:'2j',nama:'2 Jam',minit:120},{id:'3j',nama:'3 Jam',minit:180},{id:'4j',nama:'4 Jam',minit:240},{id:'1h',nama:'1 Hari',hari:1},{id:'2h',nama:'2 Hari',hari:2},{id:'7h',nama:'1 Minggu',hari:7}];
 let P={tempoh:TEMPOH[0],tarikh:null,mula:null,bulan},ubah=null;
 let jamStatus;
 function status(t,e,kekal){clearTimeout(jamStatus);const s=$('status');s.hidden=!t;s.className='msg'+(e?' err':'');s.replaceChildren(el('span','',t||''));if(t&&siap)s.append(btn('','Tutup',()=>status('')));if(t&&siap&&!e&&!kekal)jamStatus=setTimeout(()=>status(''),10000)}
@@ -169,7 +172,7 @@ const tamatP=f=>P.tempoh.hari?f.tutup:P.mula+P.tempoh.minit;
 const hariAkhir=()=>tambah(P.tarikh,P.tempoh.hari?P.tempoh.hari-1:P.tempoh.akhirHari||0);
 
 /* ---------- Borang tempahan ---------- */
-const senaraiTempoh=()=>[...TEMPOH.filter(p=>versi>=3||p.hari!==2),...(TEMPOH.includes(P.tempoh)?[]:[P.tempoh])];
+const senaraiTempoh=()=>[...TEMPOH.filter(p=>versi>=3||!(p.hari>1)),...(TEMPOH.includes(P.tempoh)?[]:[P.tempoh])];
 function kad(){const l=senaraiTempoh(),tanda=l.map(p=>p.id).join();if($('kad').dataset.t!==tanda){$('kad').dataset.t=tanda;
   $('kad').replaceChildren(...l.map(p=>{const m=/^(\d+) (.+)$/.exec(p.nama),a=el('label','',m?'':p.nama),i=el('input');if(m)a.append(el('b','',m[1]),m[2]);i.type='radio';i.name='tempoh';i.id='t'+p.id;i.onchange=()=>{P.tempoh=p;P.mula=null;borang()};a.append(i,el('small','',p.nota||(p.hari?(p.hari>1?p.hari+' hari berturut-turut':'Sepanjang hari'):'Tempahan '+p.nama.toLowerCase())));return a}))}
   $('t'+P.tempoh.id).checked=true}
@@ -179,24 +182,24 @@ function pilihFas(){const v=$('fas').value,l=nyala();$('fas').replaceChildren(..
 function kalendarKecil(){const f=F($('fas').value),[y,m]=P.bulan.split('-').map(Number),n=new Date(y,m,0).getDate(),fokus=$('mk').contains(document.activeElement)&&document.activeElement.dataset.t;
   $('mb').textContent=new Date(y,m-1,1).toLocaleDateString('ms-MY',{month:'long',year:'numeric'});$('mp').disabled=P.bulan<=kini().slice(0,7);
   const x=['A','I','S','R','K','J','S'].map(h=>el('span','',h));for(let i=new Date(y,m-1,1).getDay();i--;)x.push(el('i'));
-  for(let d=1;d<=n;d++){const t=P.bulan+'-'+p2(d),ada=f&&aktif(t).some(b=>b.fid===f.id),b=btn((ada&&t>=kini()?'ada ':'')+(t===P.tarikh?'pilih':''),d,()=>{P.tarikh=t;P.mula=null;borang()});
-    b.dataset.t=t;b.disabled=!slot(f,t).length&&t!==P.tarikh;b.setAttribute('aria-label',cantik(t)+(t<kini()?'':b.disabled?', penuh':ada?', ada tempahan':''));b.setAttribute('aria-pressed',t===P.tarikh);x.push(b)}
+  for(let d=1;d<=n;d++){const t=P.bulan+'-'+p2(d),ada=f&&aktif(t).some(b=>b.fid===f.id),H=P.tempoh.hari>1,kosong=slot(f,t,H?{hari:1}:P.tempoh).length>0,dalam=H&&t>=P.tarikh&&t<=hariAkhir(),b=btn((ada&&t>=kini()?'ada ':'')+(dalam&&!kosong?'langgar':t===P.tarikh?'pilih':dalam?'dalam':''),d,()=>{P.tarikh=t;P.mula=null;borang()});
+    b.dataset.t=t;b.disabled=!kosong&&t!==P.tarikh;b.setAttribute('aria-label',cantik(t)+(t<kini()?'':!kosong?(H?', sudah ditempah':', penuh'):ada?', ada tempahan':''));b.setAttribute('aria-pressed',t===P.tarikh);x.push(b)}
   $('mk').replaceChildren(...x);if(fokus){const e=$('mk').querySelector('[data-t="'+fokus+'"]');if(e)e.focus({preventScroll:true})}}
 function borang(){
   $('kosong').hidden=!!nyala().length;$('fb').hidden=!nyala().length||!$('siap').hidden;$('kc').hidden=versi<3;$('ke').hidden=versi<6;$('tn').textContent=versi<6?'Hanya admin dan PIC boleh melihat nombor ini.':'Pengesahan dihantar ke e-mel ini. Telefon dan e-mel hanya dilihat admin dan PIC.';if(!nyala().length)return;
   kad();pilihFas();const f=F($('fas').value);const fi=[f.lokasi,f.kapasiti&&'Muat '+f.kapasiti+' orang'].filter(Boolean).join(', ');$('fi').hidden=!fi;$('fi').textContent=fi;picKotak($('pic'),f);
   if(!P.tarikh){let t=kini();for(let i=0;i<60&&!slot(f,t).length;i++)t=tambah(t,1);P.tarikh=t;P.bulan=t.slice(0,7)}
   kalendarKecil();
-  const s=slot(f,P.tarikh),h=!!P.tempoh.hari;let hilang=false;if(P.mula!=null&&!s.includes(P.mula)){P.mula=null;hilang=true}
+  const s=slot(f,P.tarikh),h=!!P.tempoh.hari,H=P.tempoh.hari>1;let hilang=false;if(P.mula!=null&&!s.includes(P.mula)){P.mula=null;hilang=true}
   if(h&&s.length)P.mula=s[0];
   $('mt').textContent=cantik(P.tarikh)+(P.tempoh.hari>1?' – '+cantik(hariAkhir()):'');
   const fokus=$('slot').contains(document.activeElement)&&document.activeElement.dataset.m;
   $('slot').replaceChildren(...s.map(a=>{const b=btn(h?'penuh':'',h?'Sepanjang hari, '+julat(f.buka,f.tutup):jam(a),()=>{P.mula=a;borang()});b.dataset.m=a;b.setAttribute('aria-pressed',P.mula===a);return b}));
-  if(!s.length)$('slot').append(el('p','penuh sub',hilang?'Masa yang dipilih baru sahaja diambil atau sudah berlalu. Pilih masa lain.':'Tiada masa kosong untuk tempoh ini. Pilih tarikh, tempoh atau tempat lain.'));
+  if(!s.length)$('slot').append(el('p','penuh '+(H?'msg err':'sub'),H?(lepas(P.tarikh,f.buka)?'Tarikh mula sudah berlalu. Pilih tarikh lain.':'Ada hari dalam tempoh ini yang sudah ditempah. Pilih tarikh mula atau tempat lain.'):hilang?'Masa yang dipilih baru sahaja diambil atau sudah berlalu. Pilih masa lain.':'Tiada masa kosong untuk tempoh ini. Pilih tarikh, tempoh atau tempat lain.'));
   if(fokus){const e=$('slot').querySelector('[data-m="'+fokus+'"]');if(e)e.focus({preventScroll:true})}
   const l=[];for(let t=P.tarikh;t<=hariAkhir();t=tambah(t,1))for(const b of aktif(t))if(b.fid===f.id&&!(ubah&&b.id===ubah.id)&&!l.includes(b))l.push(b);
-  $('diambil').replaceChildren(...(l.length?[el('b','','Sudah ditempah'),...l.map(b=>el('div','',julat(b.mula,b.tamat)+', '+b.tujuan+(b.status==='Menunggu'?' (menunggu)':'')))]:[]));
-  $('ring').textContent=P.mula==null?'Pilih masa mula untuk meneruskan.':`${f.nama}, ${tarikhTeks({tarikh:P.tarikh,tarikhTamat:hariAkhir()})}, ${julat(P.mula,tamatP(f))}`;
+  $('diambil').replaceChildren(...(l.length?[el('b','','Sudah ditempah'),...l.map(b=>el('div','',(H?tarikhTeks(b,RINGKAS)+': ':'')+julat(b.mula,b.tamat)+', '+b.tujuan+(b.status==='Menunggu'?' (menunggu)':'')))]:[]));
+  $('ring').textContent=P.mula==null?(h?'Pilih tarikh lain untuk meneruskan.':'Pilih masa mula untuk meneruskan.'):`${f.nama}, ${tarikhTeks({tarikh:P.tarikh,tarikhTamat:hariAkhir()})}, ${julat(P.mula,tamatP(f))}`;
   $('hantar').disabled=sibuk||P.mula==null;$('hantar').textContent=sibuk?'Menyemak kekosongan…':ubah?'Simpan perubahan':'Tempah';
   $('ub').hidden=!ubah;if(ubah)$('ut').textContent='Mengubah permohonan “'+ubah.tujuan+'”';
   $('ks').hidden=!(ubah&&ubah.urus)||versi<7;$('sebab').required=!$('ks').hidden;const k=ubah&&!ubah.urus;$('tel').required=!k;$('tel').placeholder=k?'Kosongkan untuk kekalkan nombor asal':'';$('emel').required=versi>=6&&!ubah;$('emel').placeholder=k?'Kosongkan untuk kekalkan e-mel asal':''}

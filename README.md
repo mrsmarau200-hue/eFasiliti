@@ -3,7 +3,7 @@
 Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages, data disimpan dalam Google Sheet melalui Google Apps Script.
 
 - Tempahan yang bertindih pada fasiliti, tarikh dan masa sama ditolak oleh pelayan, termasuk apabila dua orang menekan "Tempah" serentak.
-- Borang satu lajur: tempoh (1 hingga 4 jam, 1 atau 2 hari), tempat, tarikh, masa mula yang masih kosong, kemudian maklumat pemohon.
+- Borang satu lajur: tempoh (1 hingga 4 jam, 1 atau 2 hari, atau 1 minggu), tempat, tarikh, masa mula yang masih kosong, kemudian maklumat pemohon.
 - Halaman Status ada satu tab bagi setiap tempat. Halaman Kalendar menunjukkan sebulan, dan jadual masa bagi hari yang ditekan.
 - Siapa cepat dia dapat: permohonan yang menunggu atau diluluskan memegang slot. Slot dibuka semula jika permohonan ditolak atau dibatalkan.
 - Admin meluluskan atau membatalkan permohonan. Sebab wajib diisi semasa membatalkan dan dihantar kepada pemohon. Pindaan oleh pemohon perlu diluluskan semula.
