@@ -9,6 +9,7 @@ module.exports = function () {
     const h = {
       sel, getMaxRows: () => maks, insertRowsAfter: (_, n) => { maks += n; }, setFrozenRows() {},
       getLastRow: () => { let n = sel.length; while (n && !sel[n - 1].join('')) n--; return n; },
+      getLastColumn: () => Math.max(...sel.map(r => r.length)),
       deleteRow: r => { if (!kunci.dipegang) kunci.luar = true; sel.splice(r - 1, 1); },
       getRange: (r, c, nr = 1, nc = 1) => ({
         setNumberFormat() { return this; }, setFontWeight() { return this; },

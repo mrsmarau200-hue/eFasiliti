@@ -8,7 +8,7 @@ const HELAIAN = {
   PIC: ['ID', 'Nama', 'Telefon', 'E-mel'],
   Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Pemohon', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan', 'Tarikh Tamat', 'E-mel']
 };
-const VERSI = 7;
+const VERSI = 8;
 const HALAMAN = 'https://mrsmarau200-hue.github.io/eFasiliti/'; // pautan dalam e-mel kepada PIC
 const HAD_HARI = 14; // tempoh paling panjang bagi satu permohonan
 const TEMPOH_ADMIN = 12 * 36e5;
@@ -75,6 +75,7 @@ function doPost(e) {
       case 'padamFasiliti': return balas_(admin ? kunci_(function () { return padamFasiliti_(p); }) : { ok: false, ralat: 'kebenaran' });
       case 'pic': return balas_(admin ? kunci_(function () { return simpanPic_(p); }) : { ok: false, ralat: 'kebenaran' });
       case 'padamPic': return balas_(admin ? kunci_(function () { return padamPic_(p); }) : { ok: false, ralat: 'kebenaran' });
+      case 'staf': return balas_(admin ? staf_() : { ok: false, ralat: 'kebenaran' });
       case 'ujiEmel': return balas_(admin ? ujiEmel_(p) : { ok: false, ralat: 'kebenaran' });
     }
     return balas_({ ok: false, ralat: 'aksi' });
@@ -448,6 +449,15 @@ function tetapkanPic_(fas, asal, nama, pilihan) {
     const telBaru = l.some(function (x) { return x.t; }) ? l.map(function (x) { return x.t; }).join('; ') : '';
     helaian_('Fasiliti').getRange(f.baris, 7, 1, 2).setValues([[selamat_(l.map(function (x) { return x.n; }).join('; ')), selamat_(telBaru)]]);
   });
+}
+
+/** Senarai staf untuk carian PIC, daripada helaian Staf (Nama, Jawatan, Emel, Telefon). Hanya untuk admin. */
+function staf_() {
+  const h = SpreadsheetApp.getActive().getSheetByName('Staf'), n = h ? h.getLastRow() : 0;
+  if (n < 2) return { ok: true, staf: [] };
+  const v = h.getRange(1, 1, n, h.getLastColumn()).getDisplayValues(), kepala = v[0].map(function (x) { return x.toLowerCase().replace(/[^a-z]/g, ''); });
+  const ambil = function (r, nama) { const i = kepala.indexOf(nama); return i < 0 ? '' : r[i].trim(); };
+  return { ok: true, staf: v.slice(1).map(function (r) { return { nama: ambil(r, 'nama'), jawatan: ambil(r, 'jawatan'), emel: ambil(r, 'emel'), tel: ambil(r, 'telefon') }; }).filter(function (s) { return s.nama; }) };
 }
 
 /* ---------- E-mel kepada PIC dan pemohon ---------- */

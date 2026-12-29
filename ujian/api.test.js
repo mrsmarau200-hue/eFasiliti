@@ -187,3 +187,10 @@ test('PIC: masuk dengan kod e-mel, urus tempat jagaan sahaja, pemohon dimaklumka
   const l = s.data(s.admin).pic; u.pic({ ...l[0], fasiliti: [] }); assert.deepEqual(h('data', t).sesi.tempat, []); u.pic({ ...l[0], emel: 'baru@contoh.my', fasiliti: [s.dewan.id] }); assert.equal(h('data', t).ralat, 'token');
   u.padamPic({ id: l[1].id }); assert.equal(h('data', t2).ralat, 'token');
 });
+
+test('senarai staf hanya untuk admin, tanpa lajur lain', () => {
+  const s = mula(), h = token => s.hantar({ aksi: 'staf', token }); assert.deepEqual(h(s.admin).staf, []);
+  s.g.SpreadsheetApp.getActive().insertSheet('Staf').sel.splice(0, 1, ['Nama', 'No gaji', 'Jawatan', 'Emel', 'Telefon'], ['ALI BIN ABU', '123', 'GURU', 'ali@contoh.my', '555-0101'], ['', '', '', '', '']);
+  assert.deepEqual(h(s.admin).staf, [{ nama: 'ALI BIN ABU', jawatan: 'GURU', emel: 'ali@contoh.my', tel: '555-0101' }]);
+  assert.equal(h().ralat, 'kebenaran'); assert.ok(!JSON.stringify(s.data(s.admin)).includes('ALI BIN ABU'));
+});

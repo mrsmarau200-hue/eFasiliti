@@ -55,6 +55,7 @@ main{padding:28px 32px 90px;max-width:1240px;width:100%}
 .tapis{display:grid;grid-template-columns:180px minmax(0,260px) minmax(0,1fr);gap:10px;margin-bottom:16px}
 dialog{border:0;border-radius:14px;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:24px;overflow:auto}dialog::backdrop{background:#000a}dialog h2{margin-bottom:14px;overflow-wrap:anywhere;font-size:20px}
 .med{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}.med>.penuh{grid-column:1/-1}.med small{font-weight:400;color:var(--sub);font-size:14px}
+.hasil{display:grid;gap:4px;margin-top:6px}.hasil button{text-align:left;font-weight:500;display:grid;padding:8px 12px}.hasil small{color:var(--sub);font-size:14px;overflow-wrap:anywhere}
 fieldset{border:1px solid var(--line);border-radius:8px;padding:6px 14px 10px;margin:0}legend{font-weight:600;font-size:15px;padding:0 6px}.chk{display:flex;align-items:center;gap:10px;font-weight:500;min-height:40px}.chk input{width:20px;min-height:20px;flex:none}
 dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px}dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:1000px){.jubin{grid-template-columns:1fr 1fr}.dua{grid-template-columns:minmax(0,1fr)}}
@@ -85,7 +86,7 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 </main></div>
 <p class="msg" id="status" role="status" hidden></p>
 <dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate><h2 id="dt"></h2><div id="di"></div><p class="msg err" id="de" role="alert" style="margin-bottom:14px" hidden></p><div class="row" id="db"></div></form></dialog>
-<script src="kongsi.js?v=7"></script>
+<script src="kongsi.js?v=8"></script>
 <script>{
 let versi=0,fas=[],tempahan=[],pic=[],giliran=0,jamStatus,hal=0;
 const SEHAL=10,F=id=>fas.find(f=>f.id===id),namaF=b=>(F(b.fid)||{}).nama||'Fasiliti';
@@ -128,7 +129,7 @@ $('lupa').onclick=()=>skrinReset(1);$('rb').onclick=()=>skrinReset(0);$('ru').on
 $('reset').onsubmit=e=>{e.preventDefault();if($('rm').disabled)return;if($('r2').hidden)return kerjaR(mintaKod,'Menghantar…');
   const kod=$('rk').value.trim(),kata=$('rp').value.trim();if(!kod)return ralatR('Isi kod daripada e-mel.');if(kata.length<12)return ralatR('Kata laluan mesti sekurang-kurangnya 12 aksara.');if(kata!==$('rq').value.trim())return ralatR('Kedua-dua kata laluan tidak sama.');
   kerjaR(async()=>{const j=await api('tetapKata',{kod,kata});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}skrinReset(0);$('pe').hidden=true;await muat();status('Kata laluan baharu disimpan.')},'Menyimpan…')};
-$('keluar').onclick=()=>{lupaAdmin();giliran++;fas=tempahan=pic=[];pintu();$('kata').focus()};
+$('keluar').onclick=()=>{lupaAdmin();giliran++;fas=tempahan=pic=[];staf=null;pintu();$('kata').focus()};
 const akan=()=>tempahan.filter(b=>akhir(b)>kini()||(akhir(b)===kini()&&b.tamat>minitKini())).sort((a,b)=>a.tarikh.localeCompare(b.tarikh)||a.mula-b.mula);
 const padaHari=t=>tempahan.filter(b=>b.status!=='Ditolak'&&b.tarikh<=t&&akhir(b)>=t).sort((a,b)=>a.mula-b.mula);
 /** Jalankan satu tindakan, muat semula data, kemudian beritahu hasilnya. */
@@ -195,8 +196,20 @@ $('tf').onclick=()=>borangF();
 
 /* ---------- PIC ---------- */
 const jagaan=p=>fas.filter(f=>pecah(f.pic).some(n=>sama(n,p.nama)));
+// Carian staf: senarai diambil sekali sahaja, hanya selepas admin masuk, dan tidak disimpan dalam pelayar.
+let staf=null;
+const namaKemas=s=>s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s@.'-])(\p{L})/gu,(_,a,b)=>a+b.toUpperCase()).replace(/ (Bin|Binti|Bt)(?= )/g,x=>x.toLowerCase()):s;
+function cariStaf(p){const k=el('div','penuh'),h=el('div','hasil');if(versi<8)return k;
+  const l=medan('Cari staf','cs','',{a:{type:'search',autocomplete:'off',placeholder:'Taip nama atau jawatan'}}),x=l.querySelector('input');h.setAttribute('aria-live','polite');k.append(l,h);
+  const papar=()=>{const q=x.value.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!q.length)return h.replaceChildren();if(!staf)return h.replaceChildren(el('p','sub','Memuatkan senarai staf…'));
+    const j=staf.filter(s=>{const t=(s.nama+' '+s.jawatan).toLowerCase();return q.every(w=>t.includes(w))});
+    h.replaceChildren(...j.slice(0,6).map(s=>{const n=namaKemas(s.nama),ada=pic.find(y=>y!==p&&(sama(y.nama,n)||(s.emel&&sama(y.emel||'',s.emel)))),b=btn('',n,()=>{if(ada)return borangP(ada);$('pn').value=n;$('pt').value=s.tel;$('px').value=s.emel;x.value='';h.replaceChildren(el('p','sub','Maklumat '+n+' sudah diisi. Tanda tempat jagaan, kemudian simpan.'))});
+      b.append(el('small','',ada?'Sudah menjadi PIC. Tekan untuk mengubah.':[namaKemas(s.jawatan),s.emel].filter(Boolean).join(', ')));return b}));
+    if(j.length>6)h.append(el('p','sub',(j.length-6)+' lagi. Taip nama yang lebih lengkap.'));if(!j.length)h.append(el('p','sub',staf.length?'Tiada staf yang sepadan. Isi maklumat di bawah.':'Helaian Staf kosong atau tiada. Isi maklumat di bawah.'))};
+  x.oninput=papar;x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=h.querySelector('button');if(b)b.click()}};
+  if(!staf)api('staf').then(j=>{staf=j.staf;papar()}).catch(e=>h.replaceChildren(el('p','sub','Senarai staf tidak dapat dimuatkan. '+ralatTeks(e))));return k}
 function borangP(p){const m=el('div','med'),j=p?jagaan(p):[],s=tanda('Tempat jagaan',fas.map(f=>[f.id,f.nama,j.includes(f)]),'Belum ada fasiliti.');
-  m.append(medan('Nama atau jawatan','pn',p&&p.nama,{penuh:1,a:{maxLength:80}}),medan('No. telefon','pt',p&&p.tel,{a:{type:'tel',maxLength:20},nota:'Dipaparkan kepada semua yang membuka borang.'}),medan('E-mel','px',p&&p.emel,{a:{type:'email',maxLength:120},nota:'Hanya admin boleh melihat e-mel ini.'}),s);
+  m.append(cariStaf(p),medan('Nama atau jawatan','pn',p&&p.nama,{penuh:1,a:{maxLength:80}}),medan('No. telefon','pt',p&&p.tel,{a:{type:'tel',maxLength:20},nota:'Dipaparkan kepada semua yang membuka borang.'}),medan('E-mel','px',p&&p.emel,{a:{type:'email',maxLength:120},nota:'Hanya admin boleh melihat e-mel ini.'}),s);
   dialog(p?'Ubah PIC':'Tambah PIC',[m],[['Simpan','go',async()=>{const nama=$('pn').value.trim();if(!nama)throw Error('Isi nama PIC.');await buat('pic',{pic:{id:p?p.id:undefined,nama,tel:$('pt').value.trim(),emel:$('px').value.trim(),fasiliti:ditanda(s)}},`${nama} disimpan.`)}]])}
 function senaraiP(){$('gp').replaceChildren(...pic.map((p,i)=>{const k=warna(el('article','kotak kad'),i%8),o=el('div','orang'),n=el('div'),c=el('div','cip'),j=jagaan(p),g=el('div','row');
   o.append(el('div','av',p.nama.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()),n);n.append(el('h3','',p.nama),el('p','sub',p.tel||'No. telefon belum diisi'),el('p','sub',p.emel||'E-mel belum diisi'));
