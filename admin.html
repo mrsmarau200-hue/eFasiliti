@@ -99,7 +99,7 @@ async function muat(){const g=++giliran,j=await api('data',{tarikh:kini().slice(
   if(!(j.versi>=4)){lupaAdmin();pintu();throw new Ralat('lama')}
   fas=j.fasiliti;tempahan=j.tempahan;pic=j.pic;admin=true;
   $('rosak').hidden=!j.rosak.length;$('rosak').textContent='Baris '+j.rosak.join(', ')+' dalam helaian Tempahan tidak dapat dibaca, jadi ia tidak menghalang tempahan lain. Betulkan tarikh, masa atau fasilitinya.';
-  $('eg').hidden=!j.emelGagal;$('eg').textContent='E-mel terakhir kepada PIC gagal dihantar ('+j.emelGagal+'). Tempahan tetap disimpan.';
+  $('eg').hidden=!j.emelGagal;$('eg').textContent='E-mel terakhir gagal dihantar ('+j.emelGagal+'). Tempahan tetap disimpan.';
   pintu();semua()}
 const cubaMuat=()=>muat().catch(e=>{if(!tokenAdmin)pintu(e);else if(admin)status(ralatTeks(e),1);else{pintu(e)}});
 function pintu(e){$('app').hidden=!admin;$('masuk').hidden=admin;$('tunggu0').hidden=true;$('kp').style.display='grid';if(e){$('pe').hidden=false;$('pe').textContent=ralatTeks(e)}}
@@ -165,7 +165,7 @@ const medan=(t,id,v='',o={})=>{const a=el('label',o.penuh?'penuh':'',t),x=el('in
 const pilihJam=(t,id,a,b,v)=>{const l=el('label','',t),s=el('select');s.id=id;for(let m=a;m<=b;m+=30){const o=el('option','',jam(m));o.value=m;s.append(o)}s.value=v;l.append(s);return l};
 const tanda=(tajuk,l,kosong)=>{const s=el('fieldset','penuh');s.append(el('legend','',tajuk));if(!l.length)s.append(el('p','sub',kosong));for(const[v,t,c]of l){const a=el('label','chk'),x=el('input');x.type='checkbox';x.value=v;x.checked=c;a.append(x,t);s.append(a)}return s};
 const ditanda=s=>[...s.querySelectorAll('input:checked')].map(x=>x.value);
-function butir(b){const d=el('dl');butirDl(d,[['Status',b.status],['Tempat',namaF(b)],['Tarikh',tarikhTeks(b)],['Masa',julat(b.mula,b.tamat)],['Pemohon',b.nama],['Telefon',b.tel],['Catatan',b.catatan],['PIC',picTeks(F(b.fid)).slice(5)]]);
+function butir(b){const d=el('dl');butirDl(d,[['Status',b.status],['Tempat',namaF(b)],['Tarikh',tarikhTeks(b)],['Masa',julat(b.mula,b.tamat)],['Pemohon',b.nama],['Telefon',b.tel],['E-mel',b.emel],['Catatan',b.catatan],['PIC',picTeks(F(b.fid)).slice(5)]]);
   const a=[];if(b.status!=='Diluluskan')a.push(['Luluskan','go',()=>tukar(b,'Diluluskan')]);if(b.status!=='Ditolak')a.push(['Tolak','bad',()=>tukar(b,'Ditolak')]);
   if(b.tarikh>=kini())a.push(['Ubah','',()=>{location.href='./#ubah-'+b.id}]);a.push(['Batalkan','bad',()=>buat('batal',{id:b.id},`Tempahan “${b.tujuan}” dibatalkan.`),'Sahkan batal']);dialog(b.tujuan,[d],a,'Tutup')}
 

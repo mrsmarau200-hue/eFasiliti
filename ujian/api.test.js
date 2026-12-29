@@ -125,7 +125,7 @@ test('padam fasiliti: disekat jika ada tempahan akan datang', () => {
 test('e-mel kepada semua PIC tempat itu bagi tempahan, pindaan dan pembatalan', () => {
   const s = mula(), u = urus(s); u.pic({ nama: 'C', emel: 'c@contoh.my', fasiliti: [s.dewan.id] }); u.pic({ nama: 'D', emel: 'd@contoh.my', fasiliti: [s.dewan.id, s.bilik.id] }); u.pic({ nama: 'E', emel: 'e@contoh.my', fasiliti: [s.bilik.id] });
   const kepada = () => s.emel.splice(0).map(m => m.to + ' ' + m.subject.split(':')[0]);
-  const a = s.tempah({ catatan: 'LCD' }); assert.ok(!('emel_' in a)); assert.match(s.emel[0].body, /555-0199[\s\S]*LCD/); assert.ok(!s.emel[0].body.includes(a.kod));
+  const a = s.tempah({ catatan: 'LCD' }); assert.ok(!('emel_' in a)); assert.match(s.emel[0].body, /LCD[\s\S]*555-0199/); assert.ok(!s.emel[0].body.includes(a.kod));
   assert.deepEqual(kepada(), ['c@contoh.my Tempahan baharu', 'd@contoh.my Tempahan baharu']);
   assert.equal(s.tempah({}).ralat, 'bertindih'); assert.deepEqual(kepada(), []);
   s.tempah({ fid: s.bilik.id }, { id: a.id, kod: a.kod }); assert.deepEqual(kepada(), ['d@contoh.my Pindaan tempahan', 'e@contoh.my Pindaan tempahan', 'c@contoh.my Tempahan dipindahkan ke tempat lain', 'd@contoh.my Tempahan dipindahkan ke tempat lain']);
@@ -150,4 +150,18 @@ test('lupa kata laluan: kod ke e-mel pemilik, sekali guna, had cubaan, kali pert
   h('lupa'); const k = kodE(); for (let i = 0; i < 9; i++) assert.equal(h('tetapKata', { kod: 'AAAAAA', kata: BARU }).ralat, 'kodSalah');
   assert.equal(h('tetapKata', { kod: 'AAAAAA', kata: BARU }).ralat, 'kodTamat'); assert.equal(h('tetapKata', { kod: k, kata: BARU }).ralat, 'kodTamat');
   x.g.emelRosak = true; assert.equal(h('lupa').ralat, 'emelGagal'); x.g.emelRosak = false; assert.ok(h('lupa').ok); delete x.cache.lupa; assert.equal(h('lupa').ralat, 'had');
+});
+
+test('e-mel pemohon: pengesahan, keputusan, tidak didedahkan, tidak wajib di pelayan', () => {
+  const s = mula(), e = 'ali@contoh.my', ambil = () => s.emel.splice(0).map(m => [m.to, m.subject.split(':')[0], m.body]);
+  assert.equal(s.tempah({ emel: 'a@b.my,c@d.my' }).ralat, 'emel'); assert.equal(s.emel.length, 0);
+  const a = s.tempah({ emel: e }); assert.equal(a.emelPemohon, true); let [m] = ambil(); assert.equal(m[0], e); assert.ok(m[2].includes(a.kod)); assert.match(m[2], /PIC: Pegawai A \+60 555/);
+  assert.ok(!JSON.stringify(s.data()).includes(e)); assert.equal(s.data(s.admin).tempahan[0].emel, e);
+  s.tempah({ tamat: 750 }, { id: a.id, kod: a.kod }); assert.equal(ambil()[0][0], e, 'e-mel kekal selepas pindaan');
+  const st = status => s.hantar({ aksi: 'status', token: s.admin, id: a.id, status });
+  st('Diluluskan'); st('Diluluskan'); assert.deepEqual(ambil().map(x => x[1]), ['Tempahan diluluskan'], 'tidak dihantar dua kali');
+  st('Ditolak'); [m] = ambil(); assert.equal(m[1], 'Tempahan ditolak'); assert.ok(!m[2].includes(a.kod));
+  st('Diluluskan'); ambil(); s.hantar({ aksi: 'batal', token: s.admin, id: a.id }); assert.deepEqual(ambil().map(x => x[1]), ['Tempahan dibatalkan']);
+  assert.ok(!('emelPemohon' in s.tempah({}))); assert.equal(s.emel.length, 0);
+  s.g.emelRosak = true; const c = s.tempah({ mula: 780, tamat: 840, emel: e }); assert.ok(c.ok); assert.equal(c.emelPemohon, false);
 });
