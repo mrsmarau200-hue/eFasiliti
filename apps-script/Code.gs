@@ -5,8 +5,10 @@
 const ZON = 'Asia/Kuala_Lumpur';
 const HELAIAN = {
   Fasiliti: ['ID', 'Nama', 'Lokasi', 'Kapasiti', 'Buka', 'Tutup', 'Nama PIC', 'Telefon PIC', 'Status'],
-  Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Pemohon', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan']
+  Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Pemohon', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan', 'Tarikh Tamat']
 };
+const VERSI = 3;
+const HAD_HARI = 14; // tempoh paling panjang bagi satu permohonan
 const TEMPOH_ADMIN = 12 * 36e5;
 
 /* ---------- Menu dan persediaan ---------- */
@@ -152,6 +154,7 @@ function tarikh_(s) {
 function dua_(n) { return ('0' + n).slice(-2); }
 function jam_(m) { return dua_(Math.floor(m / 60)) + ':' + dua_(m % 60); }
 
+/** Beberapa PIC diasingkan dengan tanda ; dan telefon mengikut susunan nama yang sama. */
 function fasiliti_() {
   return baris_('Fasiliti').filter(function (r) { return r.v[1]; }).map(function (r) {
     const v = r.v, buka = minit_(v[4]), tutup = minit_(v[5]);
@@ -168,14 +171,14 @@ function tempahan_(fas) {
   return baris_('Tempahan').filter(function (r) { return r.v.join('') && !/^batal/i.test(r.v[9]); }).map(function (r) {
     const v = r.v;
     return {
-      id: v[0] || 'baris' + r.baris, fid: v[1] || ikutNama[v[2].toLowerCase()] || '', tarikh: tarikh_(v[3]),
+      id: v[0] || 'baris' + r.baris, fid: v[1] || ikutNama[v[2].toLowerCase()] || '', tarikh: tarikh_(v[3]), tarikhTamat: tarikh_(v[14] || v[3]),
       mula: minit_(v[4]), tamat: minit_(v[5]), tujuan: v[6], nama: v[7], tel: v[8], status: status_(v[9]), dibuat: v[10], kod: v[12], catatan: v[13], baris: r.baris
     };
   });
 }
 /** Hanya "Diluluskan" dan "Ditolak" dikenali; selain itu permohonan masih menunggu. */
 function status_(s) { return /^(di)?(lulus|sah)/i.test(s) ? 'Diluluskan' : /^(di)?tolak/i.test(s) ? 'Ditolak' : 'Menunggu'; }
-function rosak_(b) { return !b.fid || !b.tarikh || b.mula === null || b.tamat === null || b.tamat <= b.mula; }
+function rosak_(b) { return !b.fid || !b.tarikh || !b.tarikhTamat || b.tarikhTamat < b.tarikh || b.mula === null || b.tamat === null || b.tamat <= b.mula; }
 
 /* ---------- Tindakan ---------- */
 
@@ -183,25 +186,25 @@ function data_(p, admin) {
   const kini = Utilities.formatDate(new Date(), ZON, 'yyyy-MM-dd'), t = tarikh_(String(p.tarikh || '')), fas = fasiliti_(), semua = tempahan_(fas);
   const awal = t ? t.slice(0, 8) + '01' : kini, dari = awal < kini ? awal : kini; // kalendar perlukan seluruh bulan yang dibuka
   return {
-    ok: true, admin: admin, hari: kini, adaCatatan: true,
+    ok: true, admin: admin, hari: kini, versi: VERSI,
     fasiliti: fas.map(function (f) { const c = Object.assign({}, f); delete c.baris; return c; }),
-    tempahan: semua.filter(function (b) { return !rosak_(b) && b.tarikh >= dari; })
+    tempahan: semua.filter(function (b) { return !rosak_(b) && b.tarikhTamat >= dari; })
       .map(function (b) { const c = Object.assign({}, b); delete c.baris; delete c.kod; delete c.dibuat; if (!admin) delete c.tel; return c; }),
     rosak: admin ? semua.filter(function (b) { return b.status !== 'Ditolak' && rosak_(b); }).map(function (b) { return b.baris; }) : []
   };
 }
 
-/** Permohonan yang menunggu atau diluluskan memegang slot; yang ditolak tidak. Dua tempoh bertindih jika setiap satunya bermula sebelum yang lain tamat. */
+/** Permohonan yang menunggu atau diluluskan memegang slot; yang ditolak tidak. Tempahan beberapa hari menggunakan masa yang sama pada setiap hari, jadi pertindihan berlaku jika julat tarikh DAN julat masa bertembung. */
 function cariTindih_(senarai, b, kecuali) {
   return senarai.filter(function (x) {
-    return x.id !== kecuali && x.status !== 'Ditolak' && !rosak_(x) && x.fid === b.fid && x.tarikh === b.tarikh && b.mula < x.tamat && x.mula < b.tamat;
+    return x.id !== kecuali && x.status !== 'Ditolak' && !rosak_(x) && x.fid === b.fid && x.tarikh <= b.tarikhTamat && b.tarikh <= x.tarikhTamat && b.mula < x.tamat && x.mula < b.tamat;
   })[0];
 }
 
 function tempah_(p, admin) {
   const fas = fasiliti_(), senarai = tempahan_(fas), m = p.b || {};
   const b = {
-    fid: String(m.fid || ''), tarikh: tarikh_(String(m.tarikh || '')), mula: Number(m.mula), tamat: Number(m.tamat),
+    fid: String(m.fid || ''), tarikh: tarikh_(String(m.tarikh || '')), tarikhTamat: tarikh_(String(m.tarikhTamat || m.tarikh || '')), mula: Number(m.mula), tamat: Number(m.tamat),
     tujuan: teks_(m.tujuan, 100), nama: teks_(m.nama, 80), tel: teks_(m.tel, 20), catatan: teks_(m.catatan, 300)
   };
   let lama = null;
@@ -212,17 +215,17 @@ function tempah_(p, admin) {
     if (!admin && !b.tel) b.tel = lama.tel; // telefon tidak dihantar ke halaman awam, jadi kekalkan yang lama
   }
   const f = fas.filter(function (x) { return x.id === b.fid; })[0];
-  if (!f || !b.tarikh || !b.tujuan || !b.nama || (!lama && !b.tel) || b.mula % 30 !== 0 || b.tamat % 30 !== 0 || !(b.tamat > b.mula)) return { ok: false, ralat: 'input' };
+  if (!f || !b.tarikh || !b.tarikhTamat || b.tarikhTamat < b.tarikh || (Date.parse(b.tarikhTamat) - Date.parse(b.tarikh)) / 864e5 >= HAD_HARI || !b.tujuan || !b.nama || (!lama && !b.tel) || b.mula % 30 !== 0 || b.tamat % 30 !== 0 || !(b.tamat > b.mula)) return { ok: false, ralat: 'input' };
   if ((f.tutupSementara && !(lama && lama.fid === f.id)) || b.mula < f.buka || b.tamat > f.tutup) return { ok: false, ralat: 'tutup' };
   const kini = Utilities.formatDate(new Date(), ZON, 'yyyy-MM-dd HH:mm');
   if (b.tarikh + ' ' + jam_(b.mula) < kini) return { ok: false, ralat: 'lepas' };
   const k = cariTindih_(senarai, b, lama && lama.id);
-  if (k) return { ok: false, ralat: 'bertindih', dengan: { tujuan: k.tujuan, mula: k.mula, tamat: k.tamat, status: k.status } };
+  if (k) return { ok: false, ralat: 'bertindih', dengan: { tujuan: k.tujuan, tarikh: k.tarikh, tarikhTamat: k.tarikhTamat, mula: k.mula, tamat: k.tamat, status: k.status } };
 
   // Pindaan oleh pemohon perlu diluluskan semula.
   const status = admin && lama && lama.status === 'Diluluskan' ? 'Diluluskan' : 'Menunggu';
   const id = lama ? lama.id : 'T' + Utilities.getUuid().slice(0, 13), kod = lama ? lama.kod : kod_();
-  tulis_('Tempahan', lama && lama.baris, [id, f.id, f.nama, b.tarikh, jam_(b.mula), jam_(b.tamat), b.tujuan, b.nama, b.tel, status, lama ? lama.dibuat : kini, kini, kod, b.catatan]);
+  tulis_('Tempahan', lama && lama.baris, [id, f.id, f.nama, b.tarikh, jam_(b.mula), jam_(b.tamat), b.tujuan, b.nama, b.tel, status, lama ? lama.dibuat : kini, kini, kod, b.catatan, b.tarikhTamat]);
   return { ok: true, id: id, kod: kod, status: status };
 }
 
@@ -233,7 +236,7 @@ function tukarStatus_(p) {
   if (p.status !== 'Ditolak') {
     if (rosak_(b)) return { ok: false, ralat: 'input' };
     const k = cariTindih_(senarai, b, b.id); // slot mungkin sudah diambil selepas permohonan ini ditolak
-    if (k) return { ok: false, ralat: 'bertindih', dengan: { tujuan: k.tujuan, mula: k.mula, tamat: k.tamat, status: k.status } };
+    if (k) return { ok: false, ralat: 'bertindih', dengan: { tujuan: k.tujuan, tarikh: k.tarikh, tarikhTamat: k.tarikhTamat, mula: k.mula, tamat: k.tamat, status: k.status } };
   }
   setStatus_(b.baris, p.status);
   return { ok: true };
@@ -260,7 +263,7 @@ function simpanFasiliti_(p) {
   if (!nama || !(buka >= 0) || !(tutup <= 1440) || !(tutup > buka) || buka % 30 || tutup % 30) return { ok: false, ralat: 'input' };
   if (fas.some(function (x) { return x.nama.toLowerCase() === nama.toLowerCase() && x !== lama; })) return { ok: false, ralat: 'nama' };
   tulis_('Fasiliti', lama && lama.baris, [lama ? lama.id : 'F' + Utilities.getUuid().slice(0, 8), nama, teks_(m.lokasi, 60), Number(m.kapasiti) > 0 ? String(Math.floor(Number(m.kapasiti))) : '',
-    jam_(buka), jam_(tutup), teks_(m.pic, 80), teks_(m.picTel, 20), m.tutupSementara ? 'Tutup' : 'Aktif']);
+    jam_(buka), jam_(tutup), teks_(m.pic, 250), teks_(m.picTel, 80), m.tutupSementara ? 'Tutup' : 'Aktif']);
   return { ok: true };
 }
 

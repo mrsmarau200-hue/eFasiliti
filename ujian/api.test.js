@@ -44,6 +44,16 @@ test('status: menunggu memegang slot, ditolak membuka slot, hanya admin menukar'
   assert.equal(tukar(a.id, 'Diluluskan').ralat, 'bertindih', 'permohonan lama tidak boleh merampas slot');
   assert.equal(tukar(b.id, 'Lain').ralat, 'input'); assert.equal(s.tempah({ mula: 900, tamat: 960, tel: '' }).ralat, 'input');
 });
+test('tempahan dua hari menghalang kedua-dua hari, pada masa yang bertembung sahaja', () => {
+  const s = mula(), dua = { tarikh: '2099-05-31', tarikhTamat: '2099-06-01', mula: 480, tamat: 1320 }; assert.ok(s.tempah(dua).ok);
+  assert.equal(s.data().tempahan[0].tarikhTamat, '2099-06-01');
+  for (const tarikh of ['2099-05-31', '2099-06-01']) assert.equal(s.tempah({ tarikh }).ralat, 'bertindih');
+  assert.equal(s.tempah({ ...dua, tarikh: '2099-06-01', tarikhTamat: '2099-06-02' }).ralat, 'bertindih');
+  assert.equal(s.tempah({ ...dua, tarikh: '2099-05-30', tarikhTamat: '2099-06-02' }).ralat, 'bertindih');
+  for (const tarikh of ['2099-05-30', '2099-06-02']) assert.ok(s.tempah({ tarikh }).ok);
+  assert.ok(s.tempah({ tarikh: '2099-07-01', tarikhTamat: '2099-07-02', mula: 480, tamat: 600 }).ok); assert.ok(s.tempah({ tarikh: '2099-07-02' }).ok);
+  assert.equal(s.tempah({ tarikh: '2099-08-02', tarikhTamat: '2099-08-01' }).ralat, 'input'); assert.equal(s.tempah({ tarikh: '2099-08-01', tarikhTamat: '2099-08-15' }).ralat, 'input');
+});
 test('catatan disimpan, dipinda dan dihadkan', () => {
   const s = mula(), a = s.tempah({ catatan: 'LCD,\n2 pembesar suara' });
   assert.equal(s.data().tempahan[0].catatan, 'LCD, 2 pembesar suara');
