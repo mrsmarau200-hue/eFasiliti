@@ -54,7 +54,7 @@ main{padding:28px 32px 90px;max-width:1240px;width:100%}
 .orang{display:flex;gap:12px;align-items:center;margin-top:18px!important}.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(135deg,var(--g1),var(--g2));flex:none}.orang p{overflow-wrap:anywhere}
 .tapis{display:grid;grid-template-columns:180px minmax(0,260px) minmax(0,1fr);gap:10px;margin-bottom:16px}
 dialog{border:0;border-radius:14px;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:24px;overflow:auto}dialog::backdrop{background:#000a}dialog h2{margin-bottom:14px;overflow-wrap:anywhere;font-size:20px}
-.med{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}.med>.penuh{grid-column:1/-1}.med small{font-weight:400;color:var(--sub);font-size:14px}
+.med{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}.med>.penuh{grid-column:1/-1}.med small,.sebab small{font-weight:400;color:var(--sub);font-size:14px}
 .hasil{display:grid;gap:4px;margin-top:6px}.hasil button{text-align:left;font-weight:500;display:grid;padding:8px 12px}.hasil small{color:var(--sub);font-size:14px;overflow-wrap:anywhere}
 fieldset{border:1px solid var(--line);border-radius:8px;padding:6px 14px 10px;margin:0}legend{font-weight:600;font-size:15px;padding:0 6px}.chk{display:flex;align-items:center;gap:10px;font-weight:500;min-height:40px}.chk input{width:20px;min-height:20px;flex:none}
 dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px}dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere}
@@ -81,13 +81,13 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 <div id="v-dashboard" hidden><div class="lh"><div><h1>Dashboard</h1><p class="sub" id="hariini"></p></div></div>
 <div class="jubin" id="jubin"></div>
 <div class="dua"><div class="tin"><section class="kotak"><div class="lh"><h2>Menunggu kelulusan</h2><button id="semua1">Lihat semua</button></div><div id="tunggu"></div></section><section class="kotak"><h2 style="margin-bottom:16px">Tempahan 14 hari akan datang</h2><div class="lajur" id="lajur"></div><div class="hr" id="hr" aria-hidden="true"></div><p class="sub" id="lt" aria-live="polite"></p></section></div><div class="tin"><section class="kotak"><h2 style="margin-bottom:16px">Tempahan hari ini</h2><div id="hari"></div></section><section class="kotak"><h2>Tempahan mengikut tempat, 30 hari akan datang</h2><div id="bar"></div></section></div></div></div>
-<div id="v-permohonan" hidden><div class="lh"><h1>Tempahan</h1></div><div class="tapis"><select id="fst" aria-label="Status"><option value="">Semua status</option><option>Menunggu</option><option>Diluluskan</option><option>Ditolak</option></select><select id="ff" aria-label="Tempat"></select><input type="search" id="cari" placeholder="Cari nama, tujuan atau telefon" aria-label="Cari"></div><section class="kotak"><div id="senarai"></div><div class="row" id="hal" style="margin-top:14px" hidden><button id="hp">‹ Sebelum</button><span class="sub" id="ht"></span><button id="hn">Seterusnya ›</button></div></section></div>
+<div id="v-permohonan" hidden><div class="lh"><h1>Tempahan</h1></div><div class="tapis"><select id="fst" aria-label="Status"><option value="">Semua status</option><option>Menunggu</option><option>Diluluskan</option></select><select id="ff" aria-label="Tempat"></select><input type="search" id="cari" placeholder="Cari nama, tujuan atau telefon" aria-label="Cari"></div><section class="kotak"><div id="senarai"></div><div class="row" id="hal" style="margin-top:14px" hidden><button id="hp">‹ Sebelum</button><span class="sub" id="ht"></span><button id="hn">Seterusnya ›</button></div></section></div>
 <div id="v-fasiliti" hidden><div class="lh"><h1>Fasiliti</h1><button class="go" id="tf">Tambah fasiliti</button></div><div class="grid" id="gf"></div></div>
 <div id="v-pic" hidden><div class="lh"><div><h1>PIC</h1><p class="sub">PIC yang ada e-mel akan menerima e-mel bagi setiap tempahan di tempat jagaannya.</p></div><button class="go" id="tp">Tambah PIC</button></div><div class="grid" id="gp"></div></div>
 </main></div>
 <p class="msg" id="status" role="status" hidden></p>
 <dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate><h2 id="dt"></h2><div id="di"></div><p class="msg err" id="de" role="alert" style="margin-bottom:14px" hidden></p><div class="row" id="db"></div></form></dialog>
-<script src="kongsi.js?v=10"></script>
+<script src="kongsi.js?v=11"></script>
 <script>{
 let versi=0,fas=[],tempahan=[],pic=[],giliran=0,jamStatus,hal=0;
 const SEHAL=10,F=id=>fas.find(f=>f.id===id),namaF=b=>(F(b.fid)||{}).nama||'Fasiliti';
@@ -152,11 +152,10 @@ function dashboard(){const h=kini(),l=akan(),tg=l.filter(b=>b.status==='Menunggu
 $('semua1').onclick=()=>keSenarai('Menunggu');
 
 /* ---------- Tempahan ---------- */
-const statusTeks={Diluluskan:'diluluskan',Ditolak:'ditolak'};
-const tukar=(b,s,sebab)=>buat('status',{id:b.id,status:s,sebab},`Tempahan “${b.tujuan}” ${statusTeks[s]}.`);
+const tukar=b=>buat('status',{id:b.id,status:'Diluluskan'},`Tempahan “${b.tujuan}” diluluskan.`);
 function baris(b){const r=warna(el('div','li'),iF(b.fid)),a=el('div'),g=el('div','row'),n=el('p');n.append(el('b','',b.tujuan+' '),el('span','tag '+b.status,b.status));const t=el('p');t.append(el('i','tt'),namaF(b));a.append(n,t,el('p','sub',tarikhTeks(b,RINGKAS)+', '+julat(b.mula,b.tamat)),el('p','sub',[b.nama,b.tel].filter(Boolean).join(', ')));
   if(b.catatan)a.append(el('p','sub','Catatan: '+b.catatan));
-  if(admin&&b.status==='Menunggu')for(const[s,t,c]of[['Diluluskan','Luluskan','go'],['Ditolak','Tolak','bad']])g.append(btn(c,t,async()=>{for(const x of g.children)x.disabled=true;try{await tukar(b,s)}catch(e){status(ralatTeks(e),1);for(const x of g.children)x.disabled=false}}));
+  if(admin&&b.status==='Menunggu')g.append(btn('go','Luluskan',async()=>{for(const x of g.children)x.disabled=true;try{await tukar(b)}catch(e){status(ralatTeks(e),1);for(const x of g.children)x.disabled=false}}),btn('bad','Batalkan',()=>batalkan(b)));
   g.append(btn('','Lihat',()=>butir(b)));r.append(a,g);return r}
 function senarai(){const v=$('ff').value;$('ff').replaceChildren(...[{id:'',nama:'Semua tempat'},...fas].map(f=>{const o=el('option','',f.nama);o.value=f.id;return o}));if(F(v))$('ff').value=v;
   const q=$('cari').value.trim().toLowerCase(),s=$('fst').value,p=$('ff').value,l=akan().filter(b=>(!s||b.status===s)&&(!p||b.fid===p)&&(!q||[b.tujuan,b.nama,b.tel,namaF(b)].join(' ').toLowerCase().includes(q))),n=Math.max(1,Math.ceil(l.length/SEHAL));
@@ -169,7 +168,7 @@ const salah=t=>{$('de').hidden=!t;$('de').textContent=t||''};
 /** aksi: [teks, kelas, kerja, soalan sahkan?]. Kerja yang berjaya menutup dialog; ralat ditunjukkan di dalamnya. */
 function dialog(tajuk,isi,aksi,tutup='Batal'){$('dt').textContent=tajuk;$('di').replaceChildren(...isi);salah('');
   const R=$('db');R.replaceChildren(...aksi.map(([t,c,f,sah])=>{let pasti=!sah;const x=btn(c,t,async()=>{salah('');if(!pasti){pasti=true;x.textContent=sah;return}const asal=x.textContent;for(const y of R.children)y.disabled=true;x.textContent='Menyimpan…';
-      try{await f();$('dlg').close()}catch(e){salah(e instanceof Ralat?ralatTeks(e):e.message);x.textContent=sah?t:asal;pasti=!sah}for(const y of R.children)y.disabled=false});if(c==='go')x.type='submit';return x}),btn('',tutup,()=>$('dlg').close()));
+      try{if(await f()===true)return;$('dlg').close()}catch(e){salah(e instanceof Ralat?ralatTeks(e):e.message);x.textContent=sah?t:asal;pasti=!sah}for(const y of R.children)y.disabled=false});if(c==='go')x.type='submit';return x}),btn('',tutup,()=>$('dlg').close()));
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 $('df').onsubmit=e=>e.preventDefault(); // Enter menekan butang Simpan
 const medan=(t,id,v='',o={})=>{const a=el('label',o.penuh?'penuh':'',t),x=el('input');x.id=id;x.value=v??'';Object.assign(x,o.a||{});a.append(x);if(o.nota)a.append(el('small','',o.nota));return a};
@@ -177,8 +176,11 @@ const pilihJam=(t,id,a,b,v)=>{const l=el('label','',t),s=el('select');s.id=id;fo
 const tanda=(tajuk,l,kosong)=>{const s=el('fieldset','penuh');s.append(el('legend','',tajuk));if(!l.length)s.append(el('p','sub',kosong));for(const[v,t,c]of l){const a=el('label','chk'),x=el('input');x.type='checkbox';x.value=v;x.checked=c;a.append(x,t);s.append(a)}return s};
 const ditanda=s=>[...s.querySelectorAll('input:checked')].map(x=>x.value);
 function butir(b){const d=el('dl');butirDl(d,[['Status',b.status],['Tempat',namaF(b)],['Tarikh',tarikhTeks(b)],['Masa',julat(b.mula,b.tamat)],['Pemohon',b.nama],['Telefon',b.tel],['E-mel',b.emel],['Catatan',b.catatan],['PIC',picTeks(F(b.fid)).slice(5)]]);
-  const a=[],s=versi>=7?medan('Sebab (dihantar kepada pemohon)','sb','',{a:{maxLength:300},nota:'Wajib untuk membatalkan.'}):el('span'),sebab=()=>$('sb')?$('sb').value.trim()||undefined:undefined;s.style.marginBottom='16px';if(admin&&b.status!=='Diluluskan')a.push(['Luluskan','go',()=>tukar(b,'Diluluskan')]);if(admin&&b.status!=='Ditolak')a.push(['Tolak','bad',()=>tukar(b,'Ditolak',sebab())]);
-  if(b.tarikh>=kini())a.push(['Ubah','',()=>{location.href='./#ubah-'+b.id}]);a.push(['Batalkan','bad',()=>{if(versi>=7&&!sebab())throw Error('Isi sebab pembatalan dahulu.');return buat('batal',{id:b.id,sebab:sebab()},`Tempahan “${b.tujuan}” dibatalkan.`)},'Sahkan batal']);dialog(b.tujuan,[d,s],a,'Tutup')}
+  const a=[];if(admin&&b.status!=='Diluluskan')a.push(['Luluskan','go',()=>tukar(b)]);
+  if(b.tarikh>=kini())a.push(['Ubah','',()=>{location.href='./#ubah-'+b.id}]);a.push(['Batalkan','bad',()=>{batalkan(b);return true}]);dialog(b.tujuan,[d],a,'Tutup')}
+/** Sebab diminta selepas Batalkan ditekan, dan dihantar kepada pemohon. */
+function batalkan(b){const m=medan('Kenapa dibatalkan?','sb','',{a:{maxLength:300,placeholder:'Contoh: Dewan perlu digunakan segera untuk lawatan'},nota:'Sebab ini dihantar kepada pemohon melalui e-mel. Slot akan dibuka semula.'});m.style.marginBottom='16px';m.className='sebab';
+  dialog('Batalkan “'+b.tujuan+'”?',[el('p','sub',namaF(b)+', '+tarikhTeks(b,RINGKAS)+', '+julat(b.mula,b.tamat)+', '+b.nama),el('br'),m],[['Sahkan pembatalan','bad',()=>{const sebab=$('sb').value.trim();if(!sebab){$('sb').focus();throw Error('Isi sebab pembatalan dahulu.')}return buat('batal',{id:b.id,sebab},`Tempahan “${b.tujuan}” dibatalkan.`)}]],'Kembali');$('sb').focus()}
 
 /* ---------- Fasiliti ---------- */
 function borangF(f){const m=el('div','med'),ada=pecah(f&&f.pic),dalam=n=>ada.some(x=>sama(x,n)),s=tanda('PIC',pic.map(p=>[p.nama,p.nama+(p.emel?'':' (tiada e-mel)'),dalam(p.nama)]),'Belum ada PIC. Tambah di halaman PIC, kemudian pilih di sini.');

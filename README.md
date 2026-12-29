@@ -6,7 +6,7 @@ Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages,
 - Borang satu lajur: tempoh (1 hingga 4 jam, 1 atau 2 hari), tempat, tarikh, masa mula yang masih kosong, kemudian maklumat pemohon.
 - Halaman Status ada satu tab bagi setiap tempat. Halaman Kalendar menunjukkan sebulan, dan jadual masa bagi hari yang ditekan.
 - Siapa cepat dia dapat: permohonan yang menunggu atau diluluskan memegang slot. Slot dibuka semula jika permohonan ditolak atau dibatalkan.
-- Admin meluluskan atau menolak permohonan. Pindaan oleh pemohon perlu diluluskan semula.
+- Admin meluluskan atau membatalkan permohonan. Sebab wajib diisi semasa membatalkan dan dihantar kepada pemohon. Pindaan oleh pemohon perlu diluluskan semula.
 - Setiap fasiliti ada waktu buka dan tutup, serta seorang atau beberapa PIC. Maklumat PIC disimpan dalam helaian PIC; helaian Fasiliti merujuk nama PIC, diasingkan dengan `;`.
 - Staf terus menempah tanpa log masuk. Sesiapa yang ada pautan boleh melihat jadual, status, nama pemohon dan PIC; telefon dan e-mel pemohon hanya dilihat admin dan PIC yang menerima e-mel.
 - Halaman admin (`admin.html`) dilindungi kata laluan: dashboard, kelulusan, tambah atau padam fasiliti, serta tambah, ubah atau buang PIC dan tempat jagaannya.
