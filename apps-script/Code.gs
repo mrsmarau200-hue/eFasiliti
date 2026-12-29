@@ -8,7 +8,7 @@ const HELAIAN = {
   PIC: ['ID', 'Nama', 'Telefon', 'E-mel'],
   Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Pemohon', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan', 'Tarikh Tamat', 'E-mel']
 };
-const VERSI = 8;
+const VERSI = 9;
 const HALAMAN = 'https://mrsmarau200-hue.github.io/eFasiliti/'; // pautan dalam e-mel kepada PIC
 const HAD_HARI = 14; // tempoh paling panjang bagi satu permohonan
 const TEMPOH_ADMIN = 12 * 36e5;
@@ -63,6 +63,7 @@ function doPost(e) {
     if (p.aksi === 'tetapKata') return balas_(kunci_(function () { return tetapKata_(p); }));
     if (p.aksi === 'kodPic') return balas_(kodPic_(p));
     if (p.aksi === 'masukPic') return balas_(kunci_(function () { return masukPic_(p); }));
+    if (p.aksi === 'tetapKataPic') return balas_(kunci_(function () { return tetapKataPic_(p); }));
     // Tempahan terbuka tanpa log masuk. Token hanya untuk admin dan PIC.
     const sesi = p.token ? sesi_(p.token) : null, admin = !!sesi && sesi.jenis === 'admin';
     if (p.token && !sesi) return balas_({ ok: false, ralat: 'token' });
@@ -167,7 +168,7 @@ function tokenBaharu_() {
   return { ok: true, token: 'admin.' + tamat + '.' + tanda_('admin', tamat) };
 }
 
-/* Log masuk PIC: kod sekali guna ke e-mel yang didaftarkan admin. PIC hanya boleh mengurus tempahan di tempat jagaannya. */
+/* Log masuk PIC: e-mel dan kata laluan sendiri, ditetapkan dengan kod sekali guna ke e-mel yang didaftarkan admin. PIC hanya boleh mengurus tempahan di tempat jagaannya. */
 function kodPic_(p) {
   const c = CacheService.getScriptCache(), emel = teks_(p.emel, 120);
   if (!sahEmel_(emel)) return { ok: false, ralat: 'emel' };
@@ -183,24 +184,46 @@ function kodPic_(p) {
     return { ok: true, d: d, kod: kod };
   });
   if (!r.ok) return r;
-  if (r.kod && !hantarEmel_(r.d.emel, 'Kod masuk PIC eFasiliti', 'Salam ' + r.d.nama + ',\n\nKod anda: ' + r.kod + '\n\nMasukkan kod ini di halaman eFasiliti untuk mengurus tempahan di tempat jagaan anda. Kod sah selama ' + KOD_LUPA.minit + ' minit dan boleh digunakan sekali sahaja.\n\nJika anda tidak meminta kod ini, abaikan e-mel ini.')) c.remove('pic_' + r.d.id);
+  if (r.kod && !hantarEmel_(r.d.emel, 'Kod kata laluan PIC eFasiliti', 'Salam ' + r.d.nama + ',\n\nKod anda: ' + r.kod + '\n\nMasukkan kod ini di halaman eFasiliti untuk menetapkan kata laluan baharu. Selepas itu, guna e-mel dan kata laluan untuk mengurus tempahan di tempat jagaan anda. Kod sah selama ' + KOD_LUPA.minit + ' minit dan boleh digunakan sekali sahaja.\n\nJika anda tidak meminta kod ini, abaikan e-mel ini.')) c.remove('pic_' + r.d.id);
   return { ok: true }; // jawapan sentiasa sama supaya e-mel PIC tidak boleh diteka
 }
-function masukPic_(p) {
-  const c = CacheService.getScriptCache(), d = picEmel_(teks_(p.emel, 120)), kk = d && 'pic_' + d.id, simpanan = d && c.get(kk);
+function tetapKataPic_(p) {
+  const c = CacheService.getScriptCache(), kata = String(p.kata || '').trim(), d = picEmel_(teks_(p.emel, 120)), kk = d && 'pic_' + d.id, simpanan = d && c.get(kk);
+  if (kata.length < KATA_MIN || kata.length > 200) return { ok: false, ralat: 'pendek' };
   if (!simpanan) return { ok: false, ralat: 'kodSalah' };
   const cuba = Number(c.get(kk + '_cuba') || 0) + 1, b = simpanan.split(':');
   if (cincang_(b[0], String(p.kod || '').trim().toUpperCase().slice(0, 20)) !== b[1]) {
     if (cuba >= KOD_LUPA.cubaan) c.remove(kk); else c.put(kk + '_cuba', String(cuba), KOD_LUPA.minit * 60);
     return { ok: false, ralat: 'kodSalah' };
   }
+  simpanKata_(jenisPic_(d.emel), kata);
   c.remove(kk);
+  c.remove('gagal_' + kk);
+  return tokenPic_(d);
+}
+/** Jawapan sama bagi e-mel yang tidak dikenali, kata laluan yang belum ditetapkan dan kata laluan yang salah. */
+function masukPic_(p) {
+  const c = CacheService.getScriptCache(), d = picEmel_(teks_(p.emel, 120)), kk = d && 'gagal_pic_' + d.id, gagal = d ? Number(c.get(kk) || 0) : 0;
+  if (gagal >= 20) return { ok: false, ralat: 'dikunci' };
+  const b = String(d && PropertiesService.getScriptProperties().getProperty('kata_' + jenisPic_(d.emel)) || '-:-').split(':');
+  if (cincang_(b[0], String(p.kata || '').trim().slice(0, 200)) !== b[1]) {
+    if (d) c.put(kk, String(gagal + 1), 600);
+    return { ok: false, ralat: 'kataPic' };
+  }
+  return tokenPic_(d);
+}
+function tokenPic_(d) {
   const tamat = Date.now() + TEMPOH_ADMIN;
   return { ok: true, token: 'pic:' + d.id + '.' + tamat + '.' + tandaPic_(d, tamat) };
 }
+function jenisPic_(emel) { return 'pic_' + emel.toLowerCase(); }
+/** Kata laluan dibuang apabila tiada lagi PIC yang menggunakan e-mel itu. */
+function buangKataPic_(emel) {
+  if (emel && !picEmel_(emel)) PropertiesService.getScriptProperties().deleteProperty('kata_' + jenisPic_(emel));
+}
 function picEmel_(emel) { return emel && direktori_().filter(function (d) { return sahEmel_(d.emel) && samaNama_(d.emel, emel); })[0]; }
-/** E-mel PIC ialah sebahagian tandatangan: menukar e-mel atau membuang PIC menamatkan sesinya. */
-function tandaPic_(d, tamat) { return tanda_('pic', d.id + '|' + d.emel.toLowerCase() + '|' + tamat); }
+/** E-mel dan hash kata laluan ialah sebahagian tandatangan: menukar salah satunya, atau membuang PIC, menamatkan sesinya. */
+function tandaPic_(d, tamat) { return tanda_(jenisPic_(d.emel), d.id + '|' + d.emel.toLowerCase() + '|' + tamat); }
 /** { jenis: 'admin' } atau { jenis: 'pic', nama, tempat: [ID fasiliti] }, atau null jika token tidak sah. */
 function sesi_(t) {
   if (semakToken_(t)) return { jenis: 'admin' };
@@ -309,11 +332,13 @@ function data_(p, sesi) {
   const admin = !!sesi && sesi.jenis === 'admin';
   const kini = Utilities.formatDate(new Date(), ZON, 'yyyy-MM-dd'), t = tarikh_(String(p.tarikh || '')), fas = fasiliti_(), semua = tempahan_(fas), wujud = {};
   fas.forEach(function (f) { wujud[f.id] = true; });
+  // Dashboard PIC meminta tempat jagaannya sahaja. Borang awam masih perlukan jadual semua tempat.
+  const nampak = function (fid) { return !p.jagaan || urus_(sesi, fid); };
   const awal = t ? t.slice(0, 8) + '01' : kini, dari = awal < kini ? awal : kini; // kalendar perlukan seluruh bulan yang dibuka
   return {
     ok: true, admin: admin, sesi: sesi || undefined, hari: kini, versi: VERSI,
-    fasiliti: fas.map(function (f) { const c = Object.assign({}, f); delete c.baris; return c; }),
-    tempahan: semua.filter(function (b) { return !rosak_(b) && wujud[b.fid] && b.tarikhTamat >= dari; })
+    fasiliti: fas.filter(function (f) { return nampak(f.id); }).map(function (f) { const c = Object.assign({}, f); delete c.baris; return c; }),
+    tempahan: semua.filter(function (b) { return !rosak_(b) && wujud[b.fid] && nampak(b.fid) && b.tarikhTamat >= dari; })
       .map(function (b) { const c = Object.assign({}, b); delete c.baris; delete c.kod; delete c.dibuat; if (!urus_(sesi, b.fid)) { delete c.tel; delete c.emel; } return c; }),
     rosak: admin ? semua.filter(function (b) { return b.status !== 'Ditolak' && (rosak_(b) || (!wujud[b.fid] && b.tarikhTamat >= kini)); }).map(function (b) { return b.baris; }) : [],
     pic: admin ? semuaPic_(fas).map(function (d) { return { id: d.id, nama: d.nama, tel: d.tel, emel: d.emel }; }) : undefined,
@@ -426,6 +451,7 @@ function simpanPic_(p) {
   if (semua.some(function (x) { return x !== lama && samaNama_(x.nama, nama); })) return { ok: false, ralat: 'nama' };
   if (!SpreadsheetApp.getActive().getSheetByName('PIC')) siapkan_(SpreadsheetApp.getActive(), 'PIC');
   tulis_('PIC', lama && lama.baris, [lama && lama.baris ? lama.id : 'P' + Utilities.getUuid().slice(0, 8), nama, tel, emel]);
+  if (lama && lama.emel !== emel) buangKataPic_(lama.emel);
   tetapkanPic_(fas, lama ? lama.nama : nama, nama, m.fasiliti);
   return { ok: true };
 }
@@ -434,6 +460,7 @@ function padamPic_(p) {
   if (!d) return { ok: true };
   tetapkanPic_(fas, d.nama, d.nama, []);
   if (d.baris) helaian_('PIC').deleteRow(d.baris);
+  buangKataPic_(d.emel);
   return { ok: true };
 }
 /** Letak PIC pada tempat yang dipilih sahaja, dan buang daripada tempat lain. Susunan PIC lain dikekalkan. */

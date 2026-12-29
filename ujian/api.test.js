@@ -167,14 +167,15 @@ test('e-mel pemohon: pengesahan, keputusan, tidak didedahkan, tidak wajib di pel
 });
 
 test('PIC: masuk dengan kod e-mel, urus tempat jagaan sahaja, pemohon dimaklumkan', () => {
-  const s = mula(), u = urus(s), h = (aksi, token, o = {}) => s.hantar({ aksi, token, ...o }), e = 'ali@contoh.my';
+  const s = mula(), u = urus(s), h = (aksi, token, o = {}) => s.hantar({ aksi, token, ...o }), e = 'ali@contoh.my', KP = 'KataPic#2027x';
   u.pic({ nama: 'Amir', emel: 'amir@contoh.my', fasiliti: [s.dewan.id] }); u.pic({ nama: 'Siti', emel: 'siti@contoh.my', fasiliti: [s.bilik.id] });
-  const masuk = emel => { s.emel.length = 0; assert.deepEqual(h('kodPic', undefined, { emel }), { ok: true }); return h('masukPic', undefined, { emel, kod: /Kod anda: (\w{6})/.exec(s.emel[0].body)[1] }).token; };
+  const masuk = emel => { s.emel.length = 0; assert.deepEqual(h('kodPic', undefined, { emel }), { ok: true }); const r = h('tetapKataPic', undefined, { emel, kod: /Kod anda: (\w{6})/.exec(s.emel[0].body)[1], kata: KP }); assert.ok(r.ok); return h('masukPic', undefined, { emel, kata: KP }).token; };
   assert.deepEqual(h('kodPic', undefined, { emel: 'lain@contoh.my' }), { ok: true }, 'tidak mendedahkan siapa PIC'); assert.equal(s.emel.length, 0);
-  assert.equal(h('masukPic', undefined, { emel: 'lain@contoh.my', kod: 'AAAAAA' }).ralat, 'kodSalah');
-  const t = masuk('AMIR@contoh.my'), t2 = masuk('siti@contoh.my'); assert.ok(t && t2); assert.equal(h('masukPic', undefined, { emel: 'amir@contoh.my', kod: '' }).ralat, 'kodSalah', 'kod sekali guna');
+  assert.equal(h('tetapKataPic', undefined, { emel: 'lain@contoh.my', kod: 'AAAAAA', kata: KP }).ralat, 'kodSalah');
+  const t = masuk('AMIR@contoh.my'), t2 = masuk('siti@contoh.my'); assert.ok(t && t2); assert.equal(h('tetapKataPic', undefined, { emel: 'amir@contoh.my', kod: '', kata: KP }).ralat, 'kodSalah', 'kod sekali guna');
   const a = s.tempah({ emel: e }), b = s.tempah({ fid: s.bilik.id, emel: e }), asal = { fid: s.dewan.id, tarikh: T, mula: 600, tamat: 720, tujuan: 'Uji', nama: 'Ali' };
   const d = h('data', t, { tarikh: T }); assert.equal(d.admin, false); assert.deepEqual(d.sesi, { jenis: 'pic', nama: 'Amir', tempat: [s.dewan.id] }); assert.deepEqual(d.tempahan.map(x => 'tel' in x), [true, false]); assert.ok(!('pic' in d));
+  const j = h('data', t, { tarikh: T, jagaan: true }); assert.deepEqual([j.fasiliti.map(f => f.id), j.tempahan.map(x => x.id)], [[s.dewan.id], [a.id]]); assert.equal(h('data', s.admin, { tarikh: T, jagaan: true }).tempahan.length, 2); assert.equal(h('data', undefined, { tarikh: T, jagaan: true }).tempahan.length, 0);
   for (const [aksi, o] of [['status', { id: a.id, status: 'Diluluskan' }], ['fasiliti', { f: {} }], ['pic', { pic: {} }], ['padamPic', {}], ['padamFasiliti', { id: s.dewan.id }], ['ujiEmel', {}]]) assert.equal(h(aksi, t, o).ralat, 'kebenaran');
   assert.equal(h('batal', t, { id: b.id }).ralat, 'kebenaran'); assert.equal(h('tempah', t2, { id: a.id, b: { ...asal, mula: 900, tamat: 960 } }).ralat, 'kebenaran');
   h('status', s.admin, { id: a.id, status: 'Diluluskan' }); s.emel.length = 0;
@@ -193,4 +194,17 @@ test('senarai staf hanya untuk admin, tanpa lajur lain', () => {
   s.g.SpreadsheetApp.getActive().insertSheet('Staf').sel.splice(0, 1, ['Nama', 'No gaji', 'Jawatan', 'Emel', 'Telefon'], ['ALI BIN ABU', '123', 'GURU', 'ali@contoh.my', '555-0101'], ['', '', '', '', '']);
   assert.deepEqual(h(s.admin).staf, [{ nama: 'ALI BIN ABU', jawatan: 'GURU', emel: 'ali@contoh.my', tel: '555-0101' }]);
   assert.equal(h().ralat, 'kebenaran'); assert.ok(!JSON.stringify(s.data(s.admin)).includes('ALI BIN ABU'));
+});
+
+test('kata laluan PIC: sendiri-sendiri, dikunci, tamat bila ditukar atau PIC dibuang', () => {
+  const s = mula(), u = urus(s), h = (aksi, o = {}, token) => s.hantar({ aksi, token, ...o }), A = 'a@contoh.my', B = 'b@contoh.my';
+  u.pic({ nama: 'A', emel: A, fasiliti: [s.dewan.id] }); u.pic({ nama: 'B', emel: B, fasiliti: [s.bilik.id] });
+  const kod = emel => { s.emel.length = 0; h('kodPic', { emel }); return /Kod anda: (\w{6})/.exec(s.emel[0].body)[1]; }, masuk = (emel, kata) => h('masukPic', { emel, kata });
+  for (const [e, k] of [[A, ''], [A, '-'], ['x@contoh.my', 'x']]) assert.equal(masuk(e, k).ralat, 'kataPic');
+  const k = kod(A); assert.equal(h('tetapKataPic', { emel: A, kod: k, kata: 'pendek' }).ralat, 'pendek'); assert.equal(h('tetapKataPic', { emel: B, kod: k, kata: 'KataLaluan#1' }).ralat, 'kodSalah');
+  const t = h('tetapKataPic', { emel: A, kod: k, kata: 'KataLaluan#1' }).token; assert.equal(h('data', {}, t).sesi.nama, 'A'); assert.ok(masuk('A@Contoh.my', 'KataLaluan#1').ok);
+  assert.equal(masuk(B, 'KataLaluan#1').ralat, 'kataPic'); assert.equal(h('masuk', { kata: 'KataLaluan#1' }).ralat, 'kata', 'kata laluan PIC bukan kata laluan admin');
+  for (let i = 0; i < 20; i++) masuk(A, 'x'); assert.equal(masuk(A, 'KataLaluan#1').ralat, 'dikunci');
+  assert.ok(h('tetapKataPic', { emel: A, kod: kod(A), kata: 'KataLaluan#2' }).ok); assert.equal(h('data', {}, t).ralat, 'token'); const t2 = masuk(A, 'KataLaluan#2').token; assert.ok(t2);
+  u.padamPic({ id: s.data(s.admin).pic[0].id }); assert.equal(h('data', {}, t2).ralat, 'token'); u.pic({ nama: 'A', emel: A, fasiliti: [] }); assert.equal(masuk(A, 'KataLaluan#2').ralat, 'kataPic', 'mesti ditetapkan semula');
 });

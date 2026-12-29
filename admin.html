@@ -63,8 +63,9 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 @media(max-width:480px){.kaki{gap:0}.kaki a,.kaki button{font-size:14px;padding:8px 6px}.kaki svg{display:none}.jenama img{height:36px}.jenama{padding:0;font-size:14px;gap:8px}.med{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <div id="masuk"><form id="pintu" class="kadm"><img src="logo.png" alt="Logo MRSM"><h1>Admin eFasiliti</h1><p class="sub" id="tunggu0" style="text-align:center" hidden>Memuatkan…</p><div id="kp" style="display:grid;gap:16px"><label>Kata laluan admin<input id="kata" type="password" autocomplete="current-password" required></label><p class="msg err" id="pe" role="alert" hidden></p><button class="go" id="pm">Masuk</button><button type="button" class="pautan" id="lupa">Lupa atau belum ada kata laluan?</button><button type="button" id="kepic">Masuk sebagai PIC</button></div><a href="./">Kembali ke borang tempahan</a></form>
-<form id="mpic" class="kadm" hidden><img src="logo.png" alt="Logo MRSM"><h1>Masuk sebagai PIC</h1><p class="sub" id="qn" role="status">Isi e-mel yang didaftarkan oleh admin. Kod masuk akan dihantar ke situ.</p><label>E-mel<input id="qe" type="email" autocomplete="email" maxlength="120"></label><label id="q2" hidden>Kod dalam e-mel<input id="qk" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" style="text-transform:uppercase"></label><p class="msg err" id="qr" role="alert" hidden></p><button class="go" id="qm">Hantar kod</button><button type="button" class="pautan" id="qu" hidden>Guna e-mel lain atau minta kod baharu</button><button type="button" class="pautan" id="qb">Kembali ke log masuk admin</button></form>
+<form id="mpic" class="kadm" hidden><img src="logo.png" alt="Logo MRSM"><h1>Masuk sebagai PIC</h1><label>E-mel<input id="qe" type="email" autocomplete="username" maxlength="120"></label><label>Kata laluan<input id="qk" type="password" autocomplete="current-password" maxlength="200"></label><p class="msg err" id="qr" role="alert" hidden></p><button class="go" id="qm">Masuk</button><button type="button" class="pautan" id="qu">Lupa atau belum ada kata laluan?</button><button type="button" class="pautan" id="qb">Kembali ke log masuk admin</button></form>
 <form id="reset" class="kadm" hidden><img src="logo.png" alt="Logo MRSM"><h1>Tetapkan kata laluan</h1><p class="sub" id="rn" role="status">Kod akan dihantar ke e-mel akaun Google pemilik Google Sheet ini.</p>
+<label id="r1" hidden>E-mel<input id="rx" type="email" autocomplete="username" maxlength="120"></label>
 <div id="r2" style="display:grid;gap:16px" hidden><label>Kod dalam e-mel<input id="rk" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" style="text-transform:uppercase"></label><label>Kata laluan baharu<input id="rp" type="password" autocomplete="new-password" maxlength="200" aria-describedby="rh"></label><p class="sub" id="rh" style="margin-top:-10px">Sekurang-kurangnya 12 aksara.</p><label>Ulang kata laluan baharu<input id="rq" type="password" autocomplete="new-password" maxlength="200"></label></div>
 <p class="msg err" id="re" role="alert" hidden></p><button class="go" id="rm">Hantar kod</button><button type="button" class="pautan" id="ru" hidden>Minta kod baharu</button><button type="button" class="pautan" id="rb">Kembali ke log masuk</button></form></div>
 <div id="app" hidden>
@@ -86,7 +87,7 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 </main></div>
 <p class="msg" id="status" role="status" hidden></p>
 <dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate><h2 id="dt"></h2><div id="di"></div><p class="msg err" id="de" role="alert" style="margin-bottom:14px" hidden></p><div class="row" id="db"></div></form></dialog>
-<script src="kongsi.js?v=8"></script>
+<script src="kongsi.js?v=9"></script>
 <script>{
 let versi=0,fas=[],tempahan=[],pic=[],giliran=0,jamStatus,hal=0;
 const SEHAL=10,F=id=>fas.find(f=>f.id===id),namaF=b=>(F(b.fid)||{}).nama||'Fasiliti';
@@ -97,7 +98,7 @@ const iF=id=>fas.findIndex(f=>f.id===id),pecah=s=>(s||'').split(';').map(x=>x.tr
 function status(t,e){clearTimeout(jamStatus);const s=$('status');s.hidden=!t;s.className='msg'+(e?' err':'');s.textContent=t||'';if(t)jamStatus=setTimeout(()=>status(''),e?9000:5000)}
 
 /* ---------- Data ---------- */
-async function muat(){const g=++giliran,j=await api('data',{tarikh:kini().slice(0,8)+'01'});if(g!==giliran)return;setSesi(j);if(!sesi){lupaAdmin();return pintu()}
+async function muat(){const g=++giliran,j=await api('data',{tarikh:kini().slice(0,8)+'01',jagaan:true});if(g!==giliran)return;setSesi(j);if(!sesi){lupaAdmin();return pintu()}
   if(!(j.versi>=4)){lupaAdmin();pintu();throw new Ralat('lama')}
   versi=j.versi;fas=j.fasiliti;tempahan=j.tempahan;pic=j.pic||[];
   if(!admin){fas=fas.filter(f=>sesi.tempat.includes(f.id));tempahan=tempahan.filter(bolehUrus)}
@@ -112,23 +113,21 @@ $('pintu').onsubmit=async e=>{e.preventDefault();$('pm').disabled=true;$('pm').t
   catch(x){$('pe').hidden=false;$('pe').textContent={kata:'Kata laluan salah.',dikunci:'Terlalu banyak percubaan. Cuba lagi selepas 10 minit.',belum:'Kata laluan belum ditetapkan. Tekan pautan di bawah untuk menetapkannya.'}[x.kod]||ralatTeks(x)}
   $('pm').disabled=false;$('pm').textContent='Masuk'};
 // Lupa kata laluan: langkah 1 menghantar kod, langkah 2 menetapkan kata laluan. Boleh juga digunakan untuk kali pertama.
-const NOTA=$('rn').textContent;
-function skrinReset(l){$('pintu').hidden=!!l;$('reset').hidden=!l;$('r2').hidden=$('ru').hidden=l!==2;$('rm').textContent=l===2?'Simpan dan masuk':'Hantar kod';$('re').hidden=true;if(l===1)$('rn').textContent=NOTA;if(!l)for(const k of['rk','rp','rq'])$(k).value='';$(l===2?'rk':l?'rm':'kata').focus()}
+const NOTA=$('rn').textContent;let picR=false;
+function skrinReset(l,p=picR){picR=p;$('pintu').hidden=!!l||p;$('mpic').hidden=!!l||!p;$('r1').hidden=!p;$('rx').readOnly=l===2;$('reset').hidden=!l;$('r2').hidden=$('ru').hidden=l!==2;$('rm').textContent=l===2?'Simpan dan masuk':'Hantar kod';$('re').hidden=true;if(l===1)$('rn').textContent=p?'Isi e-mel yang didaftarkan oleh admin. Kod akan dihantar ke situ.':NOTA;if(!l)for(const k of['rk','rp','rq'])$(k).value='';$(l===2?'rk':l?p?'rx':'rm':p?'qe':'kata').focus()}
 const ralatR=t=>{$('re').hidden=false;$('re').textContent=t};
-async function mintaKod(){const j=await api('lupa');skrinReset(2);$('rn').textContent=j.sudah?'Kod sudah dihantar sebelum ini dan masih sah. Semak e-mel, termasuk folder Spam.':'Kod sudah dihantar. Semak e-mel, termasuk folder Spam. Kod sah selama 10 minit.'}
+async function mintaKod(){if(picR){const emel=$('rx').value.trim();if(!emel)throw new Ralat('emel');await api('kodPic',{emel});skrinReset(2);$('rn').textContent='Jika e-mel ini didaftarkan sebagai PIC, kod sudah dihantar. Semak juga folder Spam. Kod sah selama 10 minit, dan kod baharu hanya dihantar selepas itu.';return}const j=await api('lupa');skrinReset(2);$('rn').textContent=j.sudah?'Kod sudah dihantar sebelum ini dan masih sah. Semak e-mel, termasuk folder Spam.':'Kod sudah dihantar. Semak e-mel, termasuk folder Spam. Kod sah selama 10 minit.'}
 async function kerjaR(f,teks){const M=$('rm'),t=M.textContent;$('re').hidden=true;M.disabled=$('ru').disabled=true;M.textContent=teks;let e;try{await f()}catch(x){e=x}if(M.textContent===teks)M.textContent=t;M.disabled=$('ru').disabled=false;if(e)ralatR(ralatTeks(e))}
-// Log masuk PIC: e-mel, kemudian kod sekali guna.
-const NOTAQ=$('qn').textContent;
-function skrinPic(l){$('pintu').hidden=!!l;$('mpic').hidden=!l;$('q2').hidden=$('qu').hidden=l!==2;$('qe').readOnly=l===2;$('qm').textContent=l===2?'Masuk':'Hantar kod';$('qr').hidden=true;$('qk').value='';$('qn').textContent=l===2?'Jika e-mel ini didaftarkan sebagai PIC, kod sudah dihantar. Semak juga folder Spam. Kod sah selama 10 minit.':NOTAQ;$(l===2?'qk':l?'qe':'kata').focus()}
-$('kepic').onclick=$('qu').onclick=()=>skrinPic(1);$('qb').onclick=()=>skrinPic(0);
-$('mpic').onsubmit=async e=>{e.preventDefault();const M=$('qm'),dua=!$('q2').hidden,emel=$('qe').value.trim(),salahQ=t=>{$('qr').hidden=false;$('qr').textContent=t};if(M.disabled)return;$('qr').hidden=true;if(!emel)return salahQ('Isi e-mel anda.');if(dua&&!$('qk').value.trim())return salahQ('Isi kod daripada e-mel.');
-  M.disabled=true;M.textContent=dua?'Menyemak…':'Menghantar…';
-  try{if(!dua){await api('kodPic',{emel});skrinPic(2)}else{const j=await api('masukPic',{emel,kod:$('qk').value.trim()});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}skrinPic(0);await muat()}}catch(x){salahQ(x.kod==='kodSalah'?'Kod salah atau sudah tamat. Semak e-mel, atau minta kod baharu.':ralatTeks(x))}
-  M.disabled=false;M.textContent=$('q2').hidden?'Hantar kod':'Masuk'};
-$('lupa').onclick=()=>skrinReset(1);$('rb').onclick=()=>skrinReset(0);$('ru').onclick=()=>kerjaR(mintaKod,'Menghantar…');
+// Log masuk PIC: e-mel dan kata laluan sendiri.
+$('kepic').onclick=()=>{$('pintu').hidden=true;$('mpic').hidden=false;$('qr').hidden=true;$('qe').focus()};
+$('qb').onclick=()=>{$('mpic').hidden=true;$('pintu').hidden=false;$('qk').value='';$('kata').focus()};
+$('mpic').onsubmit=async e=>{e.preventDefault();const M=$('qm'),emel=$('qe').value.trim(),kata=$('qk').value,salahQ=t=>{$('qr').hidden=false;$('qr').textContent=t};if(M.disabled)return;$('qr').hidden=true;if(!emel||!kata.trim())return salahQ('Isi e-mel dan kata laluan.');
+  M.disabled=true;M.textContent='Menyemak…';try{const j=await api('masukPic',{emel,kata});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}$('qk').value='';await muat()}catch(x){salahQ(ralatTeks(x))}M.disabled=false;M.textContent='Masuk'};
+$('qu').onclick=()=>{$('rx').value=$('qe').value.trim();skrinReset(1,true)};
+$('lupa').onclick=()=>skrinReset(1,false);$('rb').onclick=()=>skrinReset(0);$('ru').onclick=()=>kerjaR(mintaKod,'Menghantar…');
 $('reset').onsubmit=e=>{e.preventDefault();if($('rm').disabled)return;if($('r2').hidden)return kerjaR(mintaKod,'Menghantar…');
   const kod=$('rk').value.trim(),kata=$('rp').value.trim();if(!kod)return ralatR('Isi kod daripada e-mel.');if(kata.length<12)return ralatR('Kata laluan mesti sekurang-kurangnya 12 aksara.');if(kata!==$('rq').value.trim())return ralatR('Kedua-dua kata laluan tidak sama.');
-  kerjaR(async()=>{const j=await api('tetapKata',{kod,kata});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}skrinReset(0);$('pe').hidden=true;await muat();status('Kata laluan baharu disimpan.')},'Menyimpan…')};
+  kerjaR(async()=>{const j=await api(picR?'tetapKataPic':'tetapKata',{kod,kata,emel:picR?$('rx').value.trim():undefined});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}skrinReset(0);$('pe').hidden=true;await muat();status('Kata laluan baharu disimpan.')},'Menyimpan…')};
 $('keluar').onclick=()=>{lupaAdmin();giliran++;fas=tempahan=pic=[];staf=null;pintu();$('kata').focus()};
 const akan=()=>tempahan.filter(b=>akhir(b)>kini()||(akhir(b)===kini()&&b.tamat>minitKini())).sort((a,b)=>a.tarikh.localeCompare(b.tarikh)||a.mula-b.mula);
 const padaHari=t=>tempahan.filter(b=>b.status!=='Ditolak'&&b.tarikh<=t&&akhir(b)>=t).sort((a,b)=>a.mula-b.mula);
@@ -141,7 +140,7 @@ const ikon=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','sv
 const keSenarai=(s='')=>{$('fst').value=s;$('ff').value='';$('cari').value='';hal=0;senarai();location.hash='permohonan'};
 function dashboard(){const h=kini(),l=akan(),tg=l.filter(b=>b.status==='Menunggu'),hi=padaHari(h),sah=l.filter(b=>b.status!=='Ditolak');
   const bi=sah.filter(b=>b.tarikh<=tambah(h,29)),t7=sah.filter(b=>b.tarikh<=tambah(h,6));
-  $('hariini').textContent=cantik(h);$('nt').hidden=!tg.length;$('nt').textContent=tg.length;
+  $('hariini').textContent=cantik(h)+(admin||!fas.length?'':'. Tempat jagaan: '+fas.map(f=>f.nama).join(', '));$('nt').hidden=!tg.length;$('nt').textContent=tg.length;
   $('jubin').replaceChildren(...[['j1',tg.length,'Menunggu kelulusan','jam',()=>keSenarai('Menunggu')],['j2',hi.length,'Tempahan hari ini','cal',()=>$('hari').scrollIntoView({behavior:'smooth',block:'center'})],['j3',t7.length,'Dalam 7 hari ini','lj',()=>keSenarai()],['j4',sah.filter(b=>b.status==='Diluluskan').length,'Diluluskan akan datang','ok',()=>keSenarai('Diluluskan')]].map(([c,n,t,i,f])=>{const b=btn(c,null,f);b.append(el('b','',n),ikon(IKON[i]),el('span','',t));return b}));
   $('tunggu').replaceChildren(...tg.slice(0,5).map(b=>baris(b)));if(!tg.length)$('tunggu').append(el('p','sub','Tiada permohonan yang menunggu.'));
   $('hari').replaceChildren(...hi.map(b=>baris(b)));if(!hi.length)$('hari').append(el('p','sub','Tiada tempahan hari ini.'));
