@@ -136,3 +136,18 @@ test('kegagalan e-mel tidak menggagalkan tempahan dan dilaporkan kepada admin', 
   s.g.emelRosak = true; assert.ok(s.tempah({}).ok); assert.match(s.data(s.admin).emelGagal, /Kebenaran/); assert.equal(u.uji({ id }).ralat, 'emelGagal');
   s.g.emelRosak = false; assert.ok(u.uji({ id }).ok); assert.equal(s.data(s.admin).emelGagal, '');
 });
+
+test('lupa kata laluan: kod ke e-mel pemilik, sekali guna, had cubaan, kali pertama', () => {
+  const x = tiruan(), h = (aksi, o = {}) => x.hantar({ aksi, ...o }), kodE = () => /Kod anda: (\w{6})/.exec(x.emel.at(-1).body)[1], BARU = 'KataBaharu#2027';
+  assert.equal(h('masuk', { kata: 'x' }).ralat, 'belum'); assert.equal(h('tetapKata', { kod: 'AAAAAA', kata: BARU }).ralat, 'kodTamat');
+  assert.deepEqual(h('lupa'), { ok: true }, 'kod dan e-mel tidak didedahkan'); assert.equal(x.emel[0].to, 'pemilik@contoh.my');
+  assert.deepEqual(h('lupa'), { ok: true, sudah: true }); assert.equal(x.emel.length, 1); assert.ok(!JSON.stringify(x.cache).includes(kodE()));
+  assert.equal(h('tetapKata', { kod: kodE(), kata: 'pendek' }).ralat, 'pendek'); assert.equal(h('tetapKata', { kod: 'AAAAAA', kata: BARU }).ralat, 'kodSalah');
+  const t = h('tetapKata', { kod: kodE().toLowerCase(), kata: BARU }).token; assert.ok(h('data', { token: t }).admin); assert.ok(h('masuk', { kata: BARU }).ok);
+  assert.equal(h('tetapKata', { kod: kodE(), kata: BARU }).ralat, 'kodTamat', 'kod sekali guna');
+  for (let i = 0; i < 20; i++) h('masuk', { kata: 'x' }); assert.equal(h('masuk', { kata: BARU }).ralat, 'dikunci');
+  h('lupa'); assert.ok(h('tetapKata', { kod: kodE(), kata: BARU + '1' }).ok); assert.equal(h('data', { token: t }).ralat, 'token', 'sesi lama tamat'); assert.ok(h('masuk', { kata: BARU + '1' }).ok);
+  h('lupa'); const k = kodE(); for (let i = 0; i < 9; i++) assert.equal(h('tetapKata', { kod: 'AAAAAA', kata: BARU }).ralat, 'kodSalah');
+  assert.equal(h('tetapKata', { kod: 'AAAAAA', kata: BARU }).ralat, 'kodTamat'); assert.equal(h('tetapKata', { kod: k, kata: BARU }).ralat, 'kodTamat');
+  x.g.emelRosak = true; assert.equal(h('lupa').ralat, 'emelGagal'); x.g.emelRosak = false; assert.ok(h('lupa').ok); delete x.cache.lupa; assert.equal(h('lupa').ralat, 'had');
+});

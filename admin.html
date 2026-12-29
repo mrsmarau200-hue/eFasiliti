@@ -25,7 +25,7 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .tag.Menunggu{background:light-dark(#fdeecb,#4a3608);color:light-dark(#6b4400,#ffd98a)}.tag.Diluluskan{background:light-dark(#d5f2e1,#12442c);color:light-dark(#0b5130,#9be8bd)}.tag.Ditolak{background:var(--redbg);color:var(--red)}
 /* Log masuk */
 #masuk{min-height:100vh;display:grid;place-items:center;padding:20px;background:#0f4630;background-image:radial-gradient(circle at 15% 10%,#1f7a52,transparent 55%),radial-gradient(circle at 90% 95%,#b8860b,transparent 45%)}
-#pintu{background:var(--card);border-radius:16px;padding:32px 28px;width:min(400px,100%);display:grid;gap:16px;box-shadow:0 20px 60px #0006}#pintu img{height:84px;justify-self:center;background:#fff;border-radius:10px;padding:4px 8px}#pintu h1{text-align:center}#pintu a{color:var(--ac);text-align:center}
+.kadm{background:var(--card);border-radius:16px;padding:32px 28px;width:min(400px,100%);display:grid;gap:16px;box-shadow:0 20px 60px #0006}.kadm img{height:84px;justify-self:center;background:#fff;border-radius:10px;padding:4px 8px}.kadm h1{text-align:center}.kadm a{color:var(--ac);text-align:center}.pautan{border:0;background:none;color:var(--ac);text-decoration:underline}
 /* Rangka */
 #app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
 aside{background:#0f4630;color:#fff;padding:24px 14px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh}
@@ -61,7 +61,10 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 @media(max-width:800px){#app{display:block}aside{position:static;height:auto;padding:12px;gap:12px;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}.kaki{margin:0;display:flex}.kaki a,.kaki button{padding:8px}nav{order:3;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}nav a{flex-direction:column;gap:2px;padding:8px 2px;font-size:13px;position:relative}nav .n{position:absolute;top:4px;right:12%}main{padding:20px 16px 90px}.kotak{padding:16px}.kotak.kad{padding:0 0 16px}.tapis{grid-template-columns:1fr 1fr}.tapis input{grid-column:1/-1}.jubin{gap:10px}.jubin button{padding:14px}.jubin b{font-size:32px}}
 @media(max-width:480px){.kaki{gap:0}.kaki a,.kaki button{font-size:14px;padding:8px 6px}.kaki svg{display:none}.jenama img{height:36px}.jenama{padding:0;font-size:14px;gap:8px}.med{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<div id="masuk"><form id="pintu"><img src="logo.png" alt="Logo MRSM"><h1>Admin eFasiliti</h1><p class="sub" id="tunggu0" style="text-align:center" hidden>Memuatkan…</p><div id="kp" style="display:grid;gap:16px"><label>Kata laluan admin<input id="kata" type="password" autocomplete="current-password" required></label><p class="msg err" id="pe" role="alert" hidden></p><button class="go" id="pm">Masuk</button></div><a href="./">Kembali ke borang tempahan</a></form></div>
+<div id="masuk"><form id="pintu" class="kadm"><img src="logo.png" alt="Logo MRSM"><h1>Admin eFasiliti</h1><p class="sub" id="tunggu0" style="text-align:center" hidden>Memuatkan…</p><div id="kp" style="display:grid;gap:16px"><label>Kata laluan admin<input id="kata" type="password" autocomplete="current-password" required></label><p class="msg err" id="pe" role="alert" hidden></p><button class="go" id="pm">Masuk</button><button type="button" class="pautan" id="lupa">Lupa atau belum ada kata laluan?</button></div><a href="./">Kembali ke borang tempahan</a></form>
+<form id="reset" class="kadm" hidden><img src="logo.png" alt="Logo MRSM"><h1>Tetapkan kata laluan</h1><p class="sub" id="rn" role="status">Kod akan dihantar ke e-mel akaun Google pemilik Google Sheet ini.</p>
+<div id="r2" style="display:grid;gap:16px" hidden><label>Kod dalam e-mel<input id="rk" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" style="text-transform:uppercase"></label><label>Kata laluan baharu<input id="rp" type="password" autocomplete="new-password" maxlength="200" aria-describedby="rh"></label><p class="sub" id="rh" style="margin-top:-10px">Sekurang-kurangnya 12 aksara.</p><label>Ulang kata laluan baharu<input id="rq" type="password" autocomplete="new-password" maxlength="200"></label></div>
+<p class="msg err" id="re" role="alert" hidden></p><button class="go" id="rm">Hantar kod</button><button type="button" class="pautan" id="ru" hidden>Minta kod baharu</button><button type="button" class="pautan" id="rb">Kembali ke log masuk</button></form></div>
 <div id="app" hidden>
 <aside><div class="jenama"><img src="logo.png" alt=""><span>eFasiliti<br>Admin</span></div>
 <nav aria-label="Menu admin">
@@ -81,7 +84,7 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 </main></div>
 <p class="msg" id="status" role="status" hidden></p>
 <dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate><h2 id="dt"></h2><div id="di"></div><p class="msg err" id="de" role="alert" style="margin-bottom:14px" hidden></p><div class="row" id="db"></div></form></dialog>
-<script src="kongsi.js?v=4"></script>
+<script src="kongsi.js?v=5"></script>
 <script>{
 let fas=[],tempahan=[],pic=[],giliran=0,jamStatus,hal=0;
 const SEHAL=10,F=id=>fas.find(f=>f.id===id),namaF=b=>(F(b.fid)||{}).nama||'Fasiliti';
@@ -102,8 +105,18 @@ const cubaMuat=()=>muat().catch(e=>{if(!tokenAdmin)pintu(e);else if(admin)status
 function pintu(e){$('app').hidden=!admin;$('masuk').hidden=admin;$('tunggu0').hidden=true;$('kp').style.display='grid';if(e){$('pe').hidden=false;$('pe').textContent=ralatTeks(e)}}
 $('pintu').onsubmit=async e=>{e.preventDefault();$('pm').disabled=true;$('pm').textContent='Menyemak…';$('pe').hidden=true;
   try{const j=await api('masuk',{jenis:'admin',kata:$('kata').value});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}$('kata').value='';await muat()}
-  catch(x){$('pe').hidden=false;$('pe').textContent={kata:'Kata laluan salah.',dikunci:'Terlalu banyak percubaan. Cuba lagi selepas 10 minit.',belum:'Kata laluan belum ditetapkan. Buka Google Sheet, kemudian pilih menu Tempahan > Tetapkan kata laluan admin.'}[x.kod]||ralatTeks(x)}
+  catch(x){$('pe').hidden=false;$('pe').textContent={kata:'Kata laluan salah.',dikunci:'Terlalu banyak percubaan. Cuba lagi selepas 10 minit.',belum:'Kata laluan belum ditetapkan. Tekan pautan di bawah untuk menetapkannya.'}[x.kod]||ralatTeks(x)}
   $('pm').disabled=false;$('pm').textContent='Masuk'};
+// Lupa kata laluan: langkah 1 menghantar kod, langkah 2 menetapkan kata laluan. Boleh juga digunakan untuk kali pertama.
+const NOTA=$('rn').textContent;
+function skrinReset(l){$('pintu').hidden=!!l;$('reset').hidden=!l;$('r2').hidden=$('ru').hidden=l!==2;$('rm').textContent=l===2?'Simpan dan masuk':'Hantar kod';$('re').hidden=true;if(l===1)$('rn').textContent=NOTA;if(!l)for(const k of['rk','rp','rq'])$(k).value='';$(l===2?'rk':l?'rm':'kata').focus()}
+const ralatR=t=>{$('re').hidden=false;$('re').textContent=t};
+async function mintaKod(){const j=await api('lupa');skrinReset(2);$('rn').textContent=j.sudah?'Kod sudah dihantar sebelum ini dan masih sah. Semak e-mel, termasuk folder Spam.':'Kod sudah dihantar. Semak e-mel, termasuk folder Spam. Kod sah selama 10 minit.'}
+async function kerjaR(f,teks){const M=$('rm'),t=M.textContent;$('re').hidden=true;M.disabled=$('ru').disabled=true;M.textContent=teks;let e;try{await f()}catch(x){e=x}if(M.textContent===teks)M.textContent=t;M.disabled=$('ru').disabled=false;if(e)ralatR(ralatTeks(e))}
+$('lupa').onclick=()=>skrinReset(1);$('rb').onclick=()=>skrinReset(0);$('ru').onclick=()=>kerjaR(mintaKod,'Menghantar…');
+$('reset').onsubmit=e=>{e.preventDefault();if($('rm').disabled)return;if($('r2').hidden)return kerjaR(mintaKod,'Menghantar…');
+  const kod=$('rk').value.trim(),kata=$('rp').value.trim();if(!kod)return ralatR('Isi kod daripada e-mel.');if(kata.length<12)return ralatR('Kata laluan mesti sekurang-kurangnya 12 aksara.');if(kata!==$('rq').value.trim())return ralatR('Kedua-dua kata laluan tidak sama.');
+  kerjaR(async()=>{const j=await api('tetapKata',{kod,kata});tokenAdmin=j.token;try{sessionStorage.setItem('tf_admin',j.token)}catch{}skrinReset(0);$('pe').hidden=true;await muat();status('Kata laluan baharu disimpan.')},'Menyimpan…')};
 $('keluar').onclick=()=>{lupaAdmin();giliran++;fas=tempahan=pic=[];pintu();$('kata').focus()};
 const akan=()=>tempahan.filter(b=>akhir(b)>kini()||(akhir(b)===kini()&&b.tamat>minitKini())).sort((a,b)=>a.tarikh.localeCompare(b.tarikh)||a.mula-b.mula);
 const padaHari=t=>tempahan.filter(b=>b.status!=='Ditolak'&&b.tarikh<=t&&akhir(b)>=t).sort((a,b)=>a.mula-b.mula);

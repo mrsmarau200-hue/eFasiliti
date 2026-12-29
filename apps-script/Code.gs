@@ -8,10 +8,12 @@ const HELAIAN = {
   PIC: ['ID', 'Nama', 'Telefon', 'E-mel'],
   Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Pemohon', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan', 'Tarikh Tamat']
 };
-const VERSI = 4;
+const VERSI = 5;
 const HALAMAN = 'https://mrsmarau200-hue.github.io/eFasiliti/'; // pautan dalam e-mel kepada PIC
 const HAD_HARI = 14; // tempoh paling panjang bagi satu permohonan
 const TEMPOH_ADMIN = 12 * 36e5;
+const KATA_MIN = 12;
+const KOD_LUPA = { minit: 10, cubaan: 10, had: 5 }; // paling banyak 5 kod dalam 6 jam
 
 /* ---------- Menu dan persediaan ---------- */
 
@@ -33,7 +35,7 @@ function siapkan_(buku, nama) {
   h.setFrozenRows(1);
 }
 
-function tetapkanKataAdmin() { tetapkan_('admin', 'Kata laluan admin baharu (sekurang-kurangnya 12 aksara)', 12); }
+function tetapkanKataAdmin() { tetapkan_('admin', 'Kata laluan admin baharu (sekurang-kurangnya ' + KATA_MIN + ' aksara)', KATA_MIN); }
 
 function tetapkan_(jenis, soalan, panjang) {
   const ui = SpreadsheetApp.getUi(), r = ui.prompt(soalan, ui.ButtonSet.OK_CANCEL);
@@ -57,6 +59,8 @@ function doPost(e) {
   try {
     const p = JSON.parse(e.postData.contents);
     if (p.aksi === 'masuk') return balas_(masuk_(p));
+    if (p.aksi === 'lupa') return balas_(lupa_());
+    if (p.aksi === 'tetapKata') return balas_(kunci_(function () { return tetapKata_(p); }));
     // Tempahan terbuka tanpa log masuk. Token hanya untuk admin.
     const admin = !!p.token;
     if (admin && !semakToken_(p.token)) return balas_({ ok: false, ralat: 'token' });
@@ -116,8 +120,48 @@ function masuk_(p) {
     c.put(kk, String(gagal + 1), 600);
     return { ok: false, ralat: 'kata' };
   }
+  return tokenBaharu_();
+}
+/** Hantar kod sekali guna ke e-mel akaun Google pemilik skrip. Alamat itu tidak pernah dihantar ke halaman. */
+function lupa_() {
+  const c = CacheService.getScriptCache();
+  const r = kunci_(function () {
+    if (c.get('lupa')) return { ok: true, sudah: true }; // kod sebelum ini masih sah
+    const n = Number(c.get('lupa_had') || 0);
+    if (n >= KOD_LUPA.had) return { ok: false, ralat: 'had' };
+    const kod = kod_(), garam = Utilities.getUuid();
+    c.put('lupa_had', String(n + 1), 21600);
+    c.put('lupa_cuba', '0', KOD_LUPA.minit * 60);
+    c.put('lupa', garam + ':' + cincang_(garam, kod), KOD_LUPA.minit * 60);
+    return { ok: true, kod_: kod };
+  });
+  const kod = r.kod_;
+  delete r.kod_;
+  if (!kod) return r;
+  let kepada = '';
+  try { kepada = Session.getEffectiveUser().getEmail(); } catch (x) { console.error(x); }
+  if (kepada && hantarEmel_(kepada, 'Kod kata laluan admin eFasiliti', 'Kod anda: ' + kod + '\n\nMasukkan kod ini di halaman admin eFasiliti untuk menetapkan kata laluan baharu. Kod sah selama ' + KOD_LUPA.minit + ' minit dan boleh digunakan sekali sahaja.\n\nJika anda tidak meminta kod ini, abaikan e-mel ini. Kata laluan anda tidak berubah. Jangan beri kod ini kepada sesiapa.')) return r;
+  c.remove('lupa');
+  return { ok: false, ralat: 'emelGagal' };
+}
+function tetapKata_(p) {
+  const c = CacheService.getScriptCache(), simpanan = c.get('lupa'), kata = String(p.kata || '').trim();
+  if (!simpanan) return { ok: false, ralat: 'kodTamat' };
+  if (kata.length < KATA_MIN || kata.length > 200) return { ok: false, ralat: 'pendek' };
+  const cuba = Number(c.get('lupa_cuba') || 0) + 1, b = simpanan.split(':');
+  if (cincang_(b[0], String(p.kod || '').trim().toUpperCase().slice(0, 20)) !== b[1]) {
+    if (cuba >= KOD_LUPA.cubaan) { c.remove('lupa'); return { ok: false, ralat: 'kodTamat' }; }
+    c.put('lupa_cuba', String(cuba), KOD_LUPA.minit * 60);
+    return { ok: false, ralat: 'kodSalah' };
+  }
+  simpanKata_('admin', kata);
+  c.remove('lupa');
+  c.remove('gagal_admin');
+  return tokenBaharu_();
+}
+function tokenBaharu_() {
   const tamat = Date.now() + TEMPOH_ADMIN;
-  return { ok: true, token: jenis + '.' + tamat + '.' + tanda_(jenis, tamat) };
+  return { ok: true, token: 'admin.' + tamat + '.' + tanda_('admin', tamat) };
 }
 function semakToken_(t) {
   const b = String(t || '').split('.');

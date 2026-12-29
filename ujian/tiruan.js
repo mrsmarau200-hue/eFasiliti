@@ -24,7 +24,7 @@ module.exports = function () {
     console: { error: e => { g.ralatAkhir = e; } }, JSON, Date, Math, Number, String, Object,
     SpreadsheetApp: { getActive: () => ({ getSheetByName: n => buku[n] || null, insertSheet: n => (buku[n] = helaian(n)) }), flush() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => sifat[k] ?? null, setProperty: (k, v) => { sifat[k] = v; }, deleteProperty: k => { delete sifat[k]; } }) },
-    CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => { cache[k] = v; } }) },
+    CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
     LockService: { getScriptLock: () => ({ tryLock: () => !g.sibuk && (kunci.dipegang = true), releaseLock: () => { kunci.dipegang = false; } }) },
     Utilities: {
       getUuid: () => crypto.randomUUID(), DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 },
@@ -32,6 +32,7 @@ module.exports = function () {
       computeHmacSha256Signature: (s, k) => bait(crypto.createHmac('sha256', k).update(s).digest()),
       formatDate: (d, z, f) => { const s = new Date(+d + 8 * 36e5).toISOString(); return f.length > 10 ? s.slice(0, 16).replace('T', ' ') : s.slice(0, 10); }
     },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'pemilik@contoh.my' }) },
     MailApp: { sendEmail: m => { if (kunci.dipegang) throw Error('e-mel dihantar semasa kunci dipegang'); if (g.emelRosak) throw Error('Kebenaran diperlukan'); emel.push(m); } },
     ContentService: { MimeType: { JSON: 1 }, createTextOutput: t => ({ t, setMimeType() { return this; } }) }
   };

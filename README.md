@@ -19,7 +19,7 @@ Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages,
 
 1. Buka Google Sheet "Tempahan Fasiliti", kemudian **Extensions > Apps Script**.
 2. Gantikan isi `Code.gs` dengan [apps-script/Code.gs](apps-script/Code.gs) dan simpan.
-3. Muat semula Google Sheet. Dalam menu **Tempahan**, jalankan **Sediakan helaian** dan **Tetapkan kata laluan admin**. Google akan meminta kebenaran pada kali pertama.
+3. Muat semula Google Sheet. Dalam menu **Tempahan**, jalankan **Sediakan helaian**. Tetapkan kata laluan admin melalui pautan *Lupa atau belum ada kata laluan?* di `admin.html` (kod dihantar ke e-mel akaun Google pemilik skrip, sah 10 minit), atau melalui menu yang sama. Google akan meminta kebenaran pada kali pertama.
 4. Dalam Apps Script: **Deploy > New deployment > Web app**. Pilih *Execute as: Me* dan *Who has access: Anyone*. Salin URL yang berakhir dengan `/exec`.
 5. Tampal URL itu pada `API_URL` dalam `kongsi.js`.
 6. Di GitHub: **Settings > Pages > Deploy from a branch > main**. Pada pelan GitHub Free, repositori mesti *public* untuk menggunakan Pages.
