@@ -41,10 +41,10 @@ const picTeks=f=>{const l=senaraiPic(f);return l.length?'PIC: '+l.map(p=>[p.nama
 function picKotak(d,f){const l=senaraiPic(f);d.replaceChildren(...(l.length?l.map(p=>{const x=el('div');x.append(el('small','','PIC'),el('b','',p.nama||'PIC'));if(p.tel){const a=el('a','',p.tel);a.href='tel:'+p.tel.replace(/[^+\d]/g,'');x.append(a)}else x.append(el('small','','No. telefon belum diisi'));return x}):[el('small','','PIC belum ditetapkan')]))}
 
 /* ---------- Skrin paparan ---------- */
-// Pautan skrin menggunakan nama, contohnya paparan.html?skrin=pentadbiran. ID turut diterima, dan digunakan jika nama lain sudah memakai pautan yang sama.
+// Pautan skrin menggunakan nama sahaja, contohnya paparan.html?skrin=pentadbiran. Nama yang menghasilkan pautan sama mendapat nombor: lobi, lobi-2.
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const cariSkrin=(l,k)=>l.find(s=>s.id===k)||l.find(s=>slug(s.nama)&&slug(s.nama)===slug(k));
-const kunciSkrin=(l,s)=>s.id!=='guard'&&slug(s.nama)&&cariSkrin(l,slug(s.nama))===s?slug(s.nama):s.id;
+const kunciSemua=l=>{const guna=new Set(['guard']);return new Map(l.map(s=>{if(s.id==='guard')return[s,'guard'];const a=slug(s.nama)||'skrin';let k=a;for(let n=2;guna.has(k);n++)k=a+'-'+n;guna.add(k);return[s,k]}))};
+const kunciSkrin=(l,s)=>kunciSemua(l).get(s),cariSkrin=(l,k)=>{const m=kunciSemua(l);return l.find(s=>m.get(s)===slug(k))};
 
 /* ---------- Warna tempat ---------- */
 const G=[['#1b5fb8','#257de0'],['#b4400c','#d1541a'],['#00705a','#008a70'],['#8a5a00','#a86f00'],['#a82f68','#c8437f'],['#00690f','#0a8420'],['#4c32b8','#6a4ce2'],['#b02a2b','#d23c3d']];
