@@ -220,3 +220,19 @@ test('benarkanEmel meminta kebenaran, menguji e-mel dan membuang amaran', () => 
   const s = mula(); s.g.emelRosak = true; assert.throws(() => s.g.benarkanEmel()); s.tempah({ emel: 'ali@contoh.my' }); assert.ok(s.data(s.admin).emelGagal);
   s.g.emelRosak = false; s.g.benarkanEmel(); assert.equal(s.emel[0].to, 'pemilik@contoh.my'); assert.equal(s.data(s.admin).emelGagal, ''); assert.equal(s.data().tempahan.length, 1);
 });
+test('admin memilih tempat yang disorok daripada setiap skrin', () => {
+  const s = mula(), skrin = o => s.hantar({ aksi: 'skrin', token: s.admin, skrin: o }), lihat = () => s.data().skrin;
+  s.kunci.luar = false; delete s.buku.Skrin; // helaian belum disediakan selepas Code.gs dikemas kini
+  const asal = [{ id: 'guard', nama: 'Skrin guard', sorok: [] }]; assert.deepEqual(lihat(), asal);
+  assert.equal(s.hantar({ aksi: 'skrin', skrin: { ...asal[0], sorok: [s.bilik.id] } }).ralat, 'kebenaran');
+  assert.ok(skrin({ ...asal[0], sorok: [s.bilik.id, s.bilik.id, 'tiada'] }).ok); assert.deepEqual(lihat()[0].sorok, [s.bilik.id]);
+  assert.ok(s.fasiliti({ nama: 'Surau' }).ok); assert.deepEqual(lihat()[0].sorok, [s.bilik.id], 'tempat baharu tidak disorok');
+  // Skrin kedua tidak mengganggu skrin guard.
+  const b = skrin({ nama: 'Lobi', sorok: [s.dewan.id] }); assert.ok(b.ok); assert.equal(skrin({ nama: 'lobi', sorok: [] }).ralat, 'nama');
+  assert.deepEqual(lihat().map(x => [x.nama, x.sorok]), [['Skrin guard', [s.bilik.id]], ['Lobi', [s.dewan.id]]]);
+  assert.ok(skrin({ ...asal[0], sorok: [] }).ok); assert.deepEqual(lihat().map(x => x.sorok), [[], [s.dewan.id]]);
+  assert.equal(skrin({ id: 'X', nama: 'Y', sorok: [] }).ralat, 'tiada'); assert.equal(skrin({ nama: 'Z' }).ralat, 'input');
+  const padam = (id, token = s.admin) => s.hantar({ aksi: 'padamSkrin', token, id });
+  assert.equal(padam(b.id, '').ralat, 'kebenaran'); assert.equal(padam('guard').ralat, 'input');
+  assert.ok(padam(b.id).ok); assert.deepEqual(lihat(), asal); assert.equal(s.kunci.luar, false);
+});

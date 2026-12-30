@@ -6,9 +6,10 @@ const ZON = 'Asia/Kuala_Lumpur';
 const HELAIAN = {
   Fasiliti: ['ID', 'Nama', 'Lokasi', 'Kapasiti', 'Buka', 'Tutup', 'Nama PIC', 'Telefon PIC', 'Status'],
   PIC: ['ID', 'Nama', 'Telefon', 'E-mel'],
+  Skrin: ['ID', 'Nama', 'ID Fasiliti Disorok'],
   Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Pemohon', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan', 'Tarikh Tamat', 'E-mel']
 };
-const VERSI = 11;
+const VERSI = 13;
 const HALAMAN = 'https://mrsmarau200-hue.github.io/eFasiliti/'; // pautan dalam e-mel kepada PIC
 const HAD_HARI = 14; // tempoh paling panjang bagi satu permohonan
 const TEMPOH_ADMIN = 12 * 36e5;
@@ -86,6 +87,8 @@ function doPost(e) {
       case 'padamFasiliti': return balas_(admin ? kunci_(function () { return padamFasiliti_(p); }) : { ok: false, ralat: 'kebenaran' });
       case 'pic': return balas_(admin ? kunci_(function () { return simpanPic_(p); }) : { ok: false, ralat: 'kebenaran' });
       case 'padamPic': return balas_(admin ? kunci_(function () { return padamPic_(p); }) : { ok: false, ralat: 'kebenaran' });
+      case 'skrin': return balas_(admin ? kunci_(function () { return simpanSkrin_(p); }) : { ok: false, ralat: 'kebenaran' });
+      case 'padamSkrin': return balas_(admin ? kunci_(function () { return padamSkrin_(p); }) : { ok: false, ralat: 'kebenaran' });
       case 'staf': return balas_(admin ? staf_() : { ok: false, ralat: 'kebenaran' });
       case 'ujiEmel': return balas_(admin ? ujiEmel_(p) : { ok: false, ralat: 'kebenaran' });
     }
@@ -350,6 +353,7 @@ function data_(p, sesi) {
     fasiliti: fas.filter(function (f) { return nampak(f.id); }).map(function (f) { const c = Object.assign({}, f); delete c.baris; return c; }),
     tempahan: semua.filter(function (b) { return !rosak_(b) && wujud[b.fid] && nampak(b.fid) && b.tarikhTamat >= dari; })
       .map(function (b) { const c = Object.assign({}, b); delete c.baris; delete c.kod; delete c.dibuat; if (!urus_(sesi, b.fid)) { delete c.tel; delete c.emel; } return c; }),
+    skrin: skrin_(wujud).map(function (s) { return { id: s.id, nama: s.nama, sorok: s.sorok }; }),
     rosak: admin ? semua.filter(function (b) { return b.status !== 'Ditolak' && (rosak_(b) || (!wujud[b.fid] && b.tarikhTamat >= kini)); }).map(function (b) { return b.baris; }) : [],
     pic: admin ? semuaPic_(fas).map(function (d) { return { id: d.id, nama: d.nama, tel: d.tel, emel: d.emel }; }) : undefined,
     emelGagal: admin ? PropertiesService.getScriptProperties().getProperty('emelGagal') || '' : undefined
@@ -449,6 +453,36 @@ function padamFasiliti_(p) {
   if (!f) return { ok: true };
   if (tempahan_(fas).some(function (b) { return b.fid === f.id && b.status !== 'Ditolak' && !rosak_(b) && b.tarikhTamat >= kini; })) return { ok: false, ralat: 'adaTempahan' };
   helaian_('Fasiliti').deleteRow(f.baris);
+  return { ok: true };
+}
+
+/* ---------- Skrin paparan ---------- */
+
+/** Skrin paparan awam (guard.html). Yang disimpan ialah tempat yang DISOROK, jadi tempat baharu terus keluar di semua skrin. Skrin 'guard' sentiasa ada. */
+function skrin_(wujud) {
+  const l = !SpreadsheetApp.getActive().getSheetByName('Skrin') ? [] : baris_('Skrin').filter(function (r) { return r.v[0] && r.v[1]; }).map(function (r) {
+    return { id: r.v[0], nama: r.v[1], sorok: pecah_(r.v[2]).filter(function (x) { return wujud[x]; }), baris: r.baris };
+  });
+  if (!l.some(function (s) { return s.id === 'guard'; })) l.unshift({ id: 'guard', nama: 'Skrin guard', sorok: [] });
+  return l;
+}
+function simpanSkrin_(p) {
+  const m = p.skrin || {}, wujud = {};
+  fasiliti_().forEach(function (f) { wujud[f.id] = true; });
+  const semua = skrin_(wujud), lama = m.id && semua.filter(function (s) { return s.id === m.id; })[0];
+  if (m.id && !lama) return { ok: false, ralat: 'tiada' };
+  const nama = teks_(m.nama, 60);
+  if (!nama || !Array.isArray(m.sorok)) return { ok: false, ralat: 'input' };
+  if (semua.some(function (s) { return s !== lama && samaNama_(s.nama, nama); })) return { ok: false, ralat: 'nama' };
+  if (!SpreadsheetApp.getActive().getSheetByName('Skrin')) siapkan_(SpreadsheetApp.getActive(), 'Skrin');
+  const id = lama ? lama.id : 'S' + Utilities.getUuid().slice(0, 8);
+  tulis_('Skrin', lama && lama.baris, [id, nama, m.sorok.map(String).filter(function (x, i, a) { return wujud[x] && a.indexOf(x) === i; }).join('; ')]);
+  return { ok: true, id: id };
+}
+function padamSkrin_(p) {
+  const s = skrin_({}).filter(function (x) { return x.id === p.id; })[0];
+  if (p.id === 'guard') return { ok: false, ralat: 'input' };
+  if (s && s.baris) helaian_('Skrin').deleteRow(s.baris);
   return { ok: true };
 }
 

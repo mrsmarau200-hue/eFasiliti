@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ms"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Paparan Guard · eFasiliti MRSM Arau</title>
+<title>Paparan tempahan · eFasiliti MRSM Arau</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -42,7 +42,7 @@ button{font:inherit;font-weight:600;min-height:44px;padding:.4rem 1rem;border-ra
 .pic a{color:inherit}
 @media(max-width:800px){:root{font-size:16px}body{height:auto;min-height:100vh;overflow:visible}#hari,#kn{overflow:visible}header{flex-wrap:wrap;padding:.9rem 1rem;gap:.8rem}header img{height:3.4rem}h1{font-size:1.45rem}#jam{width:100%;font-size:2.4rem}main{grid-template-columns:minmax(0,1fr);padding:1rem}.k{grid-template-columns:minmax(0,1fr);padding:1rem}.k h3{font-size:1.5rem}.k .m{font-size:1.3rem}.k .lagi{text-align:left}#amaran{padding:.7rem 1rem;font-size:1.05rem}footer{padding:0 1rem 1rem}}
 </style></head><body>
-<header><img src="logo.png" alt="MRSM Arau"><div><p>Tempat yang perlu dibuka</p><h1 id="tarikh"></h1></div><time id="jam"></time></header>
+<header><img src="logo.png" alt="MRSM Arau"><div><p id="nama">Tempat yang perlu dibuka</p><h1 id="tarikh"></h1></div><time id="jam"></time></header>
 <p id="amaran" role="alert" hidden></p>
 <main><section><h2>Hari ini <span id="muka"></span></h2><div id="hari"><p class="kosong">Memuatkan…</p></div></section>
 <section><h2>Akan datang</h2><div id="kn"><div id="nanti"></div></div></section></main>
@@ -50,9 +50,11 @@ button{font:inherit;font-weight:600;min-height:44px;padding:.4rem 1rem;border-ra
 <div id="jalan" aria-hidden="true"><div></div></div>
 <script src="kongsi.js"></script>
 <script>
-// Halaman awam untuk guard: baca sahaja, tempahan yang diluluskan sahaja. Jangan papar telefon atau e-mel pemohon.
+// Halaman awam untuk skrin paparan: guard.html ialah skrin guard, guard.html?skrin=ID ialah skrin lain yang dibuat admin. Baca sahaja, tempahan yang diluluskan sahaja. Jangan papar telefon atau e-mel pemohon.
 const DEKAT=60,HAD_NANTI=8,TUKAR=10000; // minit sebelum mula; baris "Akan datang"; tempoh setiap muka jika senarai panjang
 const BASI=5*60000;         // data lebih lama daripada ini dianggap mungkin tidak terkini
+const SKRIN=new URLSearchParams(location.search).get('skrin')||'guard',GUARD=SKRIN==='guard';
+if(!GUARD)$('nama').textContent='Tempahan fasiliti';
 const HARI={weekday:'long',day:'numeric',month:'long'}; // sentiasa hari dan tarikh penuh, bukan "Esok"
 let data=null,masaData=0,gagal=false,mula0=Date.now();
 
@@ -61,7 +63,7 @@ function pic(f){const d=el('div','pic'),l=senaraiPic(f);if(!l.length)d.append(el
   l.forEach(p=>{const s=el('span','','PIC: '+(p.nama||'-')+' ');if(p.tel){const a=el('a','',p.tel),b=el('b');a.href='tel:'+p.tel.replace(/[^+\d]/g,'');b.append(a);s.append(b)}d.append(s)});return d}
 function kad(b,f,m){
   const j=m>=b.tamat?'habis':m>=b.mula?'guna':b.mula-m<=DEKAT?'dekat':'nanti',k=el('article','k '+j);
-  k.append(el('span','st',{habis:'SELESAI',guna:'SEDANG GUNA',dekat:'BUKA SEKEJAP LAGI',nanti:'NANTI'}[j]),
+  k.append(el('span','st',{habis:'SELESAI',guna:'SEDANG GUNA',dekat:GUARD?'BUKA SEKEJAP LAGI':'SEKEJAP LAGI',nanti:'NANTI'}[j]),
     el('span','lagi',j==='guna'?'Tamat '+lagi(b.tamat-m)+' lagi':j==='habis'?'':'Mula '+lagi(b.mula-m)+' lagi'),el('h3','',f.nama));
   k.lastChild.style.gridColumn='1/-1';
   k.append(el('p','m',julat(b.mula,b.tamat)));
@@ -75,14 +77,19 @@ function lukis(){
   $('amaran').textContent=salahJam?'Tarikh atau jam PC ini tidak betul. Betulkan dahulu supaya jadual tepat.':basi?'Tiada sambungan internet. Jadual ini mungkin tidak terkini. Hubungi PIC jika ragu.':'Tidak dapat memuatkan jadual. Semak internet. Halaman akan cuba sendiri setiap minit.';
   if(!data){if(gagal)$('hari').replaceChildren(el('p','kosong','Jadual belum dapat dimuatkan.'));return}
   $('kemas').textContent='Kemas kini terakhir '+jam(new Date(masaData).getHours()*60+new Date(masaData).getMinutes())+'. Tempahan yang diluluskan sahaja.';
-  const F=Object.fromEntries(data.fasiliti.map(f=>[f.id,f])),lulus=data.tempahan.filter(b=>b.status==='Diluluskan'&&F[b.fid]);
+  // Admin memilih tempat yang disorok daripada skrin ini (Code.gs versi 13). Tanpa pilihan itu, semua tempat dipaparkan.
+  const skrin=(data.skrin||[]).find(s=>s.id===SKRIN),sorok=skrin?skrin.sorok:[];
+  if(!skrin&&!GUARD){const x=el('p','kosong');x.append(el('b','','Skrin ini tidak ditemui'),'Mungkin sudah dipadam. Minta pautan baharu daripada admin.');$('muka').textContent='';$('hari').replaceChildren(x);$('nanti').replaceChildren();return jalankan([['eFasiliti:','Skrin ini tidak ditemui.']])}
+  if(!GUARD)$('nama').textContent=skrin.nama;
+  const F=Object.fromEntries(data.fasiliti.filter(f=>!sorok.includes(f.id)).map(f=>[f.id,f])),lulus=data.tempahan.filter(b=>b.status==='Diluluskan'&&F[b.fid]);
+  if(Object.keys(F).length<data.fasiliti.length)$('kemas').append(' Tempat dipaparkan: '+(Object.values(F).map(f=>f.nama).join(', ')||'tiada')+'.');
   const ini=lulus.filter(b=>b.tarikh<=h&&akhir(b)>=h).sort((a,b)=>(a.tamat<=m)-(b.tamat<=m)||a.mula-b.mula||a.tamat-b.tamat);
-  const kosong=el('p','kosong');kosong.append(el('b','','Tiada tempahan hari ini'),'Tiada tempat yang perlu dibuka.');
+  const kosong=el('p','kosong');kosong.append(el('b','','Tiada tempahan hari ini'),GUARD?'Tiada tempat yang perlu dibuka.':'');
   muatkan(ini.length?ini.map(b=>kad(b,F[b.fid],m)):[kosong]);
   // Tempahan beberapa hari yang sedang berjalan muncul semula di sini untuk hari esok.
   const esok=tambah(h,1),nanti=lulus.filter(b=>akhir(b)>h).map(b=>({b,t:b.tarikh>h?b.tarikh:esok})).sort((x,y)=>x.t.localeCompare(y.t)||x.b.mula-y.b.mula);
   const ringkas=b=>F[b.fid].nama+', '+julat(b.mula,b.tamat)+' ('+b.tujuan+')',buka=ini.filter(b=>b.mula>m);
-  const jalan=[...buka.map((b,i)=>[i?'Hari ini:':'Buka seterusnya:',ringkas(b)]),...nanti.slice(0,HAD_NANTI).map(({b,t})=>[cantik(t,HARI)+':',ringkas(b)])];
+  const jalan=[...buka.map((b,i)=>[i?'Hari ini:':GUARD?'Buka seterusnya:':'Seterusnya:',ringkas(b)]),...nanti.slice(0,HAD_NANTI).map(({b,t})=>[cantik(t,HARI)+':',ringkas(b)])];
   jalankan(jalan.length?jalan:[['eFasiliti:','Tiada tempahan akan datang.']]);
   const baris=nanti.map(({b,t})=>{const d=el('div','n');
     d.append(el('small','',cantik(t,HARI)+(akhir(b)>t?' – '+cantik(akhir(b),HARI):'')),el('b','',F[b.fid].nama),el('span','',julat(b.mula,b.tamat)+' · '+b.tujuan));return d});
