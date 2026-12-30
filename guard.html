@@ -53,6 +53,8 @@ button{font:inherit;font-weight:600;min-height:44px;padding:.4rem 1rem;border-ra
 // Halaman awam untuk guard: baca sahaja, tempahan yang diluluskan sahaja. Jangan papar telefon atau e-mel pemohon.
 const DEKAT=60,HAD_NANTI=8,TUKAR=10000; // minit sebelum mula; baris "Akan datang"; tempoh setiap muka jika senarai panjang
 const BASI=5*60000;         // data lebih lama daripada ini dianggap mungkin tidak terkini
+// ID fasiliti yang dipaparkan kepada guard, contohnya ['Fb1417897','Fb7f43af5']. Kosong = semua tempat. ID ada dalam helaian Fasiliti.
+const TEMPAT=[];
 const HARI={weekday:'long',day:'numeric',month:'long'}; // sentiasa hari dan tarikh penuh, bukan "Esok"
 let data=null,masaData=0,gagal=false,mula0=Date.now();
 
@@ -75,7 +77,8 @@ function lukis(){
   $('amaran').textContent=salahJam?'Tarikh atau jam PC ini tidak betul. Betulkan dahulu supaya jadual tepat.':basi?'Tiada sambungan internet. Jadual ini mungkin tidak terkini. Hubungi PIC jika ragu.':'Tidak dapat memuatkan jadual. Semak internet. Halaman akan cuba sendiri setiap minit.';
   if(!data){if(gagal)$('hari').replaceChildren(el('p','kosong','Jadual belum dapat dimuatkan.'));return}
   $('kemas').textContent='Kemas kini terakhir '+jam(new Date(masaData).getHours()*60+new Date(masaData).getMinutes())+'. Tempahan yang diluluskan sahaja.';
-  const F=Object.fromEntries(data.fasiliti.map(f=>[f.id,f])),lulus=data.tempahan.filter(b=>b.status==='Diluluskan'&&F[b.fid]);
+  const F=Object.fromEntries(data.fasiliti.filter(f=>!TEMPAT.length||TEMPAT.includes(f.id)).map(f=>[f.id,f])),lulus=data.tempahan.filter(b=>b.status==='Diluluskan'&&F[b.fid]);
+  if(TEMPAT.length)$('kemas').append(' Tempat dipaparkan: '+(Object.values(F).map(f=>f.nama).join(', ')||'tiada')+'.');
   const ini=lulus.filter(b=>b.tarikh<=h&&akhir(b)>=h).sort((a,b)=>(a.tamat<=m)-(b.tamat<=m)||a.mula-b.mula||a.tamat-b.tamat);
   const kosong=el('p','kosong');kosong.append(el('b','','Tiada tempahan hari ini'),'Tiada tempat yang perlu dibuka.');
   muatkan(ini.length?ini.map(b=>kad(b,F[b.fid],m)):[kosong]);
