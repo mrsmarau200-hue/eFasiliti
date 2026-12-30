@@ -48,9 +48,9 @@ button{font:inherit;font-weight:600;min-height:44px;padding:.4rem 1rem;border-ra
 <section><h2>Akan datang</h2><div id="kn"><div id="nanti"></div></div></section></main>
 <footer><span id="kemas"></span><button type="button" id="penuh">Skrin penuh</button></footer>
 <div id="jalan" aria-hidden="true"><div></div></div>
-<script src="kongsi.js?v=13"></script>
+<script src="kongsi.js?v=14"></script>
 <script>
-// Halaman awam untuk skrin paparan: paparan.html?skrin=nama (atau ID). guard.html membuka skrin guard. Baca sahaja, tempahan yang diluluskan sahaja. Jangan papar telefon atau e-mel pemohon.
+// Halaman awam untuk skrin paparan: paparan.html?skrin=nama. Baca sahaja, tempahan yang diluluskan sahaja. Jangan papar telefon atau e-mel pemohon.
 const DEKAT=60,HAD_NANTI=8,TUKAR=10000; // minit sebelum mula; baris "Akan datang"; tempoh setiap muka jika senarai panjang
 const BASI=5*60000;         // data lebih lama daripada ini dianggap mungkin tidak terkini
 const SKRIN=new URLSearchParams(location.search).get('skrin')||'guard',GUARD=SKRIN==='guard';
@@ -78,7 +78,7 @@ function lukis(){
   if(!data){if(gagal)$('hari').replaceChildren(el('p','kosong','Jadual belum dapat dimuatkan.'));return}
   $('kemas').textContent='Kemas kini terakhir '+jam(new Date(masaData).getHours()*60+new Date(masaData).getMinutes())+'. Tempahan yang diluluskan sahaja.';
   // Admin memilih tempat yang disorok daripada skrin ini (Code.gs versi 13). Tanpa pilihan itu, semua tempat dipaparkan.
-  const l=data.skrin||[],ingat='tf_skrin_'+SKRIN,skrin=cariSkrin(l,SKRIN)||l.find(s=>s.id===simpan.baca(ingat,'')), // ingat ID supaya PC ini tidak terputus jika admin menukar nama skrin
+  const l=data.skrin||[],ingat='tf_paparan_'+SKRIN,skrin=cariSkrin(l,SKRIN)||l.find(s=>s.id===simpan.baca(ingat,'')), // ingat ID supaya PC ini tidak terputus jika admin menukar nama skrin
     sorok=skrin?skrin.sorok:[];
   if(!skrin&&!GUARD){const x=el('p','kosong');x.append(el('b','','Skrin ini tidak ditemui'),'Mungkin sudah dipadam. Minta pautan baharu daripada admin.');$('muka').textContent='';$('hari').replaceChildren(x);$('nanti').replaceChildren();return jalankan([['eFasiliti:','Skrin ini tidak ditemui.']])}
   if(!GUARD){simpan.tulis(ingat,skrin.id);$('nama').textContent=skrin.nama;document.title=skrin.nama+' · eFasiliti MRSM Arau'}
