@@ -190,8 +190,10 @@ function borangF(f){const m=el('div','med'),ada=pecah(f&&f.pic),dalam=n=>ada.som
 function fasiliti(){$('gf').replaceChildren(...fas.map((f,i)=>{const k=warna(el('article','kotak kad'),i),h=el('div','kp'),c=el('div','cip'),l=pecah(f.pic),n=akan().filter(b=>b.fid===f.id&&b.status!=='Ditolak').length;
   h.append(el('h3','',f.nama),el('p','',f.tutupSementara?'Ditutup sementara':julat(f.buka,f.tutup)));for(const p of l)c.append(el('span','',p));if(!l.length)c.append(el('span','amaran','PIC belum ditetapkan'));
   const g=el('div','row'),t=btn('',f.tutupSementara?'Buka semula':'Tutup sementara',async()=>{t.disabled=true;try{await buat('fasiliti',{f:{...f,tutupSementara:!f.tutupSementara}},f.nama+(f.tutupSementara?' dibuka semula.':' ditutup sementara.'))}catch(e){t.disabled=false;status(ralatTeks(e),1)}});
+  const sg=el('label','chk'),sx=el('input');sx.type='checkbox';sx.checked=f.guard!==false;sg.hidden=versi<12;sg.append(sx,'Papar di skrin guard');
+  sx.onchange=async()=>{sx.disabled=true;try{await buat('fasiliti',{f:{...f,guard:sx.checked}},f.nama+(sx.checked?' kini dipaparkan':' tidak lagi dipaparkan')+' di skrin guard.')}catch(e){sx.checked=!sx.checked;sx.disabled=false;status(ralatTeks(e),1)}};
   g.append(btn('','Ubah',()=>borangF(f)),t,btn('bad','Padam',()=>dialog('Padam '+f.nama+'?',[el('p','','Tempat ini akan hilang daripada borang. Rekod tempahan lama masih ada dalam Google Sheet.'),el('br')],[['Padam','bad',()=>buat('padamFasiliti',{id:f.id},f.nama+' dipadam.')]])));
-  k.append(h,el('p','sub',[f.lokasi,f.kapasiti&&'Muat '+f.kapasiti+' orang',n?n+' tempahan akan datang':'Tiada tempahan akan datang'].filter(Boolean).join(', ')),c,g);return k}));if(!fas.length)$('gf').append(el('p','sub','Belum ada fasiliti.'))}
+  k.append(h,el('p','sub',[f.lokasi,f.kapasiti&&'Muat '+f.kapasiti+' orang',n?n+' tempahan akan datang':'Tiada tempahan akan datang'].filter(Boolean).join(', ')),c,sg,g);return k}));if(!fas.length)$('gf').append(el('p','sub','Belum ada fasiliti.'))}
 $('tf').onclick=()=>borangF();
 
 /* ---------- PIC ---------- */

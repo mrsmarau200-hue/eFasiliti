@@ -220,3 +220,13 @@ test('benarkanEmel meminta kebenaran, menguji e-mel dan membuang amaran', () => 
   const s = mula(); s.g.emelRosak = true; assert.throws(() => s.g.benarkanEmel()); s.tempah({ emel: 'ali@contoh.my' }); assert.ok(s.data(s.admin).emelGagal);
   s.g.emelRosak = false; s.g.benarkanEmel(); assert.equal(s.emel[0].to, 'pemilik@contoh.my'); assert.equal(s.data(s.admin).emelGagal, ''); assert.equal(s.data().tempahan.length, 1);
 });
+test('admin memilih tempat yang dipaparkan di skrin guard', () => {
+  const s = mula(), guard = () => s.data().fasiliti.map(f => f.guard);
+  assert.deepEqual(guard(), [true, true], 'tempat baharu dipaparkan');
+  s.buku.Fasiliti.sel[1][9] = ''; assert.deepEqual(guard(), [true, true], 'baris lama tanpa pilihan kekal dipaparkan');
+  assert.equal(s.hantar({ aksi: 'fasiliti', f: { ...s.dewan, guard: false } }).ralat, 'kebenaran');
+  assert.ok(s.fasiliti({ ...s.bilik, guard: false }).ok); assert.deepEqual(guard(), [true, false]);
+  const { guard: _, ...lama } = s.bilik; assert.ok(s.fasiliti({ ...lama, lokasi: 'Blok B' }).ok);
+  assert.deepEqual(guard(), [true, false], 'simpanan tanpa pilihan itu tidak mengubahnya');
+  assert.ok(s.fasiliti({ ...s.bilik, guard: true }).ok); assert.deepEqual(guard(), [true, true]);
+});

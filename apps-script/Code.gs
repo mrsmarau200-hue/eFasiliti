@@ -4,11 +4,11 @@
  */
 const ZON = 'Asia/Kuala_Lumpur';
 const HELAIAN = {
-  Fasiliti: ['ID', 'Nama', 'Lokasi', 'Kapasiti', 'Buka', 'Tutup', 'Nama PIC', 'Telefon PIC', 'Status'],
+  Fasiliti: ['ID', 'Nama', 'Lokasi', 'Kapasiti', 'Buka', 'Tutup', 'Nama PIC', 'Telefon PIC', 'Status', 'Skrin Guard'],
   PIC: ['ID', 'Nama', 'Telefon', 'E-mel'],
   Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Pemohon', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan', 'Tarikh Tamat', 'E-mel']
 };
-const VERSI = 11;
+const VERSI = 12;
 const HALAMAN = 'https://mrsmarau200-hue.github.io/eFasiliti/'; // pautan dalam e-mel kepada PIC
 const HAD_HARI = 14; // tempoh paling panjang bagi satu permohonan
 const TEMPOH_ADMIN = 12 * 36e5;
@@ -317,7 +317,7 @@ function fasiliti_() {
     return {
       id: v[0] || 'baris' + r.baris, nama: v[1], lokasi: v[2], kapasiti: Number(v[3]) || null,
       buka: buka === null ? 480 : buka, tutup: tutup === null ? 1320 : tutup, pic: v[6], picTel: telPic.join('') ? telPic.join('; ') : '',
-      tutupSementara: /^tutup/i.test(v[8]), baris: r.baris
+      tutupSementara: /^tutup/i.test(v[8]), guard: !/^(tidak|tak|x)$/i.test(v[9]), baris: r.baris
     };
   });
 }
@@ -439,7 +439,8 @@ function simpanFasiliti_(p) {
   if (!nama || !(buka >= 0) || !(tutup <= 1440) || !(tutup > buka) || buka % 30 || tutup % 30) return { ok: false, ralat: 'input' };
   if (fas.some(function (x) { return x.nama.toLowerCase() === nama.toLowerCase() && x !== lama; })) return { ok: false, ralat: 'nama' };
   tulis_('Fasiliti', lama && lama.baris, [lama ? lama.id : 'F' + Utilities.getUuid().slice(0, 8), nama, teks_(m.lokasi, 60), Number(m.kapasiti) > 0 ? String(Math.floor(Number(m.kapasiti))) : '',
-    jam_(buka), jam_(tutup), teks_(m.pic, 1000), teks_(m.picTel, 500), m.tutupSementara ? 'Tutup' : 'Aktif']);
+    jam_(buka), jam_(tutup), teks_(m.pic, 1000), teks_(m.picTel, 500), m.tutupSementara ? 'Tutup' : 'Aktif',
+    (m.guard === undefined ? !lama || lama.guard : m.guard) ? 'Ya' : 'Tidak']); // kosong = dipaparkan; halaman lama tidak menghantar pilihan ini
   return { ok: true };
 }
 
