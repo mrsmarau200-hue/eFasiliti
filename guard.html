@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paparan Guard · eFasiliti MRSM Arau</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+/* Dibaca dari jauh pada PC pondok guard: semua saiz ikut lebar skrin. */
+:root{color-scheme:light;--ink:#1d2a22;--sub:#4c5b52;--line:#d5dcd3;--guna:#0b6b3a;--gunabg:#e3f4ea;--dekat:#8a5200;--dekatbg:#fff1cf;font-size:clamp(13px,min(1.15vw,2vh),40px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#f1f5f2;color:var(--ink);font:1rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+header{display:flex;align-items:center;gap:1.2rem;padding:1rem 1.8rem;color:#fff;background:#0f4630;background-image:radial-gradient(circle at 12% 0,#23855a,transparent 50%),radial-gradient(circle at 92% 110%,#7d5b08,transparent 48%)}
+header img{height:4.4rem;background:#fff;border-radius:.7rem;padding:.35rem .5rem}
+header div{flex:1}header p{font-size:1.1rem}h1{font-size:2.3rem;line-height:1.15}
+#jam{flex:none;font-size:3.6rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#amaran{padding:.7rem 1.8rem;background:#b3261e;color:#fff;font-size:1.25rem;font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:1.8rem;padding:1.2rem 1.8rem .6rem;flex:1;min-height:0}main section{display:flex;flex-direction:column;min-height:0}
+h2{font-size:1.45rem;margin-bottom:.8rem}
+#hari{display:grid;gap:.9rem;flex:1;min-height:0;overflow:hidden;align-content:start}h2 span{font-weight:400;font-size:1.1rem;color:var(--sub)}
+.k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1.5rem;padding:1.1rem 1.4rem;border-radius:.8rem;background:#fff;border:2px solid var(--line)}
+.k .st{font-size:1.15rem;font-weight:800;letter-spacing:.02em;color:var(--sub)}.k h3{font-size:2.1rem;line-height:1.15}.k .m{font-size:1.7rem;font-weight:700;grid-column:1/-1}
+.k .but{grid-column:1/-1;font-size:1.2rem}.k .lagi{font-size:1.25rem;font-weight:700;text-align:right}
+.pic{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.1rem 1.6rem;margin-top:.4rem;padding-top:.5rem;border-top:1px solid #0002;font-size:1.15rem}.pic b{white-space:nowrap}
+.guna{background:var(--gunabg);border-color:var(--guna)}.guna .st{color:#fff;background:var(--guna);justify-self:start;padding:.1rem .8rem;border-radius:9rem}
+.dekat{background:var(--dekatbg);border-color:var(--dekat)}.dekat .st{color:#fff;background:var(--dekat);justify-self:start;padding:.1rem .8rem;border-radius:9rem}
+.habis{padding:.6rem 1.4rem;background:none;border-style:dashed;color:var(--sub)}.habis h3{font-size:1.25rem}.habis .m{font-size:1.1rem;font-weight:400}.habis .st{font-size:1rem}
+.padat .k:not(.habis){padding:.7rem 1.2rem}.padat .k:not(.habis) h3{font-size:1.6rem}.padat .k .m{font-size:1.3rem}.padat .habis .m{font-size:1.05rem}.padat .but,.padat .pic{font-size:1.05rem}
+/* Paling rapat: enam tempat serentak masih muat */
+.rapat{gap:.5rem!important}.rapat .k{grid-template-columns:auto minmax(0,1fr) auto;gap:0 1rem;padding:.4rem 1rem!important;align-items:center}.rapat .k .st{font-size:.9rem;order:1}.rapat .k h3{font-size:1.3rem!important;order:2;grid-column:auto!important}.rapat .k .lagi{font-size:1rem;order:3}.rapat .k .m{font-size:1.15rem!important;order:4;grid-column:1/3}.rapat .k .but{display:none}.rapat .pic{order:5;margin:0;padding:0;border:0;font-size:1rem!important}
+.kosong{padding:2.6rem 1.4rem;text-align:center;border-radius:.8rem;background:#fff;border:2px solid var(--line);font-size:1.25rem;color:var(--sub)}.kosong b{display:block;font-size:2rem;color:var(--ink);line-height:1.2;margin-bottom:.3rem}
+#kn{flex:1;min-height:0;overflow:hidden}#nanti{background:#fff;border:2px solid var(--line);border-radius:.8rem;padding:.3rem 1.2rem}
+.n{padding:.8rem 0;border-top:1px solid var(--line);font-size:1.05rem}.n:first-child{border:0}.n small{display:block;font-size:1.05rem;font-weight:700;color:var(--guna)}.n b{display:block;font-size:1.25rem;line-height:1.25}
+/* Tulisan berjalan: dua salinan teks yang sama supaya gelung tidak terputus */
+#jalan{flex:none;order:9;overflow:hidden;background:#0f4630;color:#fff;font-size:1.5rem;font-weight:600;line-height:2.9rem;white-space:nowrap}
+#jalan div{display:inline-flex;will-change:transform;animation:jalan var(--t,60s) linear infinite}#jalan span{flex:none;padding-right:4rem}#jalan b{color:#ffd45e}
+@keyframes jalan{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#jalan div{animation:none;padding-left:1.8rem}}
+footer{flex:none;display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;align-items:center;justify-content:space-between;padding:0 1.8rem .6rem;color:var(--sub)}
+button{font:inherit;font-weight:600;min-height:44px;padding:.4rem 1rem;border-radius:.5rem;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--guna);outline-offset:2px}
+.pic a{color:inherit}
+@media(max-width:800px){:root{font-size:16px}body{height:auto;min-height:100vh;overflow:visible}#hari,#kn{overflow:visible}header{flex-wrap:wrap;padding:.9rem 1rem;gap:.8rem}header img{height:3.4rem}h1{font-size:1.45rem}#jam{width:100%;font-size:2.4rem}main{grid-template-columns:minmax(0,1fr);padding:1rem}.k{grid-template-columns:minmax(0,1fr);padding:1rem}.k h3{font-size:1.5rem}.k .m{font-size:1.3rem}.k .lagi{text-align:left}#amaran{padding:.7rem 1rem;font-size:1.05rem}footer{padding:0 1rem 1rem}}
+</style></head><body>
+<header><img src="logo.png" alt="MRSM Arau"><div><p>Tempat yang perlu dibuka</p><h1 id="tarikh"></h1></div><time id="jam"></time></header>
+<p id="amaran" role="alert" hidden></p>
+<main><section><h2>Hari ini <span id="muka"></span></h2><div id="hari"><p class="kosong">Memuatkan…</p></div></section>
+<section><h2>Akan datang</h2><div id="kn"><div id="nanti"></div></div></section></main>
+<footer><span id="kemas"></span><button type="button" id="penuh">Skrin penuh</button></footer>
+<div id="jalan" aria-hidden="true"><div></div></div>
+<script src="kongsi.js"></script>
+<script>
+// Halaman awam untuk guard: baca sahaja, tempahan yang diluluskan sahaja. Jangan papar telefon atau e-mel pemohon.
+const DEKAT=60,HAD_NANTI=8,TUKAR=10000; // minit sebelum mula; baris "Akan datang"; tempoh setiap muka jika senarai panjang
+const BASI=5*60000;         // data lebih lama daripada ini dianggap mungkin tidak terkini
+const HARI={weekday:'long',day:'numeric',month:'long'}; // sentiasa hari dan tarikh penuh, bukan "Esok"
+let data=null,masaData=0,gagal=false,mula0=Date.now();
+
+const lagi=n=>{const j=Math.floor(n/60),m=n%60;return [j&&j+' jam',m&&m+' minit'].filter(Boolean).join(' ')};
+function pic(f){const d=el('div','pic'),l=senaraiPic(f);if(!l.length)d.append(el('span','','PIC belum ditetapkan'));
+  l.forEach(p=>{const s=el('span','','PIC: '+(p.nama||'-')+' ');if(p.tel){const a=el('a','',p.tel),b=el('b');a.href='tel:'+p.tel.replace(/[^+\d]/g,'');b.append(a);s.append(b)}d.append(s)});return d}
+function kad(b,f,m){
+  const j=m>=b.tamat?'habis':m>=b.mula?'guna':b.mula-m<=DEKAT?'dekat':'nanti',k=el('article','k '+j);
+  k.append(el('span','st',{habis:'SELESAI',guna:'SEDANG GUNA',dekat:'BUKA SEKEJAP LAGI',nanti:'NANTI'}[j]),
+    el('span','lagi',j==='guna'?'Tamat '+lagi(b.tamat-m)+' lagi':j==='habis'?'':'Mula '+lagi(b.mula-m)+' lagi'),el('h3','',f.nama));
+  k.lastChild.style.gridColumn='1/-1';
+  k.append(el('p','m',julat(b.mula,b.tamat)));
+  if(j!=='habis')k.append(el('p','but',b.tujuan+' · '+b.nama),pic(f));
+  return k}
+function lukis(){
+  const h=kini(),m=minitKini();
+  $('tarikh').textContent=cantik(h);$('jam').textContent=jam(m);
+  const basi=data&&Date.now()-masaData>BASI,salahJam=data&&!basi&&data.hari!==h&&m>10&&m<1430;
+  $('amaran').hidden=!(basi||salahJam||(gagal&&!data));
+  $('amaran').textContent=salahJam?'Tarikh atau jam PC ini tidak betul. Betulkan dahulu supaya jadual tepat.':basi?'Tiada sambungan internet. Jadual ini mungkin tidak terkini. Hubungi PIC jika ragu.':'Tidak dapat memuatkan jadual. Semak internet. Halaman akan cuba sendiri setiap minit.';
+  if(!data){if(gagal)$('hari').replaceChildren(el('p','kosong','Jadual belum dapat dimuatkan.'));return}
+  $('kemas').textContent='Kemas kini terakhir '+jam(new Date(masaData).getHours()*60+new Date(masaData).getMinutes())+'. Tempahan yang diluluskan sahaja.';
+  const F=Object.fromEntries(data.fasiliti.map(f=>[f.id,f])),lulus=data.tempahan.filter(b=>b.status==='Diluluskan'&&F[b.fid]);
+  const ini=lulus.filter(b=>b.tarikh<=h&&akhir(b)>=h).sort((a,b)=>(a.tamat<=m)-(b.tamat<=m)||a.mula-b.mula||a.tamat-b.tamat);
+  const kosong=el('p','kosong');kosong.append(el('b','','Tiada tempahan hari ini'),'Tiada tempat yang perlu dibuka.');
+  muatkan(ini.length?ini.map(b=>kad(b,F[b.fid],m)):[kosong]);
+  // Tempahan beberapa hari yang sedang berjalan muncul semula di sini untuk hari esok.
+  const esok=tambah(h,1),nanti=lulus.filter(b=>akhir(b)>h).map(b=>({b,t:b.tarikh>h?b.tarikh:esok})).sort((x,y)=>x.t.localeCompare(y.t)||x.b.mula-y.b.mula);
+  const ringkas=b=>F[b.fid].nama+', '+julat(b.mula,b.tamat)+' ('+b.tujuan+')',buka=ini.filter(b=>b.mula>m);
+  const jalan=[...buka.map((b,i)=>[i?'Hari ini:':'Buka seterusnya:',ringkas(b)]),...nanti.slice(0,HAD_NANTI).map(({b,t})=>[cantik(t,HARI)+':',ringkas(b)])];
+  jalankan(jalan.length?jalan:[['eFasiliti:','Tiada tempahan akan datang.']]);
+  const baris=nanti.map(({b,t})=>{const d=el('div','n');
+    d.append(el('small','',cantik(t,HARI)+(akhir(b)>t?' – '+cantik(akhir(b),HARI):'')),el('b','',F[b.fid].nama),el('span','',julat(b.mula,b.tamat)+' · '+b.tujuan));return d});
+  for(let n=Math.min(HAD_NANTI,baris.length);;n--){
+    $('nanti').replaceChildren(...(baris.length?baris.slice(0,n):[el('p','n','Tiada tempahan akan datang.')]));
+    if(baris.length>n)$('nanti').append(el('p','n','dan '+(baris.length-n)+' lagi'));
+    if(n<=1||!lebih($('kn')))break}}
+// Laju mengikut lebar teks, kira-kira 4.5rem sesaat. Hanya dibina semula apabila isinya berubah supaya gerakan tidak tersentak.
+let teksJalan='';
+const diam=matchMedia('(prefers-reduced-motion:reduce)');
+function jalankan(isi){
+  if(diam.matches)isi=[isi[Math.floor(Date.now()/TUKAR)%isi.length]]; // Windows tanpa kesan animasi: tunjuk satu demi satu
+  const kunci=JSON.stringify([isi,innerWidth,innerHeight,diam.matches]);if(kunci===teksJalan)return;teksJalan=kunci;
+  const d=$('jalan').firstChild,satu=()=>isi.map(([a,c])=>{const x=el('span');x.append(el('b','',a+' '),c);return x});
+  d.replaceChildren(...satu());if(diam.matches)return;
+  const rem=parseFloat(getComputedStyle(document.documentElement).fontSize),ulang=Math.max(1,Math.ceil(innerWidth/d.scrollWidth)),lebar=d.scrollWidth*ulang;
+  d.replaceChildren(...Array.from({length:ulang*2},satu).flat());
+  d.style.setProperty('--t',Math.round(lebar/(4.5*rem))+'s')}
+const lebih=e=>!matchMedia('(max-width:800px)').matches&&e.scrollHeight>e.clientHeight+1;
+// Muatkan semua kad dalam satu skrin: rapatkan dahulu, kemudian tukar muka. Kad hijau dan kuning kekal di atas.
+function muatkan(kad){const k=$('hari');$('muka').textContent='';
+  for(const c of ['','padat','rapat']){k.className=c;k.replaceChildren(...kad);if(!lebih(k))return}
+  const penting=kad.filter(x=>x.matches('.guna,.dekat'));k.replaceChildren(...penting);
+  const tetap=lebih(k)?[]:penting,muka=[];let kini=[];
+  for(const x of kad.filter(x=>!tetap.includes(x))){k.replaceChildren(...tetap,...kini,x);if(kini.length&&lebih(k)){muka.push(kini);kini=[]}kini.push(x)}
+  muka.push(kini);
+  const i=Math.floor(Date.now()/TUKAR)%muka.length;k.replaceChildren(...tetap,...muka[i]);
+  if(lebih(k))k.replaceChildren(...tetap);
+  $('muka').textContent='· '+kad.length+' tempahan, muka '+(i+1)+' daripada '+muka.length}
+let sibuk=false;
+async function muat(){if(sibuk)return;sibuk=true;
+  try{data=await api('data');masaData=Date.now();gagal=false}catch{gagal=true}finally{sibuk=false}
+  lukis();
+  // Halaman ini terbuka berhari-hari: muat semula sekali sehari, awal pagi, supaya versi baharu digunakan. Hanya apabila internet ada.
+  if(!gagal&&new Date().getHours()===3&&Date.now()-mula0>2*36e5)location.reload()}
+// Elakkan skrin tidur semasa halaman terbuka, jika pelayar menyokongnya.
+const jaga=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){jaga();muat()}});
+$('penuh').onclick=()=>document.documentElement.requestFullscreen?.().catch(()=>{});
+document.addEventListener('fullscreenchange',()=>{$('penuh').hidden=!!document.fullscreenElement});
+addEventListener('online',muat);
+lukis();muat();jaga();setInterval(lukis,5000);addEventListener('resize',lukis);setInterval(muat,60000);
+</script></body></html>
