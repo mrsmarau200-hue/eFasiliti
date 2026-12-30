@@ -89,7 +89,7 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 <dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate><h2 id="dt"></h2><div id="di"></div><p class="msg err" id="de" role="alert" style="margin-bottom:14px" hidden></p><div class="row" id="db"></div></form></dialog>
 <script src="kongsi.js?v=12"></script>
 <script>{
-let versi=0,fas=[],tempahan=[],pic=[],giliran=0,jamStatus,hal=0;
+let versi=0,skrin=[],fas=[],tempahan=[],pic=[],giliran=0,jamStatus,hal=0;
 const SEHAL=10,F=id=>fas.find(f=>f.id===id),namaF=b=>(F(b.fid)||{}).nama||'Fasiliti';
 const iF=id=>fas.findIndex(f=>f.id===id),pecah=s=>(s||'').split(';').map(x=>x.trim()).filter(Boolean),sama=(a,b)=>a.toLowerCase()===b.toLowerCase();
 function status(t,e){clearTimeout(jamStatus);const s=$('status');s.hidden=!t;s.className='msg'+(e?' err':'');s.textContent=t||'';if(t)jamStatus=setTimeout(()=>status(''),e?9000:5000)}
@@ -97,7 +97,7 @@ function status(t,e){clearTimeout(jamStatus);const s=$('status');s.hidden=!t;s.c
 /* ---------- Data ---------- */
 async function muat(){const g=++giliran,j=await api('data',{tarikh:kini().slice(0,8)+'01',jagaan:true});if(g!==giliran)return;setSesi(j);if(!sesi){lupaAdmin();return pintu()}
   if(!(j.versi>=4)){lupaAdmin();pintu();throw new Ralat('lama')}
-  versi=j.versi;fas=j.fasiliti;tempahan=j.tempahan;pic=j.pic||[];
+  versi=j.versi;skrin=j.skrin||[];fas=j.fasiliti;tempahan=j.tempahan;pic=j.pic||[];
   if(!admin){fas=fas.filter(f=>sesi.tempat.includes(f.id));tempahan=tempahan.filter(bolehUrus)}
   $('siapa').textContent=admin?'Admin':sesi.nama;$('tiada').hidden=admin||!!fas.length;for(const p of['fasiliti','pic'])document.querySelector('nav a[href="#'+p+'"]').hidden=!admin;papar();
   $('rosak').hidden=!j.rosak.length;$('rosak').textContent='Baris '+j.rosak.join(', ')+' dalam helaian Tempahan tidak dapat dibaca, jadi ia tidak menghalang tempahan lain. Betulkan tarikh, masa atau fasilitinya.';
@@ -190,8 +190,9 @@ function borangF(f){const m=el('div','med'),ada=pecah(f&&f.pic),dalam=n=>ada.som
 function fasiliti(){$('gf').replaceChildren(...fas.map((f,i)=>{const k=warna(el('article','kotak kad'),i),h=el('div','kp'),c=el('div','cip'),l=pecah(f.pic),n=akan().filter(b=>b.fid===f.id&&b.status!=='Ditolak').length;
   h.append(el('h3','',f.nama),el('p','',f.tutupSementara?'Ditutup sementara':julat(f.buka,f.tutup)));for(const p of l)c.append(el('span','',p));if(!l.length)c.append(el('span','amaran','PIC belum ditetapkan'));
   const g=el('div','row'),t=btn('',f.tutupSementara?'Buka semula':'Tutup sementara',async()=>{t.disabled=true;try{await buat('fasiliti',{f:{...f,tutupSementara:!f.tutupSementara}},f.nama+(f.tutupSementara?' dibuka semula.':' ditutup sementara.'))}catch(e){t.disabled=false;status(ralatTeks(e),1)}});
-  const sg=el('label','chk'),sx=el('input');sx.type='checkbox';sx.checked=f.guard!==false;sg.hidden=versi<12;sg.append(sx,'Papar di skrin guard');
-  sx.onchange=async()=>{sx.disabled=true;try{await buat('fasiliti',{f:{...f,guard:sx.checked}},f.nama+(sx.checked?' kini dipaparkan':' tidak lagi dipaparkan')+' di skrin guard.')}catch(e){sx.checked=!sx.checked;sx.disabled=false;status(ralatTeks(e),1)}};
+  const sk=skrin.find(s=>s.id==='guard')||{id:'guard',nama:'Skrin guard',sorok:[]},sg=el('label','chk skr'),sx=el('input');sx.type='checkbox';sx.checked=!sk.sorok.includes(f.id);sg.hidden=versi<13;sg.append(sx,'Papar di skrin guard');
+  // Senarai penuh dihantar, jadi kunci semua kotak sehingga simpanan selesai.
+  sx.onchange=async()=>{const papar=sx.checked,semua=v=>{for(const x of document.querySelectorAll('.skr input'))x.disabled=v};semua(true);try{await buat('skrin',{skrin:{...sk,sorok:papar?sk.sorok.filter(x=>x!==f.id):[...sk.sorok,f.id]}},f.nama+(papar?' kini dipaparkan':' tidak lagi dipaparkan')+' di skrin guard.')}catch(e){sx.checked=!papar;status(ralatTeks(e),1)}semua(false)};
   g.append(btn('','Ubah',()=>borangF(f)),t,btn('bad','Padam',()=>dialog('Padam '+f.nama+'?',[el('p','','Tempat ini akan hilang daripada borang. Rekod tempahan lama masih ada dalam Google Sheet.'),el('br')],[['Padam','bad',()=>buat('padamFasiliti',{id:f.id},f.nama+' dipadam.')]])));
   k.append(h,el('p','sub',[f.lokasi,f.kapasiti&&'Muat '+f.kapasiti+' orang',n?n+' tempahan akan datang':'Tiada tempahan akan datang'].filter(Boolean).join(', ')),c,sg,g);return k}));if(!fas.length)$('gf').append(el('p','sub','Belum ada fasiliti.'))}
 $('tf').onclick=()=>borangF();
