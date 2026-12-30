@@ -8,7 +8,7 @@ const HELAIAN = {
   PIC: ['ID', 'Nama', 'Telefon', 'E-mel'],
   Tempahan: ['ID', 'ID Fasiliti', 'Fasiliti', 'Tarikh', 'Mula', 'Tamat', 'Tujuan', 'Nama Pemohon', 'Telefon', 'Status', 'Dibuat', 'Dikemas kini', 'Kod', 'Catatan', 'Tarikh Tamat', 'E-mel']
 };
-const VERSI = 10;
+const VERSI = 11;
 const HALAMAN = 'https://mrsmarau200-hue.github.io/eFasiliti/'; // pautan dalam e-mel kepada PIC
 const HAD_HARI = 14; // tempoh paling panjang bagi satu permohonan
 const TEMPOH_ADMIN = 12 * 36e5;
@@ -81,7 +81,7 @@ function doPost(e) {
       case 'data': return balas_(data_(p, sesi));
       case 'tempah': return balas_(maklum_(kunci_(function () { return tempah_(p, sesi); })));
       case 'batal': return balas_(maklum_(kunci_(function () { return batal_(p, sesi); })));
-      case 'status': return balas_(admin ? maklum_(kunci_(function () { return tukarStatus_(p); })) : { ok: false, ralat: 'kebenaran' });
+      case 'status': return balas_(sesi ? maklum_(kunci_(function () { return tukarStatus_(p, sesi); })) : { ok: false, ralat: 'kebenaran' });
       case 'fasiliti': return balas_(admin ? kunci_(function () { return simpanFasiliti_(p); }) : { ok: false, ralat: 'kebenaran' });
       case 'padamFasiliti': return balas_(admin ? kunci_(function () { return padamFasiliti_(p); }) : { ok: false, ralat: 'kebenaran' });
       case 'pic': return balas_(admin ? kunci_(function () { return simpanPic_(p); }) : { ok: false, ralat: 'kebenaran' });
@@ -397,9 +397,11 @@ function tempah_(p, sesi) {
   return { ok: true, id: id, kod: oleh ? undefined : kod, status: status, emel_: e };
 }
 
-function tukarStatus_(p) {
+/** Admin meluluskan semua tempat; PIC meluluskan tempat jagaannya sahaja. */
+function tukarStatus_(p, sesi) {
   const fas = fasiliti_(), senarai = tempahan_(fas), b = senarai.filter(function (x) { return x.id === p.id; })[0];
   if (!b) return { ok: false, ralat: 'tiada' };
+  if (!urus_(sesi, b.fid) || (sesi.jenis !== 'admin' && p.status !== 'Diluluskan')) return { ok: false, ralat: 'kebenaran' };
   if (['Menunggu', 'Diluluskan', 'Ditolak'].indexOf(p.status) < 0) return { ok: false, ralat: 'input' };
   if (p.status !== 'Ditolak') {
     if (rosak_(b)) return { ok: false, ralat: 'input' };
@@ -408,7 +410,7 @@ function tukarStatus_(p) {
   }
   setStatus_(b.baris, p.status);
   const f = fas.filter(function (x) { return x.id === b.fid; })[0];
-  // Keputusan admin dihantar kepada pemohon sahaja.
+  // Keputusan dihantar kepada pemohon sahaja.
   return { ok: true, emel_: f && !rosak_(b) && p.status !== b.status && p.status !== 'Menunggu' ? [{ jenis: 'Tempahan ' + p.status.toLowerCase(), b: b, f: f, status: p.status, sebab: teks_(p.sebab, 300), kod: p.status === 'Diluluskan' ? b.kod : '', untuk: 'pemohon' }] : [] };
 }
 function setStatus_(baris, status) {
@@ -541,16 +543,16 @@ function butiran_(e) {
     ['Tempahan asal', e.oleh && e.asal && e.asal.f ? e.asal.f.nama + ', ' + tarikhCantik_(e.asal.b) + ', ' + jam_(e.asal.b.mula) + ' hingga ' + jam_(e.asal.b.tamat) : '']];
 }
 function kandunganPemohon_(e) {
-  const tel = pecah_(e.f.picTel), ayat = e.oleh ? 'Maaf, tempahan anda telah ' + (e.status === 'Batal' ? 'dibatalkan' : 'diubah') + ' oleh ' + e.oleh + '.' + (e.status === 'Menunggu' ? ' Perubahan ini masih menunggu kelulusan admin.' : '') : { Menunggu: 'Permohonan anda sudah diterima dan slot ini dipegang sementara menunggu kelulusan admin.', Diluluskan: 'Tempahan anda diluluskan.', Ditolak: 'Maaf, permohonan anda ditolak. Hubungi PIC untuk maklumat lanjut.', Batal: 'Tempahan anda telah dibatalkan.' }[e.status];
+  const tel = pecah_(e.f.picTel), ayat = e.oleh ? 'Maaf, tempahan anda telah ' + (e.status === 'Batal' ? 'dibatalkan' : 'diubah') + ' oleh ' + e.oleh + '.' + (e.status === 'Menunggu' ? ' Perubahan ini masih menunggu kelulusan.' : '') : { Menunggu: 'Permohonan anda sudah diterima dan slot ini dipegang sementara menunggu kelulusan.', Diluluskan: 'Tempahan anda diluluskan.', Ditolak: 'Maaf, permohonan anda ditolak. Hubungi PIC untuk maklumat lanjut.', Batal: 'Tempahan anda telah dibatalkan.' }[e.status];
   const pic = pecah_(e.f.pic).map(function (n, i) { return n && n + (tel[i] ? ' ' + tel[i] : ''); }).filter(Boolean).join(', ');
   return 'Salam ' + e.b.nama + ',\n\n' + ayat + '\n\n' + senaraiTeks_(butiran_(e).concat([['PIC', pic], ['Kod tempahan', e.kod]])) +
-    (e.kod ? '\n\nGuna kod tempahan untuk mengubah atau membatalkan tempahan ini di ' + HALAMAN + '#status-tempahan' : '') + '\n\nE-mel ini dihantar secara automatik oleh eFasiliti.';
+    (e.kod ? '\n\nGuna kod tempahan untuk mengubah atau membatalkan tempahan ini di ' + HALAMAN + '#jadual' : '') + '\n\nE-mel ini dihantar secara automatik oleh eFasiliti.';
 }
 function kandungan_(nama, e) {
   const baris = butiran_(e).concat([['Pemohon', e.b.nama], ['Telefon', e.b.tel], ['E-mel', e.b.emel]]);
   return 'Salam ' + nama + ',\n\n' + e.jenis + (e.oleh ? ' oleh ' + e.oleh : '') + ' bagi tempat di bawah jagaan anda.\n\n' +
     senaraiTeks_(baris) +
-    '\n\nLihat status: ' + HALAMAN + '#status-tempahan\n\nE-mel ini dihantar secara automatik oleh eFasiliti.';
+    (e.status === 'Menunggu' ? '\n\nLuluskan, ubah atau batalkan tempahan ini di ' + HALAMAN + 'admin.html' : '\n\nLihat kalendar: ' + HALAMAN + '#jadual') + '\n\nE-mel ini dihantar secara automatik oleh eFasiliti.';
 }
 function ujiEmel_(p) {
   const d = direktori_().filter(function (x) { return x.id === p.id; })[0];

@@ -149,10 +149,12 @@ function dashboard(){const h=kini(),l=akan(),tg=l.filter(b=>b.status==='Menunggu
 $('semua1').onclick=()=>keSenarai('Menunggu');
 
 /* ---------- Tempahan ---------- */
+// Admin meluluskan semua tempat; PIC meluluskan tempat jagaannya (Code.gs versi 11 ke atas).
+const bolehLulus=b=>admin||(versi>=11&&bolehUrus(b));
 const tukar=b=>buat('status',{id:b.id,status:'Diluluskan'},`Tempahan “${b.tujuan}” diluluskan.`);
 function baris(b){const r=warna(el('div','li'),iF(b.fid)),a=el('div'),g=el('div','row'),n=el('p');n.append(el('b','',b.tujuan+' '),el('span','tag '+b.status,b.status));const t=el('p');t.append(el('i','tt'),namaF(b));a.append(n,t,el('p','sub',tarikhTeks(b,RINGKAS)+', '+julat(b.mula,b.tamat)),el('p','sub',[b.nama,b.tel].filter(Boolean).join(', ')));
   if(b.catatan)a.append(el('p','sub','Catatan: '+b.catatan));
-  if(admin&&b.status==='Menunggu')g.append(btn('go','Luluskan',async()=>{for(const x of g.children)x.disabled=true;try{await tukar(b)}catch(e){status(ralatTeks(e),1);for(const x of g.children)x.disabled=false}}),btn('bad','Batalkan',()=>batalkan(b)));
+  if(bolehLulus(b)&&b.status==='Menunggu')g.append(btn('go','Luluskan',async()=>{for(const x of g.children)x.disabled=true;try{await tukar(b)}catch(e){status(ralatTeks(e),1);for(const x of g.children)x.disabled=false}}),btn('bad','Batalkan',()=>batalkan(b)));
   g.append(btn('','Lihat',()=>butir(b)));r.append(a,g);return r}
 function senarai(){const v=$('ff').value;$('ff').replaceChildren(...[{id:'',nama:'Semua tempat'},...fas].map(f=>{const o=el('option','',f.nama);o.value=f.id;return o}));if(F(v))$('ff').value=v;
   const q=$('cari').value.trim().toLowerCase(),s=$('fst').value,p=$('ff').value,l=akan().filter(b=>(!s||b.status===s)&&(!p||b.fid===p)&&(!q||[b.tujuan,b.nama,b.tel,namaF(b)].join(' ').toLowerCase().includes(q))),n=Math.max(1,Math.ceil(l.length/SEHAL));
@@ -173,7 +175,7 @@ const pilihJam=(t,id,a,b,v)=>{const l=el('label','',t),s=el('select');s.id=id;fo
 const tanda=(tajuk,l,kosong)=>{const s=el('fieldset','penuh');s.append(el('legend','',tajuk));if(!l.length)s.append(el('p','sub',kosong));for(const[v,t,c]of l){const a=el('label','chk'),x=el('input');x.type='checkbox';x.value=v;x.checked=c;a.append(x,t);s.append(a)}return s};
 const ditanda=s=>[...s.querySelectorAll('input:checked')].map(x=>x.value);
 function butir(b){const d=el('dl');butirDl(d,[['Status',b.status],['Tempat',namaF(b)],['Tarikh',tarikhTeks(b)],['Masa',julat(b.mula,b.tamat)],['Pemohon',b.nama],['Telefon',b.tel],['E-mel',b.emel],['Catatan',b.catatan],['PIC',picTeks(F(b.fid)).slice(5)]]);
-  const a=[];if(admin&&b.status!=='Diluluskan')a.push(['Luluskan','go',()=>tukar(b)]);
+  const a=[];if(bolehLulus(b)&&b.status!=='Diluluskan')a.push(['Luluskan','go',()=>tukar(b)]);
   if(b.tarikh>=kini())a.push(['Ubah','',()=>{location.href='./#ubah-'+b.id}]);a.push(['Batalkan','bad',()=>{batalkan(b);return true}]);dialog(b.tujuan,[d],a,'Tutup')}
 /** Sebab diminta selepas Batalkan ditekan, dan dihantar kepada pemohon. */
 function batalkan(b){const m=medan('Kenapa dibatalkan?','sb','',{a:{maxLength:300,placeholder:'Contoh: Dewan perlu digunakan segera untuk lawatan'},nota:'Sebab ini dihantar kepada pemohon melalui e-mel. Slot akan dibuka semula.'});m.style.marginBottom='16px';m.className='sebab';

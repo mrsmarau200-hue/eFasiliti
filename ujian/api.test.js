@@ -182,9 +182,10 @@ test('PIC: masuk dengan kod e-mel, urus tempat jagaan sahaja, pemohon dimaklumka
   const a = s.tempah({ emel: e }), b = s.tempah({ fid: s.bilik.id, emel: e }), asal = { fid: s.dewan.id, tarikh: T, mula: 600, tamat: 720, tujuan: 'Uji', nama: 'Ali' };
   const d = h('data', t, { tarikh: T }); assert.equal(d.admin, false); assert.deepEqual(d.sesi, { jenis: 'pic', nama: 'Amir', tempat: [s.dewan.id] }); assert.deepEqual(d.tempahan.map(x => 'tel' in x), [true, false]); assert.ok(!('pic' in d));
   const j = h('data', t, { tarikh: T, jagaan: true }); assert.deepEqual([j.fasiliti.map(f => f.id), j.tempahan.map(x => x.id)], [[s.dewan.id], [a.id]]); assert.equal(h('data', s.admin, { tarikh: T, jagaan: true }).tempahan.length, 2); assert.equal(h('data', undefined, { tarikh: T, jagaan: true }).tempahan.length, 0);
-  for (const [aksi, o] of [['status', { id: a.id, status: 'Diluluskan' }], ['fasiliti', { f: {} }], ['pic', { pic: {} }], ['padamPic', {}], ['padamFasiliti', { id: s.dewan.id }], ['ujiEmel', {}]]) assert.equal(h(aksi, t, o).ralat, 'kebenaran');
+  for (const [aksi, o] of [['status', { id: b.id, status: 'Diluluskan' }], ['status', { id: a.id, status: 'Ditolak' }], ['fasiliti', { f: {} }], ['pic', { pic: {} }], ['padamPic', {}], ['padamFasiliti', { id: s.dewan.id }], ['ujiEmel', {}]]) assert.equal(h(aksi, t, o).ralat, 'kebenaran');
   assert.equal(h('batal', t, { id: b.id }).ralat, 'kebenaran'); assert.equal(h('tempah', t2, { id: a.id, b: { ...asal, mula: 900, tamat: 960 } }).ralat, 'kebenaran');
-  h('status', s.admin, { id: a.id, status: 'Diluluskan' }); s.emel.length = 0;
+  s.emel.length = 0; assert.ok(h('status', t, { id: a.id, status: 'Diluluskan' }).ok, 'PIC meluluskan tempat jagaannya'); assert.equal(s.data().tempahan.find(x => x.id === a.id).status, 'Diluluskan');
+  assert.deepEqual(s.emel.map(m => m.to), [e]); assert.match(s.emel[0].body, /diluluskan/); s.emel.length = 0;
   const p = h('tempah', t, { id: a.id, sebab: 'Lawatan segera', b: { ...asal, mula: 900, tamat: 960 } }); assert.equal(p.status, 'Diluluskan', 'kekal diluluskan'); assert.ok(!p.kod); assert.equal(p.emelPemohon, true);
   assert.equal(s.emel[0].to, e); assert.match(s.emel[0].body, /diubah oleh PIC Amir[\s\S]*15:00[\s\S]*Lawatan segera[\s\S]*Dewan, 10\/05\/2099, 10:00/); assert.equal(s.data(s.admin).tempahan[0].tel, '555-0199');
   assert.equal(h('tempah', t, { id: a.id, b: { ...asal, fid: s.bilik.id } }).ralat, 'bertindih');
