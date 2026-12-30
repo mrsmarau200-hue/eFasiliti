@@ -15,7 +15,7 @@ Sistem tempahan fasiliti untuk staf MRSM Arau. Halaman dihoskan di GitHub Pages,
 - PIC masuk di `admin.html` dengan e-mel dan kata laluan sendiri. Kali pertama atau apabila terlupa, PIC menetapkannya dengan kod sekali guna yang dihantar ke e-mel berdaftar. PIC meluluskan, mengubah atau membatalkan tempahan di tempat jagaannya sahaja; fasiliti dan PIC kekal di bawah admin. Kebenaran disemak dalam `Code.gs`. Sebab perubahan dihantar kepada pemohon.
 - Pemohon mengisi e-mel dan menerima pengesahan bersama kod tempahan, serta e-mel apabila tempahan diluluskan, ditolak, dipinda atau dibatalkan.
 - Fasiliti yang masih ada tempahan akan datang tidak boleh dipadam.
-- Pemohon boleh mengisi catatan lain, contohnya keperluan LCD atau pembesar suara.
+- Medan "Catatan lain" (contohnya LCD atau pembesar suara) disembunyikan buat sementara. Tukar `CATATAN` kepada `true` dalam `index.html` untuk membukanya semula.
 - Setiap tempahan mendapat kod 6 aksara untuk mengubah atau membatalkannya dari peranti lain.
 
 ## Pemasangan

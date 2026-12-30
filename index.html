@@ -137,6 +137,8 @@ dialog{border-radius:18px}
 <script src="kongsi.js?v=12"></script>
 <script>{
 /* ---------- Keadaan dan pelayan ---------- */
+// Medan "Catatan lain" dalam borang: tukar kepada true untuk membukanya semula. Catatan sedia ada kekal dan masih dipaparkan.
+const CATATAN=false;
 // Kod tempahan tidak disimpan dalam pelayar kerana komputer mungkin dikongsi. Buang simpanan versi lama.
 try{localStorage.removeItem('tf_kod')}catch{}
 let versi=0,fas=[],tempahan=[],siap=false,sibuk=false,putus=false,giliran=0;
@@ -187,7 +189,7 @@ function tekanHari(t){if(P.cara==='hari'&&!P.belum&&!P.akhir&&t>=P.tarikh&&beza(
 /** Isi semula pilihan hanya jika berubah, supaya menu yang sedang dibuka tidak tertutup semasa jadual dikemas kini. */
 function isiMasa(S,l,v,kosong){const t=l.join();if(S.dataset.t!==t){S.dataset.t=t;S.replaceChildren(...[null,...l].map(a=>{const o=el('option','',a==null?kosong:jam(a));o.value=a??'';if(a==null)o.disabled=true;return o}))}S.value=v??'';S.disabled=!l.length}
 function borang(){
-  $('kosong').hidden=!!nyala().length;$('fb').hidden=!nyala().length||!$('siap').hidden;$('kc').hidden=versi<3;$('ke').hidden=versi<6;$('tn').textContent=versi<6?'Hanya admin dan PIC boleh melihat nombor ini.':'Pengesahan dihantar ke e-mel ini. Telefon dan e-mel hanya dilihat admin dan PIC.';if(!nyala().length)return;
+  $('kosong').hidden=!!nyala().length;$('fb').hidden=!nyala().length||!$('siap').hidden;$('kc').hidden=!CATATAN||versi<3;$('ke').hidden=versi<6;$('tn').textContent=versi<6?'Hanya admin dan PIC boleh melihat nombor ini.':'Pengesahan dihantar ke e-mel ini. Telefon dan e-mel hanya dilihat admin dan PIC.';if(!nyala().length)return;
   pilihFas();const f=F($('fas').value);const fi=[f.lokasi,f.kapasiti&&'Muat '+f.kapasiti+' orang'].filter(Boolean).join(', ');$('fi').hidden=!fi;$('fi').textContent=fi;picKotak($('pic'),f);
   if(!P.tarikh){let t=kini();for(let i=0;i<60&&!mulaKosong(f,t).length;i++)t=tambah(t,1);P.tarikh=t;P.bulan=t.slice(0,7)}
   const H=P.cara==='hari';$(H?'ch':'cj').checked=true;let hilang=false;
@@ -224,7 +226,7 @@ $('mp').onclick=()=>geserKecil(-1);$('mn').onclick=()=>geserKecil(1);$('bataluba
 $('lihat').onclick=()=>{mulaSemula();pergi('jadual');$('jh').scrollIntoView({block:'start'})};
 $('fb').onsubmit=async e=>{e.preventDefault();const f=F($('fas').value);if(sibuk||!f||!lengkap(f))return;const R=$('ralat'),a1=P.mula,z1=P.tamat,salah=t=>{R.hidden=false;R.textContent=t};R.hidden=true;
   const tujuan=$('tujuan').value.trim(),nama=$('nama').value.trim();if(!tujuan||!nama)return salah('Isi nama pemohon dan tujuan.');if(!$('ks').hidden&&!$('sebab').value.trim())return salah('Isi sebab perubahan.');
-  const b={fid:f.id,tarikh:P.tarikh,tarikhTamat:hariAkhir(),mula:a1,tamat:z1,tujuan,nama,tel:$('tel').value.trim(),catatan:$('catatan').value.trim(),emel:$('emel').value.trim()||undefined},u=ubah;
+  const u=ubah,b={fid:f.id,tarikh:P.tarikh,tarikhTamat:hariAkhir(),mula:a1,tamat:z1,tujuan,nama,tel:$('tel').value.trim(),catatan:CATATAN||u?$('catatan').value.trim():'',emel:$('emel').value.trim()||undefined};
   sibuk=true;$('fb').inert=true;borang();
   try{const j=await api('tempah',{b,id:u?u.id:undefined,kod:u?u.kod:undefined,sebab:u&&u.urus?$('sebab').value.trim():undefined});
     $('sh').textContent=u?'Perubahan disimpan':'Permohonan dihantar';$('ss').textContent=j.status==='Menunggu'?'Slot ini dipegang untuk anda sementara menunggu kelulusan.':'';$('sk').parentNode.hidden=!!(u&&u.urus);if(u&&u.urus)$('ss').textContent=(j.status==='Menunggu'?'Tempahan ini menunggu kelulusan. ':'')+(j.emelPemohon?'Pemohon sudah dimaklumkan melalui e-mel.':'Pemohon tidak dapat dimaklumkan melalui e-mel, jadi hubungi mereka'+(b.tel?' di '+b.tel:'')+'.');else if(j.emelPemohon!==undefined)$('ss').textContent+=j.emelPemohon?' Pengesahan sudah dihantar ke e-mel anda.':' E-mel pengesahan tidak dapat dihantar, jadi simpan kod di bawah.';
