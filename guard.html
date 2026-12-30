@@ -32,6 +32,11 @@ h2{font-size:1.45rem;margin-bottom:.8rem}
 .kosong{padding:2.6rem 1.4rem;text-align:center;border-radius:.8rem;background:#fff;border:2px solid var(--line);font-size:1.25rem;color:var(--sub)}.kosong b{display:block;font-size:2rem;color:var(--ink);line-height:1.2;margin-bottom:.3rem}
 #kn{flex:1;min-height:0;overflow:hidden}#nanti{background:#fff;border:2px solid var(--line);border-radius:.8rem;padding:.3rem 1.2rem}
 .n{padding:.8rem 0;border-top:1px solid var(--line);font-size:1.05rem}.n:first-child{border:0}.n small{display:block;font-size:1.05rem;font-weight:700;color:var(--guna)}.n b{display:block;font-size:1.25rem;line-height:1.25}
+/* Tulisan berjalan: dua salinan teks yang sama supaya gelung tidak terputus */
+#jalan{flex:none;order:9;overflow:hidden;background:#0f4630;color:#fff;font-size:1.5rem;font-weight:600;line-height:2.9rem;white-space:nowrap}
+#jalan div{display:inline-flex;will-change:transform;animation:jalan var(--t,60s) linear infinite}#jalan span{flex:none;padding-right:4rem}#jalan b{color:#ffd45e}
+@keyframes jalan{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#jalan div{animation:none;padding-left:1.8rem}}
 footer{flex:none;display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;align-items:center;justify-content:space-between;padding:0 1.8rem .6rem;color:var(--sub)}
 button{font:inherit;font-weight:600;min-height:44px;padding:.4rem 1rem;border-radius:.5rem;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--guna);outline-offset:2px}
 .pic a{color:inherit}
@@ -42,11 +47,13 @@ button{font:inherit;font-weight:600;min-height:44px;padding:.4rem 1rem;border-ra
 <main><section><h2>Hari ini <span id="muka"></span></h2><div id="hari"><p class="kosong">Memuatkan…</p></div></section>
 <section><h2>Akan datang</h2><div id="kn"><div id="nanti"></div></div></section></main>
 <footer><span id="kemas"></span><button type="button" id="penuh">Skrin penuh</button></footer>
+<div id="jalan" aria-hidden="true"><div></div></div>
 <script src="kongsi.js"></script>
 <script>
 // Halaman awam untuk guard: baca sahaja, tempahan yang diluluskan sahaja. Jangan papar telefon atau e-mel pemohon.
 const DEKAT=60,HAD_NANTI=8,TUKAR=10000; // minit sebelum mula; baris "Akan datang"; tempoh setiap muka jika senarai panjang
 const BASI=5*60000;         // data lebih lama daripada ini dianggap mungkin tidak terkini
+const HARI={weekday:'long',day:'numeric',month:'long'}; // sentiasa hari dan tarikh penuh, bukan "Esok"
 let data=null,masaData=0,gagal=false,mula0=Date.now();
 
 const lagi=n=>{const j=Math.floor(n/60),m=n%60;return [j&&j+' jam',m&&m+' minit'].filter(Boolean).join(' ')};
@@ -74,12 +81,26 @@ function lukis(){
   muatkan(ini.length?ini.map(b=>kad(b,F[b.fid],m)):[kosong]);
   // Tempahan beberapa hari yang sedang berjalan muncul semula di sini untuk hari esok.
   const esok=tambah(h,1),nanti=lulus.filter(b=>akhir(b)>h).map(b=>({b,t:b.tarikh>h?b.tarikh:esok})).sort((x,y)=>x.t.localeCompare(y.t)||x.b.mula-y.b.mula);
+  const ringkas=b=>F[b.fid].nama+', '+julat(b.mula,b.tamat)+' ('+b.tujuan+')',buka=ini.filter(b=>b.mula>m);
+  const jalan=[...buka.map((b,i)=>[i?'Hari ini:':'Buka seterusnya:',ringkas(b)]),...nanti.slice(0,HAD_NANTI).map(({b,t})=>[cantik(t,HARI)+':',ringkas(b)])];
+  jalankan(jalan.length?jalan:[['eFasiliti:','Tiada tempahan akan datang.']]);
   const baris=nanti.map(({b,t})=>{const d=el('div','n');
-    d.append(el('small','',(t===esok?'Esok, ':'')+cantik(t,{weekday:t===esok?'short':'long',day:'numeric',month:'short'})+(akhir(b)>t?' – '+cantik(akhir(b),RINGKAS):'')),el('b','',F[b.fid].nama),el('span','',julat(b.mula,b.tamat)+' · '+b.tujuan));return d});
+    d.append(el('small','',cantik(t,HARI)+(akhir(b)>t?' – '+cantik(akhir(b),HARI):'')),el('b','',F[b.fid].nama),el('span','',julat(b.mula,b.tamat)+' · '+b.tujuan));return d});
   for(let n=Math.min(HAD_NANTI,baris.length);;n--){
     $('nanti').replaceChildren(...(baris.length?baris.slice(0,n):[el('p','n','Tiada tempahan akan datang.')]));
     if(baris.length>n)$('nanti').append(el('p','n','dan '+(baris.length-n)+' lagi'));
     if(n<=1||!lebih($('kn')))break}}
+// Laju mengikut lebar teks, kira-kira 4.5rem sesaat. Hanya dibina semula apabila isinya berubah supaya gerakan tidak tersentak.
+let teksJalan='';
+const diam=matchMedia('(prefers-reduced-motion:reduce)');
+function jalankan(isi){
+  if(diam.matches)isi=[isi[Math.floor(Date.now()/TUKAR)%isi.length]]; // Windows tanpa kesan animasi: tunjuk satu demi satu
+  const kunci=JSON.stringify([isi,innerWidth,innerHeight,diam.matches]);if(kunci===teksJalan)return;teksJalan=kunci;
+  const d=$('jalan').firstChild,satu=()=>isi.map(([a,c])=>{const x=el('span');x.append(el('b','',a+' '),c);return x});
+  d.replaceChildren(...satu());if(diam.matches)return;
+  const rem=parseFloat(getComputedStyle(document.documentElement).fontSize),ulang=Math.max(1,Math.ceil(innerWidth/d.scrollWidth)),lebar=d.scrollWidth*ulang;
+  d.replaceChildren(...Array.from({length:ulang*2},satu).flat());
+  d.style.setProperty('--t',Math.round(lebar/(4.5*rem))+'s')}
 const lebih=e=>!matchMedia('(max-width:800px)').matches&&e.scrollHeight>e.clientHeight+1;
 // Muatkan semua kad dalam satu skrin: rapatkan dahulu, kemudian tukar muka. Kad hijau dan kuning kekal di atas.
 function muatkan(kad){const k=$('hari');$('muka').textContent='';
