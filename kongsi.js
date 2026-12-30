@@ -40,6 +40,12 @@ const senaraiPic=f=>{if(!f)return[];const n=(f.pic||'').split(';'),t=(f.picTel||
 const picTeks=f=>{const l=senaraiPic(f);return l.length?'PIC: '+l.map(p=>[p.nama,p.tel].filter(Boolean).join(' ')).join(', '):''};
 function picKotak(d,f){const l=senaraiPic(f);d.replaceChildren(...(l.length?l.map(p=>{const x=el('div');x.append(el('small','','PIC'),el('b','',p.nama||'PIC'));if(p.tel){const a=el('a','',p.tel);a.href='tel:'+p.tel.replace(/[^+\d]/g,'');x.append(a)}else x.append(el('small','','No. telefon belum diisi'));return x}):[el('small','','PIC belum ditetapkan')]))}
 
+/* ---------- Skrin paparan ---------- */
+// Pautan skrin menggunakan nama, contohnya paparan.html?skrin=pentadbiran. ID turut diterima, dan digunakan jika nama lain sudah memakai pautan yang sama.
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const cariSkrin=(l,k)=>l.find(s=>s.id===k)||l.find(s=>slug(s.nama)&&slug(s.nama)===slug(k));
+const kunciSkrin=(l,s)=>s.id!=='guard'&&slug(s.nama)&&cariSkrin(l,slug(s.nama))===s?slug(s.nama):s.id;
+
 /* ---------- Warna tempat ---------- */
 const G=[['#1b5fb8','#257de0'],['#b4400c','#d1541a'],['#00705a','#008a70'],['#8a5a00','#a86f00'],['#a82f68','#c8437f'],['#00690f','#0a8420'],['#4c32b8','#6a4ce2'],['#b02a2b','#d23c3d']];
 // Warna mengikut tempat, sama di seluruh halaman. Tempat kesembilan dan seterusnya kelabu.

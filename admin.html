@@ -89,7 +89,7 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin:0 0 16px
 </main></div>
 <p class="msg" id="status" role="status" hidden></p>
 <dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate><h2 id="dt"></h2><div id="di"></div><p class="msg err" id="de" role="alert" style="margin-bottom:14px" hidden></p><div class="row" id="db"></div></form></dialog>
-<script src="kongsi.js?v=12"></script>
+<script src="kongsi.js?v=13"></script>
 <script>{
 let versi=0,skrin=[],fas=[],tempahan=[],pic=[],giliran=0,jamStatus,hal=0;
 const SEHAL=10,F=id=>fas.find(f=>f.id===id),namaF=b=>(F(b.fid)||{}).nama||'Fasiliti';
@@ -225,10 +225,10 @@ function senaraiP(){$('gp').replaceChildren(...pic.map((p,i)=>{const k=warna(el(
 $('tp').onclick=()=>borangP();
 
 /* ---------- Skrin paparan ---------- */
-const pautanSkrin=s=>new URL('guard.html'+(s.id==='guard'?'':'?skrin='+encodeURIComponent(s.id)),location.href).href.split('#')[0];
+const pautanSkrin=s=>new URL('paparan.html?skrin='+encodeURIComponent(kunciSkrin(skrin,s)),location.href).href.split('#')[0];
 function borangS(s){const m=el('div','med'),t=tanda('Tempat yang dipaparkan',fas.map(f=>[f.id,f.nama,!s||!s.sorok.includes(f.id)]),'Belum ada fasiliti.');
   t.append(el('p','sub','Tempat baharu yang ditambah nanti akan terus dipaparkan sehingga anda buang tandanya di sini.'));
-  m.append(medan('Nama skrin','sn',s&&s.nama,{penuh:1,a:{maxLength:60,placeholder:'Contoh: Skrin Pejabat'}}),t);
+  m.append(medan('Nama skrin','sn',s&&s.nama,{penuh:1,a:{maxLength:60,placeholder:'Contoh: Pejabat'},nota:s&&s.id==='guard'?'':'Nama ini digunakan dalam pautan. Jika nama ditukar, pautannya turut bertukar.'}),t);
   dialog(s?'Ubah skrin':'Tambah skrin',[m],[['Simpan','go',async()=>{const nama=$('sn').value.trim(),p=ditanda(t);if(!nama)throw Error('Isi nama skrin.');if(!p.length)throw Error('Pilih sekurang-kurangnya satu tempat.');
     await buat('skrin',{skrin:{id:s?s.id:undefined,nama,sorok:fas.filter(f=>!p.includes(f.id)).map(f=>f.id)}},`${nama} disimpan.`)}]])}
 function senaraiS(){$('gs').replaceChildren(...skrin.map((s,i)=>{const k=warna(el('article','kotak kad'),i%8),h=el('div','kp'),c=el('div','cip'),g=el('div','row'),j=fas.filter(f=>!s.sorok.includes(f.id)),u=pautanSkrin(s),a=el('a','',u);
